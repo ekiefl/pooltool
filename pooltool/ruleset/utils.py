@@ -1,6 +1,7 @@
 import numpy as np
 
 import pooltool.constants as const
+import pooltool.ptmath as ptmath
 from pooltool.events.datatypes import EventType
 from pooltool.events.filter import by_ball, by_type, filter_events, filter_type
 from pooltool.objects.ball.datatypes import Ball, BallState
@@ -170,13 +171,17 @@ def spot_ball(
     R = shot.balls[ball_id].params.R
     x, y_spot = spot
     others = [
-        ball.state.rvw[0, :2]
+        ball
         for ball in shot.balls.values()
         if ball.id != ball_id and ball.state.s not in const.out_of_play
     ]
 
     def is_free(y: float) -> bool:
-        return all(np.hypot(x - ox, y - oy) >= 2 * R for ox, oy in others)
+        candidate = np.array([[x, y, R]])
+        return not any(
+            ptmath.is_overlapping(candidate, other.state.rvw, R, other.params.R)
+            for other in others
+        )
 
     step = 1e-3
     up = np.arange(y_spot, shot.table.l - R, step).tolist()
