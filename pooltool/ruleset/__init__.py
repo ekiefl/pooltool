@@ -17,6 +17,7 @@ from pooltool.ruleset.sum_to_three import _SumToThree
 from pooltool.ruleset.three_cushion import _ThreeCushion
 from pooltool.ruleset.utils import (
     balls_that_hit_cushion,
+    foot_spot,
     get_ball_ids_on_table,
     get_highest_ball,
     get_id_of_first_ball_hit,
@@ -25,6 +26,7 @@ from pooltool.ruleset.utils import (
     get_out_of_play_ball_ids,
     get_pocketed_ball_ids,
     get_pocketed_ball_ids_during_shot,
+    head_spot,
     is_ball_hit,
     is_ball_off_table,
     is_ball_pocketed,
@@ -34,6 +36,7 @@ from pooltool.ruleset.utils import (
     is_shot_called_if_required,
     is_target_group_hit_first,
     respot,
+    spot_ball,
 )
 
 _ruleset_classes = {
@@ -71,6 +74,7 @@ __all__ = [
     "ShotConstraints",
     "ShotInfo",
     "balls_that_hit_cushion",
+    "foot_spot",
     "get_ball_ids_on_table",
     "get_highest_ball",
     "get_id_of_first_ball_hit",
@@ -80,6 +84,7 @@ __all__ = [
     "get_pocketed_ball_ids",
     "get_pocketed_ball_ids_during_shot",
     "get_ruleset",
+    "head_spot",
     "is_ball_hit",
     "is_ball_off_table",
     "is_ball_pocketed",
@@ -89,4 +94,5 @@ __all__ = [
     "is_shot_called_if_required",
     "is_target_group_hit_first",
     "respot",
+    "spot_ball",
 ]

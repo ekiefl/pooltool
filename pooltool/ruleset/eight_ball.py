@@ -35,6 +35,7 @@ from pooltool.ruleset.utils import (
     get_off_table_ball_ids_during_shot,
     get_out_of_play_ball_ids,
     get_pocketed_ball_ids_during_shot,
+    head_spot,
     is_ball_hit,
     is_ball_off_table,
     is_ball_pocketed,
@@ -44,6 +45,7 @@ from pooltool.ruleset.utils import (
     is_shot_called_if_required,
     is_target_group_hit_first,
     respot,
+    spot_ball,
 )
 from pooltool.system.datatypes import System
 from pooltool.utils.strenum import StrEnum, auto
@@ -452,20 +454,16 @@ class _EightBall(Ruleset):
     def respot_balls(self, shot: System):
         """Re-rack after an illegal break, otherwise respot the cue after a foul
 
-        No object ball is ever spotted: a ball driven off the table stays out of play
-        (7.5).
+        The cue goes on the head spot, or the nearest free spot toward the head rail,
+        which keeps it in the kitchen after a break foul. No object ball is ever
+        spotted: a ball driven off the table stays out of play (7.5).
         """
         if self.shot_info.rerack:
             rerack(shot)
             return
 
         if not self.shot_info.legal:
-            respot(
-                shot,
-                "cue",
-                shot.table.w / 2,
-                shot.table.l * 1 / 4,
-            )
+            spot_ball(shot, "cue", head_spot(shot), False)
 
     def copy(self) -> _EightBall:
         raise NotImplementedError("EightBall copy needs to be implemented")

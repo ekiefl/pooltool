@@ -1,3 +1,5 @@
+import numpy as np
+
 import pooltool.constants as const
 from pooltool.events.datatypes import EventType
 from pooltool.events.filter import by_ball, by_type, filter_events, filter_type
@@ -102,15 +104,14 @@ def is_target_group_hit_first(
 def respot(
     shot: System, ball_id: str, x: float, y: float, z: float | None = None
 ) -> None:
-    """Respot a ball
+    """Place a ball at rest at the given position
+
+    The position is not checked against the other balls; see :func:`spot_ball` for a
+    placement that avoids them.
 
     Args:
         z:
             If not provided, z is set to the ball's radius
-
-    Notes
-    =====
-    - FIXME check if respot position overlaps with ball
     """
     R = shot.balls[ball_id].params.R
 
@@ -144,6 +145,49 @@ def is_beyond_head_string_at_start(shot: System, ball_id: str) -> bool:
     A ball resting on the head string counts as beyond it.
     """
     return shot.balls[ball_id].history[0].rvw[0, 1] >= head_string(shot)
+
+
+def foot_spot(shot: System) -> tuple[float, float]:
+    """The foot spot, where the rack's apex ball sits"""
+    return shot.table.w / 2, shot.table.l * 3 / 4
+
+
+def head_spot(shot: System) -> tuple[float, float]:
+    """The head spot, the centre of the head string"""
+    return shot.table.w / 2, shot.table.l / 4
+
+
+def spot_ball(
+    shot: System, ball_id: str, spot: tuple[float, float], toward_foot_rail: bool
+) -> None:
+    """Spot a ball on ``spot``, or as close to it as the other balls allow
+
+    The search runs along the long string, from the spot toward the foot rail when
+    ``toward_foot_rail`` is true and otherwise toward the head rail, and turns around
+    if that whole stretch is blocked. With the foot spot and ``toward_foot_rail`` this
+    is the procedure of WPA Rules of Play 1.5.
+    """
+    R = shot.balls[ball_id].params.R
+    x, y_spot = spot
+    others = [
+        ball.state.rvw[0, :2]
+        for ball in shot.balls.values()
+        if ball.id != ball_id and ball.state.s not in const.out_of_play
+    ]
+
+    def is_free(y: float) -> bool:
+        return all(np.hypot(x - ox, y - oy) >= 2 * R for ox, oy in others)
+
+    step = 1e-3
+    up = np.arange(y_spot, shot.table.l - R, step).tolist()
+    down = np.arange(y_spot, R, -step).tolist()
+    first, second = (up, down) if toward_foot_rail else (down, up)
+    for y in (*first, *second):
+        if is_free(y):
+            respot(shot, ball_id, x, y)
+            return
+
+    raise ValueError(f"No room on the long string to spot ball '{ball_id}'")
 
 
 def get_ball_ids_on_table(

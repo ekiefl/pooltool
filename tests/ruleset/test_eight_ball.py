@@ -28,6 +28,7 @@ TABLE = Table.default()
 W, L = TABLE.w, TABLE.l
 OBJECT_BALLS = tuple(str(i) for i in range(1, 16))
 PLAYERS = [Player("A"), Player("B")]
+PARAMS_R = Ball.create("cue").params.R
 
 
 def make_shot(**positions: tuple[float, float]) -> System:
@@ -239,6 +240,21 @@ def test_eight_off_the_table_on_the_break_loses():
     assert game.shot_info.reason == Reason.EIGHT_BALL_OFF_TABLE
     assert game.shot_info.winner is not None
     assert game.shot_info.winner.name == "B"
+
+
+def test_respotted_cue_ball_avoids_a_ball_on_the_head_spot():
+    shot = make_shot(**{"1": (W / 2, L / 4)})
+    hit(shot, "cue", "1", 0.1)
+    rail(shot, "1", 0.5)
+    pocket(shot, "cue", 1.0)
+
+    game = game_on(BallGroup.SOLIDS.balls, "1", "lb")
+    game.process_and_advance(shot)
+
+    x, y = shot.balls["cue"].state.rvw[0, :2]
+    assert shot.balls["cue"].state.s == const.stationary
+    assert x == pytest.approx(W / 2)
+    assert y == pytest.approx(L / 4 - 2 * PARAMS_R, abs=1e-3)
 
 
 def test_cue_ball_off_the_table_is_a_scratch():
