@@ -32,6 +32,31 @@ def get_pocketed_ball_ids(shot: System) -> list[str]:
     return [ball.id for ball in shot.balls.values() if ball.state.s == const.pocketed]
 
 
+def get_off_table_ball_ids_during_shot(
+    shot: System, exclude: set[str] | None = None
+) -> list[str]:
+    """Get list of ball IDs that left the table during the shot
+
+    A ball leaves the table by flying over the cushions, which only happens in 3D
+    simulations.
+    """
+    if exclude is None:
+        exclude = set()
+
+    return [
+        event.agents[0].id
+        for event in filter_type(shot.events, EventType.BALL_OFF_TABLE)
+        if event.agents[0].id not in exclude
+    ]
+
+
+def get_out_of_play_ball_ids(shot: System) -> list[str]:
+    """Get list of ball IDs that are pocketed or off the table (by end of shot)"""
+    return [
+        ball.id for ball in shot.balls.values() if ball.state.s in const.out_of_play
+    ]
+
+
 def get_id_of_first_ball_hit(shot: System, cue: str = "cue") -> str | None:
     cue_collisions = filter_events(
         shot.events,
@@ -48,8 +73,15 @@ def get_id_of_first_ball_hit(shot: System, cue: str = "cue") -> str | None:
 
 def is_ball_pocketed(shot: System, ball_id: str) -> bool:
     return any(
-        ball_id in event.agents[0].id
+        ball_id == event.agents[0].id
         for event in filter_type(shot.events, EventType.BALL_POCKET)
+    )
+
+
+def is_ball_off_table(shot: System, ball_id: str) -> bool:
+    return any(
+        ball_id == event.agents[0].id
+        for event in filter_type(shot.events, EventType.BALL_OFF_TABLE)
     )
 
 
@@ -94,6 +126,24 @@ def respot(
 
     shot.balls[ball_id].state.rvw[0] = [x, y, z]
     shot.balls[ball_id].state.s = state
+
+
+def head_string(shot: System) -> float:
+    """The y-coordinate of the head string
+
+    The head string runs across the table a quarter of its length from the head rail,
+    which is the rail the cue ball is racked nearest. The area between them is the
+    kitchen.
+    """
+    return shot.table.l / 4
+
+
+def is_beyond_head_string_at_start(shot: System, ball_id: str) -> bool:
+    """Whether the ball began the shot on or beyond the head string
+
+    A ball resting on the head string counts as beyond it.
+    """
+    return shot.balls[ball_id].history[0].rvw[0, 1] >= head_string(shot)
 
 
 def get_ball_ids_on_table(
