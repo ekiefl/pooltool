@@ -158,6 +158,31 @@ def head_spot(shot: System) -> tuple[float, float]:
     return shot.table.w / 2, shot.table.l / 4
 
 
+def center_spot(shot: System) -> tuple[float, float]:
+    """The centre spot, in the middle of the table"""
+    return shot.table.w / 2, shot.table.l / 2
+
+
+def is_ball_occupying(
+    shot: System, x: float, y: float, exclude: set[str] | None = None
+) -> str | None:
+    """The id of the ball in play that a ball placed at ``(x, y)`` would overlap
+
+    None if the position is free.
+    """
+    if exclude is None:
+        exclude = set()
+
+    for ball in shot.balls.values():
+        if ball.id in exclude or ball.state.s in const.out_of_play:
+            continue
+        bx, by = ball.state.rvw[0, :2]
+        if np.hypot(x - bx, y - by) < 2 * ball.params.R:
+            return ball.id
+
+    return None
+
+
 def spot_ball(
     shot: System, ball_id: str, spot: tuple[float, float], toward_foot_rail: bool
 ) -> None:
