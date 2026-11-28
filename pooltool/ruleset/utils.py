@@ -163,21 +163,17 @@ def center_spot(shot: System) -> tuple[float, float]:
     return shot.table.w / 2, shot.table.l / 2
 
 
-def is_ball_occupying(
-    shot: System, x: float, y: float, exclude: set[str] | None = None
-) -> str | None:
-    """The id of the ball in play that a ball placed at ``(x, y)`` would overlap
+def is_ball_occupying(shot: System, ball_id: str, x: float, y: float) -> str | None:
+    """The id of the ball in play that ``ball_id`` would overlap if placed at ``(x, y)``
 
     None if the position is free.
     """
-    if exclude is None:
-        exclude = set()
-
+    R = shot.balls[ball_id].params.R
+    candidate = np.array([[x, y, R]])
     for ball in shot.balls.values():
-        if ball.id in exclude or ball.state.s in const.out_of_play:
+        if ball.id == ball_id or ball.state.s in const.out_of_play:
             continue
-        bx, by = ball.state.rvw[0, :2]
-        if np.hypot(x - bx, y - by) < 2 * ball.params.R:
+        if ptmath.is_overlapping(candidate, ball.state.rvw, R, ball.params.R):
             return ball.id
 
     return None

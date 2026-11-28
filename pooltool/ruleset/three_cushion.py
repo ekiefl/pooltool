@@ -161,7 +161,7 @@ def spot_jumped_balls(shot: System, ball_ids: list[str]) -> None:
         tried: set[str] = set()
         while True:
             x, y = ball_spots[target]
-            occupant = is_ball_occupying(shot, x, y, exclude={ball_id})
+            occupant = is_ball_occupying(shot, ball_id, x, y)
             if occupant is None:
                 respot(shot, ball_id, x, y)
                 break
