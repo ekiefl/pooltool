@@ -1,20 +1,14 @@
 """8-ball under the UPA rules, checked on hand-built shots.
 
-Shots are assembled from their events and end states rather than simulated, so a ball
-can leave the table without running the 3D engine. Section numbers refer to the UPA
-8-Ball Rules, 2026 edition.
+Section numbers refer to the UPA 8-Ball Rules, 2026 edition.
 """
 
 import pytest
+from ruleset._helpers import L, W, four_to_a_rail, hit, off_table, pocket, rail
+from ruleset._helpers import make_shot as _make_shot
 
 import pooltool.constants as const
-from pooltool.events.factory import (
-    ball_ball_collision,
-    ball_linear_cushion_collision,
-    ball_off_table_collision,
-    ball_pocket_collision,
-)
-from pooltool.objects import Ball, Cue, Table
+from pooltool.objects import BallParams
 from pooltool.ruleset.datatypes import BallInHandOptions, Player, ShotConstraints
 from pooltool.ruleset.eight_ball import BallGroup, Reason, _EightBall
 from pooltool.ruleset.utils import (
@@ -24,61 +18,13 @@ from pooltool.ruleset.utils import (
 )
 from pooltool.system.datatypes import System
 
-TABLE = Table.default()
-W, L = TABLE.w, TABLE.l
 OBJECT_BALLS = tuple(str(i) for i in range(1, 16))
 PLAYERS = [Player("A"), Player("B")]
-PARAMS_R = Ball.create("cue").params.R
+PARAMS_R = BallParams.default().R
 
 
-def make_shot(**positions: tuple[float, float]) -> System:
-    """A full set of balls, the object balls in a row at the foot of the table.
-
-    Keyword arguments override a ball's position. The state at the start of the shot is
-    recorded in each ball's history.
-    """
-    balls = {}
-    for i, ball_id in enumerate(OBJECT_BALLS):
-        xy = (0.1 + 0.05 * i, 0.75 * L)
-        balls[ball_id] = Ball.create(ball_id, xy=xy)
-    balls["cue"] = Ball.create("cue", xy=(W / 2, L / 4))
-    for ball_id, xy in positions.items():
-        balls[ball_id] = Ball.create(ball_id, xy=xy)
-    for ball in balls.values():
-        ball.history.add(ball.state)
-    return System(cue=Cue(cue_ball_id="cue"), table=TABLE, balls=balls)
-
-
-def hit(shot: System, ball_id: str, other_id: str, t: float) -> None:
-    event = ball_ball_collision(shot.balls[ball_id], shot.balls[other_id], t)
-    shot.events.append(event)
-
-
-def rail(shot: System, ball_id: str, t: float) -> None:
-    cushion = TABLE.cushion_segments.linear["3"]
-    shot.events.append(ball_linear_cushion_collision(shot.balls[ball_id], cushion, t))
-
-
-def pocket(shot: System, ball_id: str, t: float, pocket_id: str = "lb") -> None:
-    shot.events.append(
-        ball_pocket_collision(shot.balls[ball_id], TABLE.pockets[pocket_id], t)
-    )
-    shot.balls[ball_id].state.s = const.pocketed
-
-
-def off_table(shot: System, ball_id: str, t: float) -> None:
-    shot.events.append(ball_off_table_collision(shot.balls[ball_id], t))
-    shot.balls[ball_id].state.s = const.off_table
-
-
-def already_down(shot: System, *ball_ids: str) -> None:
-    for ball_id in ball_ids:
-        shot.balls[ball_id].state.s = const.pocketed
-
-
-def four_to_a_rail(shot: System) -> None:
-    for i, ball_id in enumerate(("2", "3", "4", "5")):
-        rail(shot, ball_id, 0.5 + 0.1 * i)
+def make_shot(down: tuple[str, ...] = (), **positions: tuple[float, float]) -> System:
+    return _make_shot(OBJECT_BALLS, down, **positions)
 
 
 def breaking_game() -> _EightBall:
@@ -291,8 +237,7 @@ def test_object_ball_off_the_table_is_a_foul_that_counts_as_pocketed():
 
 
 def test_balls_off_the_table_clear_a_group():
-    shot = make_shot()
-    already_down(shot, "1", "2", "3", "4", "5", "6")
+    shot = make_shot(down=("1", "2", "3", "4", "5", "6"))
     hit(shot, "cue", "7", 0.1)
     off_table(shot, "7", 0.5)
 
@@ -302,8 +247,7 @@ def test_balls_off_the_table_clear_a_group():
 
 def test_eight_off_the_table_loses():
     """7.5 note."""
-    shot = make_shot()
-    already_down(shot, *BallGroup.SOLIDS.balls)
+    shot = make_shot(down=(*BallGroup.SOLIDS.balls,))
     hit(shot, "cue", "8", 0.1)
     off_table(shot, "8", 0.5)
 
