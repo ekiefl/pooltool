@@ -161,6 +161,9 @@ class ShotInfo:
         score:
             The total game score (tallied after the shot). Keys are player names and
             values are points.
+        rerack:
+            Whether the balls are re-racked before the next shot, as after an illegal
+            break in some games.
     """
 
     player: Player
@@ -170,6 +173,7 @@ class ShotInfo:
     game_over: bool
     winner: Player | None
     score: Counter[str]
+    rerack: bool = attrs.field(default=False)
 
 
 class Ruleset(ABC):
