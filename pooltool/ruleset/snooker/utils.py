@@ -11,9 +11,14 @@ from pooltool.ruleset.snooker.balls import (
 )
 from pooltool.ruleset.utils import (
     get_ball_ids_on_table,
+    get_out_of_play_ball_ids,
     get_pocketed_ball_ids_during_shot,
+    is_ball_occupying,
+    is_ball_off_table,
     is_ball_pocketed,
     is_target_group_hit_first,
+    respot,
+    spot_ball,
 )
 from pooltool.system.datatypes import System
 from pooltool.utils.strenum import StrEnum, auto
@@ -22,9 +27,56 @@ from pooltool.utils.strenum import StrEnum, auto
 class Reason(StrEnum):
     NONE = ""
     CUE_POCKETED = "Cue ball in pocket!"
+    CUE_OFF_TABLE = "Cue ball forced off the table!"
     NO_BALL_HIT = "No ball contacted!"
     OFF_BALL_HIT_FIRST = "First contact made with a ball that's not on!"
     OFF_BALL_POCKETED = "Pocketed a ball that's not on!"
+    BALL_OFF_TABLE = "Forced a ball off the table!"
+
+
+def is_cue_ball_out_of_play(shot: System) -> bool:
+    """Whether the cue ball was pocketed or forced off the table (Section 2 Rule 9)"""
+    return is_ball_pocketed(shot, "white") or is_ball_off_table(shot, "white")
+
+
+def spot_of(shot: System, ball_id: str) -> tuple[float, float]:
+    """The spot a colour, or the cue ball, starts the frame on"""
+    relative = ball_info(ball_id).respot
+    assert relative is not None, f"'{ball_id}' has no spot"
+    return relative[0] * shot.table.w, relative[1] * shot.table.l
+
+
+def spot_colour(shot: System, ball_id: str) -> None:
+    """Spot a colour (Section 3 Rule 7)
+
+    The colour goes on its own spot, or if that is occupied on the highest value spot
+    available (7(e)). If every spot is occupied it goes as near to its own spot as
+    possible toward the top cushion (7(g)), or, failing room there, on the centre line
+    below its spot (7(h)). It must not touch another ball (7(i)).
+    """
+    own = spot_of(shot, ball_id)
+    if is_ball_occupying(shot, ball_id, *own) is None:
+        respot(shot, ball_id, *own)
+        return
+
+    for other in sorted(BallGroup.COLORS.balls, key=lambda c: -ball_info(c).points):
+        x, y = spot_of(shot, other)
+        if is_ball_occupying(shot, ball_id, x, y) is None:
+            respot(shot, ball_id, x, y)
+            return
+
+    spot_ball(shot, ball_id, own, True)
+
+
+def spot_colours(shot: System, ball_ids: Iterable[str]) -> None:
+    """Spot several colours, the highest value first (Section 3 Rule 7(f))"""
+    for ball_id in sorted(ball_ids, key=lambda c: -ball_info(c).points):
+        spot_colour(shot, ball_id)
+
+
+def spot_cue_ball(shot: System) -> None:
+    """Place the cue ball in the D, ready for the player in-hand to move it"""
+    spot_ball(shot, "white", spot_of(shot, "white"), False)
 
 
 def get_next_player_ball_group(shot: System) -> BallGroup:
@@ -145,7 +197,13 @@ def is_off_ball_hit_first(shot: System, constraints: ShotConstraints) -> bool:
 
 
 def get_lowest_pottable(shot: System) -> str:
-    ball_ids = get_ball_ids_on_table(shot, at_start=False)
+    """The lowest colour in play now, after any spotting
+
+    A colour pocketed on a foul or forced off the table is spotted before the next
+    stroke, so it is still the ball on.
+    """
+    out_of_play = get_out_of_play_ball_ids(shot)
+    ball_ids = [ball_id for ball_id in shot.balls if ball_id not in out_of_play]
     return min(
         [info for info in ball_infos(ball_ids).values() if info.color],
         key=lambda info: info.points,
@@ -162,7 +220,9 @@ def get_color_balls_to_be_potted(
         if info.color and info.points >= ball_info(get_lowest_pottable(shot)).points
     ]
 
-    if not legal and is_ball_pocketed(shot, ball_call):
+    if not legal and (
+        is_ball_pocketed(shot, ball_call) or is_ball_off_table(shot, ball_call)
+    ):
         # If player potted on-ball illegally, must be re-spotted and re-potted
         color_balls_to_be_potted.append(ball_call)
 
