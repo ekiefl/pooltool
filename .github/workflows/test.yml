@@ -23,16 +23,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install uv
+      - name: Install uv and Python
         uses: astral-sh/setup-uv@v7
         with:
+          # Sets UV_PYTHON so every uv command, including the nested `uv run`
+          # inside the Makefile, uses the matrix interpreter rather than the
+          # 3.13 pinned in .python-version
+          python-version: ${{ matrix.python-version }}
           enable-cache: true
           cache-dependency-glob: |
             **/uv.lock
           cache-suffix: "python-${{ matrix.python-version }}-${{ matrix.os }}"
-
-      - name: Set up Python
-        run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
         run: uv sync --frozen --group dev --python ${{ matrix.python-version }}
