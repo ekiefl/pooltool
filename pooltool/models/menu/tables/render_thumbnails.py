@@ -59,23 +59,25 @@ def render(game: Game, name: TableName, game_type: GameType) -> Path:
     cam.node.setX(1.55 * table.l + 0.9)
 
     for _ in range(4):
-        Global.task_mgr.step()
+        game.taskMgr.step()
 
+    assert game.win is not None
     img = PNMImage()
-    Global.base.win.getScreenshot(img)
+    game.win.getScreenshot(img)
     small = PNMImage(*SIZE)
     small.gaussianFilterFrom(1.0, img)
 
+    assert table.model_descr is not None
     path = OUT_DIR / f"{table.model_descr.name}.png"
     small.write(Filename.fromOsSpecific(str(path)))
 
-    Global.base.close_scene()
+    game.close_scene()
     return path
 
 
 def main() -> None:
     game = Game()
-    Global.base.setFrameRateMeter(False)
+    game.setFrameRateMeter(False)
     Global.mode_mgr.end_mode()
     hud.destroy()
     for name, game_type in TABLES.items():
