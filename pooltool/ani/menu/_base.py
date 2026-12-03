@@ -238,6 +238,16 @@ class BaseMenu(ABC):
 
     # ------------------------------------------------------------------- dialog
 
+    def ask_quit(self) -> None:
+        from pooltool.ani.menu._registry import MenuNavigator, game_in_progress
+
+        message = (
+            "The game in progress will be lost."
+            if game_in_progress()
+            else "See you at the table."
+        )
+        self.confirm("Quit pooltool?", message, "Quit", MenuNavigator.quit_application)
+
     def confirm(
         self, title: str, message: str, confirm_text: str, command: Callable[[], None]
     ) -> None:

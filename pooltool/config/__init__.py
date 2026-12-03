@@ -237,7 +237,7 @@ class GameplayConfig:
         default=False,
         metadata=SettingsMetadata(
             display_name="Enforce Rules",
-            description="Whether to enforce game rules or allow free play.",
+            description="Play by the rules of the game. Off: free play.",
             category=SettingsCategory.GAMEPLAY,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -247,9 +247,8 @@ class GameplayConfig:
         metadata=SettingsMetadata(
             display_name="3D Physics",
             description=(
-                "Simulate balls in three dimensions: elevated strikes launch the ball, "
-                "airborne balls bounce off the table, and cushion contacts respect the "
-                "nose height. Uses the resolver_3d.yaml physics file."
+                "Elevated strikes can make the ball jump; airborne balls bounce off "
+                "the table. Uses the resolver_3d.yaml physics file."
             ),
             category=SettingsCategory.GAMEPLAY,
             display_type=DisplayType.CHECKBOX,

@@ -41,13 +41,5 @@ class PauseMenu(BaseMenu):
             MenuNavigator.restart_game,
         )
 
-    def ask_quit(self) -> None:
-        self.confirm(
-            "Quit pooltool?",
-            "The game in progress will be lost.",
-            "Quit",
-            MenuNavigator.quit_application,
-        )
-
     def on_escape(self) -> None:
         MenuNavigator.resume_game()
