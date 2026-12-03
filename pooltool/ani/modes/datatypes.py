@@ -48,8 +48,7 @@ class BaseMode(ABC):
     def shared_task(self, task):
         if self.keymap.get(Action.quit):
             self.keymap[Action.quit] = False
-            Global.base.messenger.send("close-scene")
-            Global.mode_mgr.change_mode(Mode.menu)
+            Global.base.pause_game()
 
         elif self.keymap.get(Action.introspect):
             self.keymap[Action.introspect] = False

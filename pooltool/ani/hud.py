@@ -39,6 +39,7 @@ class HUD:
     def __init__(self):
         self.elements = None
         self.initialized = False
+        self.visible = True
 
     def init(self, hide: list[HUDElement] | None = None):
         """Initialize HUD elements and start the HUD update task"""
@@ -62,6 +63,7 @@ class HUD:
             hud.elements[element].hide()
 
         self.initialized = True
+        self.visible = True
         tasks.add(self.update_hud, "update_hud")
 
     def destroy(self):
@@ -73,6 +75,21 @@ class HUD:
 
         self.initialized = False
         tasks.remove("update_hud")
+
+    def set_visible(self, visible: bool) -> None:
+        """Show or hide the whole HUD, e.g. while a menu covers the game
+
+        Returns silently if HUD is not initialized.
+        """
+        if not self.initialized or visible == self.visible:
+            return
+
+        self.visible = visible
+        for element in self.elements.values():
+            if visible:
+                element.show()
+            else:
+                element.hide()
 
     def toggle_help(self):
         if not self.initialized:
@@ -102,6 +119,9 @@ class HUD:
         self.elements[HUDElement.power].set(cue.V0)
 
     def update_hud(self, task):
+        if not self.visible:
+            return task.cont
+
         if Global.game is not None:
             self.update_log_window()
             self.update_player_stats()

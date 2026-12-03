@@ -1,34 +1,61 @@
-from pooltool.ani.menu._datatypes import BaseMenu, MenuButton, MenuTitle
-from pooltool.ani.menu._registry import MenuNavigator
+from pooltool.ani.globals import Global
+from pooltool.ani.menu._base import BaseMenu, NavSpec
+from pooltool.ani.menu._registry import MenuNavigator, MenuRegistry, game_in_progress
+
+
+def game_summary() -> str:
+    """Short description of the game in progress, e.g. 'Nine Ball · 2 : 1'"""
+    label = Global.game_label.split(" · ")[0]
+    game = Global.game
+    if game is None:
+        return label
+    scores = [str(game.score[player.name]) for player in game.players]
+    if scores:
+        label = f"{label} · {' : '.join(scores)}" if label else " : ".join(scores)
+    return label
 
 
 class MainMenu(BaseMenu):
     name: str = "main_menu"
 
-    def __init__(self) -> None:
-        super().__init__()
+    def build(self) -> None:
+        items = []
+        if game_in_progress():
+            items.append(
+                NavSpec(
+                    "Resume",
+                    MenuNavigator.resume_game,
+                    keys=("Esc",),
+                    sub=game_summary(),
+                    focus=True,
+                )
+            )
+        items += [
+            NavSpec(
+                "Play",
+                MenuNavigator.go_to_menu("game_setup"),
+                keys=("N",),
+                focus=not game_in_progress(),
+            ),
+            NavSpec("Settings", MenuNavigator.go_to_menu("settings")),
+            NavSpec("Quit", self.ask_quit, separator_before=True),
+        ]
+        self.sidebar(items, footer=[(("↑", "↓"), "select"), (("Enter",), "open")])
 
-        self.title = MenuTitle.create(
-            text="Main Menu",
+    def ask_quit(self) -> None:
+        message = (
+            "The game in progress will be lost."
+            if game_in_progress()
+            else "See you at the table."
         )
-        self.new_game_button = MenuButton.create(
-            text="New Game",
-            command=MenuNavigator.go_to_menu("game_setup"),
-            description="Play some pool. Shortcut: n",
-        )
-        self.settings_button = MenuButton.create(
-            text="Settings",
-            command=MenuNavigator.go_to_menu("settings"),
-            description="View and edit available settings.",
-        )
-        self.quit_button = MenuButton.create(
-            text="Quit",
-            command=MenuNavigator.quit_application,
-            description="Closes pooltool. Shortcut: esc",
-        )
+        self.confirm("Quit pooltool?", message, "Quit", MenuNavigator.quit_application)
 
-    def populate(self) -> None:
-        self.add_title(self.title)
-        self.add_button(self.new_game_button)
-        self.add_button(self.settings_button)
-        self.add_button(self.quit_button)
+    def on_escape(self) -> None:
+        if game_in_progress():
+            MenuNavigator.resume_game()
+        else:
+            self.ask_quit()
+
+    def on_other_key(self, key: str) -> None:
+        if key == "n":
+            MenuRegistry.show_menu("game_setup")

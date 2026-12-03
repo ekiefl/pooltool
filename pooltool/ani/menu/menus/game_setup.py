@@ -20,7 +20,7 @@ class GameSetupMenu(BaseMenu):
         self.back_button = MenuBackButton.create(MenuNavigator.go_to_menu("main_menu"))
         self.play_now_button = MenuButton.create(
             text="Start Game",
-            command=MenuNavigator.enter_game,
+            command=MenuNavigator.start_game,
             description="Enter the game with the currently selected settings",
         )
 
