@@ -85,7 +85,7 @@ class GraphicsConfig:
         default=True,
         metadata=SettingsMetadata(
             display_name="Room",
-            description="Whether to render the room or not.",
+            description="Draw the room around the table.",
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -94,7 +94,7 @@ class GraphicsConfig:
         default=True,
         metadata=SettingsMetadata(
             display_name="Floor",
-            description="Whether to render the floor or not.",
+            description="Draw the floor.",
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -102,8 +102,8 @@ class GraphicsConfig:
     table: bool = settings_field(
         default=True,
         metadata=SettingsMetadata(
-            display_name="Table",
-            description="Whether to render the table or not.",
+            display_name="Show table model",
+            description="Draw the 3D table. Choose the table under Play.",
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -113,8 +113,7 @@ class GraphicsConfig:
         metadata=SettingsMetadata(
             display_name="Environment Shadows",
             description=(
-                "Whether to render environmental shadows. Ball and cushion shadows "
-                "are unaffected by this setting."
+                "Shadows cast by the room. Ball and cushion shadows are not affected."
             ),
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
@@ -124,10 +123,7 @@ class GraphicsConfig:
         default=True,
         metadata=SettingsMetadata(
             display_name="Advanced Shader",
-            description=(
-                "Whether to use the advanced shader. Uncheck for a cartoony "
-                "visual effect."
-            ),
+            description=("Uncheck for a cartoony look."),
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -136,9 +132,7 @@ class GraphicsConfig:
         default=True,
         metadata=SettingsMetadata(
             display_name="Lighting",
-            description=(
-                "Whether to render scene lighting. When disabled, uses flat shading."
-            ),
+            description=("Light the scene. When off, flat shading is used."),
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -158,9 +152,7 @@ class GraphicsConfig:
         default=False,
         metadata=SettingsMetadata(
             display_name="Physically-Based Rendering",
-            description=(
-                "Use PBR materials for more realistic lighting and surface appearance."
-            ),
+            description=("PBR materials for more realistic light and surfaces."),
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -169,9 +161,7 @@ class GraphicsConfig:
         default=False,
         metadata=SettingsMetadata(
             display_name="Debug Visualizations",
-            description=(
-                "Show collision shapes and debug wireframes for the table and cue."
-            ),
+            description=("Collision shapes and wireframes of table and cue."),
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -180,9 +170,7 @@ class GraphicsConfig:
         default=45,
         metadata=SettingsMetadata(
             display_name="Frame Rate",
-            description=(
-                "Target frames per second when the application window is active."
-            ),
+            description=("Frames per second while the window is active."),
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.INTEGER,
         ),
@@ -203,10 +191,7 @@ class GraphicsConfig:
         default=True,
         metadata=SettingsMetadata(
             display_name="HUD Elements",
-            description=(
-                "Show heads-up display elements like english indicator, power "
-                "gauge, and stroke jack."
-            ),
+            description=("English indicator, power gauge and stroke jack."),
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
