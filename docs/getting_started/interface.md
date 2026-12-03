@@ -12,9 +12,9 @@ This will produce the following window:
 
 ![interface](../_assets/interface.jpg)
 
-Select [*New Game*] → [*Play now*]. Or, you can just press *n* on your keyboard.
+Select *Play*, choose a game type and one of the tables made for it, then press *Start Game*. Or, press *n* to open the same screen and *Enter* to start.
 
-The first thing you should do is press *h* to toggle some brief instructions. They are pretty bare, but hopefully they can get you started. Make sure you can:
+The first thing you should do is press *h* to show the controls. The keys you can use right now are listed on top; press *h* again to hide them. Make sure you can:
 
 1. **Rotate the camera**. Just move the mouse. The camera will rotate around the cue ball.
 
@@ -52,7 +52,7 @@ The first thing you should do is press *h* to toggle some brief instructions. Th
 
 ![call_shot](../_assets/call.gif)
 
-11. **Exit**. Press *escape* to be brought back to the menu.
+11. **Pause**. Press *escape* to pause the game. From the pause menu you can resume (or press *escape* again), restart, look up the controls, change settings, or go to the main menu. The game stays where you left it until you start a new one.
 
 Make sure you play a game or two to get comfortable with the controls.
 
