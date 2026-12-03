@@ -530,6 +530,7 @@ class Game(Interface):
         if mode not in PAUSABLE_MODES:
             return
 
+        hud.close_help()
         self.paused_mode = mode
         self._resume_playback = False
         if mode == Mode.shot and visual.playback is not None:

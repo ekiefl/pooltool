@@ -54,6 +54,11 @@ class BaseMenu(ABC):
     name: str = "_base"
     backdrop: bool = True
 
+    @property
+    def show_hud(self) -> bool:
+        """Whether the game's HUD stays visible behind this menu"""
+        return not self.backdrop
+
     def __init__(self) -> None:
         if self.name == "_base":
             raise NotImplementedError(
@@ -70,7 +75,7 @@ class BaseMenu(ABC):
     def show(self) -> None:
         if self.backdrop:
             self._create_backdrop()
-        _set_hud_visible(not self.backdrop)
+        _set_hud_visible(self.show_hud)
         self.root = theme.layout_root(f"menu_{self.name}")
         self.focusables = []
         self.focus_index = None
@@ -138,7 +143,7 @@ class BaseMenu(ABC):
         theme.label(self.root, title, 20, 40, 15, theme.TEXT, "semibold")
         theme.label(self.root, subtitle, 20, 56, 10.5, theme.TEXT_DIM)
 
-        y = 76.0
+        y = 76.0 + 13 * subtitle.count("\n")
         navs: list[NavItem] = []
         for spec in items:
             if spec.separator_before:

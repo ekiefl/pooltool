@@ -53,6 +53,11 @@ def main_nav(menu: BaseMenu, active: str | None = None) -> list[NavSpec]:
             MenuNavigator.go_to_menu("settings") if on_main else _sibling("settings"),
             active=active == "settings",
         ),
+        NavSpec(
+            "Controls",
+            MenuNavigator.go_to_menu("controls"),
+            keys=("H",),
+        ),
         NavSpec("Quit", menu.ask_quit, separator_before=True),
     ]
     return items
@@ -75,3 +80,5 @@ class MainMenu(BaseMenu):
     def on_other_key(self, key: str) -> None:
         if key == "n":
             MenuRegistry.show_menu("game_setup")
+        elif key == "h":
+            MenuRegistry.show_menu("controls")

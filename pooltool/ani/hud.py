@@ -11,11 +11,12 @@ import pooltool.ani.utils as autils
 from pooltool.ani.constants import (
     logo_paths,
     max_stroke_speed,
-    menu_text_scale,
     min_stroke_speed,
     model_dir,
 )
 from pooltool.ani.globals import Global
+from pooltool.ani.ui import theme
+from pooltool.ani.ui.controls import draw_controls
 from pooltool.objects.ball.datatypes import Ball, BallParams
 from pooltool.objects.cue.datatypes import Cue, CueSpecs
 from pooltool.physics.utils import tip_center_offset
@@ -91,10 +92,23 @@ class HUD:
             else:
                 element.hide()
 
+    def close_help(self):
+        if self.initialized and self.elements[HUDElement.help_text].display:
+            self.toggle_help()
+
     def toggle_help(self):
+        """Show or hide the controls overlay. The rest of the HUD hides behind it."""
         if not self.initialized:
             return
-        self.elements[HUDElement.help_text].toggle()
+        help_element = self.elements[HUDElement.help_text]
+        help_element.toggle()
+        for name, element in self.elements.items():
+            if name == HUDElement.help_text:
+                continue
+            if help_element.display:
+                element.hide()
+            else:
+                element.show()
 
     def update_cue(self, cue: Cue, cue_ball: Ball | None = None):
         """Update HUD to reflect english, jack, and power of cue
@@ -122,13 +136,20 @@ class HUD:
         if not self.visible:
             return task.cont
 
-        if Global.game is not None:
+        if Global.game is not None and not self.elements[HUDElement.help_text].display:
             self.update_log_window()
             self.update_player_stats()
             self.update_ball_in_hand()
 
-        if (help_hint := self.elements[HUDElement.help_text].help_hint).is_hidden():
-            help_hint.show()
+        help_element = self.elements[HUDElement.help_text]
+        in_menu = Global.mode_mgr is not None and Global.mode_mgr.mode == "menu"
+        if help_element.display:
+            help_element.refresh()
+        elif in_menu:
+            # A menu (e.g. the pause menu) is drawn over the game
+            help_element.help_hint.hide()
+        elif help_element.help_hint.is_hidden():
+            help_element.help_hint.show()
 
         return task.cont
 
@@ -189,105 +210,75 @@ class BaseHUDElement(ABC):
 
 
 class Help(BaseHUDElement):
+    """The "H Controls" hint and, when toggled, the controls overlay"""
+
     def __init__(self):
-        self.row_num = 0
+        self.display = False
+        self.mode = None
+        self.help_node = None
 
     def init(self):
         self.destroy()
 
-        self.help_hint = autils.CustomOnscreenText(
-            text="Press 'h' to toggle help",
-            font_name="LABTSECS",
-            pos=(-1.55, 0.93),
-            scale=menu_text_scale * 0.9,
-            fg=(1, 1, 1, 1),
-            align=TextNode.ALeft,
-            parent=Global.aspect2d,
-        )
-
-        self.help_node = Global.aspect2d.attachNewNode("help")
-
-        def add(msg, title=False):
-            pos = 0.06 * self.row_num
-            text = autils.CustomOnscreenText(
-                text=msg,
-                style=1,
-                fg=(1, 1, 1, 1),
-                parent=Global.base.a2dTopLeft,
-                align=TextNode.ALeft,
-                pos=(-1.45 if not title else -1.55, 0.85 - pos),
-                scale=menu_text_scale if title else 0.7 * menu_text_scale,
-            )
-            text.reparentTo(self.help_node)
-            self.row_num += 1
-
-        add("Exit", True)
-        add("Leave - [escape]")
-
-        add("Camera controls", True)
-        add("Rotate - [mouse]")
-        add("Pan - [hold v + mouse]")
-        add("Zoom - [hold left-click + mouse]")
-
-        add("Aim controls", True)
-        add("Enter aim mode - [a]")
-        add("Apply english - [hold e + mouse]")
-        add("Elevate cue - [hold b + mouse]")
-        add("Adjust power - [hold x + mouse]")
-        add("Precise aiming - [hold f + mouse]")
-        add("Raise head - [hold t + mouse]")
-
-        add("Shot controls", True)
-        add("Stroke - [hold s] (move mouse down then up)")
-        add("Take next shot - [a]")
-        add("Undo shot - [z]")
-        add("Replay shot - [r]")
-        add("Pause shot - [space]")
-        add("Rewind - [hold left-arrow] (must be paused)")
-        add("Fast forward - [hold right-arrow] (must be paused)")
-        add("Slow down - [down-arrow]")
-        add("Speed up - [up-arrow]")
-
-        add("Situational controls (not always active)", True)
-        add(
-            "Call shot - [hold c] (mouse, click to confirm ball, mouse, "
-            "click to confirm pocket)"
-        )
-        add(
-            "Move ball - [hold g] (mouse, click confirm ball, mouse, "
-            "click to confirm move",
-        )
-        add(
-            "Cue different ball - [hold q] (mouse, click to confirm)",
-        )
+        self.help_hint = theme.layout_root("help_hint", sort=-8)
+        width = theme.text_width("Controls", 11, "medium") + 46
+        theme.rect(self.help_hint, 10, 9, width, 27, (0, 0, 0, 0.38))
+        theme.keycap(self.help_hint, "H", 16, 13)
+        theme.label(self.help_hint, "Controls", 42, 27, 11, theme.TEXT, "medium")
 
         self.display = False
         self.help_hint.hide()
-        self.help_node.hide()
+
+    def _current_mode(self):
+        mode_mgr = Global.mode_mgr
+        return None if mode_mgr is None else mode_mgr.mode
+
+    def _build(self):
+        self._remove_overlay()
+        self.mode = self._current_mode()
+        self.help_node = theme.layout_root("help", sort=0)
+        draw_controls(self.help_node, self.mode, ("H", "close"))
+
+    def _remove_overlay(self):
+        if self.help_node is not None:
+            self.help_node.removeNode()
+            self.help_node = None
+
+    def refresh(self):
+        """Redraw the overlay if the mode changed while it is shown"""
+        if self.display and self._current_mode() != self.mode:
+            self._build()
 
     def destroy(self):
         if hasattr(self, "help_hint"):
             self.help_hint.removeNode()
             del self.help_hint
 
-        if hasattr(self, "help_node"):
-            self.help_node.removeNode()
-            del self.help_node
+        self._remove_overlay()
+        self.display = False
 
     def show(self):
         self.help_hint.show()
-        if self.display:
+        if self.display and self.help_node is not None:
             self.help_node.show()
 
     def hide(self):
-        self.help_node.hide()
+        if self.help_node is not None:
+            self.help_node.hide()
         self.help_hint.hide()
 
+    def close(self):
+        self._remove_overlay()
+        self.display = False
+
     def toggle(self):
-        if self.help_node.is_hidden():
-            self.help_node.show()
+        if self.display:
+            self.close()
+            self.help_hint.show()
         else:
-            self.help_node.hide()
+            self._build()
+            self.display = True
+            self.help_hint.hide()
 
 
 class PlayerStats(BaseHUDElement):
