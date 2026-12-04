@@ -13,6 +13,7 @@ from panda3d.core import (
     WindowProperties,
 )
 
+import pooltool.ani.classic_shading as classic_shading
 import pooltool.ani.tasks as tasks
 import pooltool.ani.utils as autils
 from pooltool.ani.camera import CameraState, cam
@@ -112,10 +113,17 @@ def _resize_offscreen_window(size: tuple[int, int]):
 
 
 def _init_simplepbr() -> simplepbr.Pipeline:
-    return simplepbr.init(
+    pipeline = simplepbr.init(
         enable_shadows=settings.graphics.shadows,
         max_lights=settings.graphics.max_lights,
     )
+    # Also after every re-init (ShotViewer._start), which puts simplepbr's shader back
+    classic_shading.apply(
+        pipeline,
+        shader=settings.graphics.shader,
+        lights=settings.graphics.lights,
+    )
+    return pipeline
 
 
 class Interface(ShowBase):
@@ -137,9 +145,6 @@ class Interface(ShowBase):
             mouse.init()
 
         cam.init()
-
-        if not settings.graphics.shader:
-            Global.render.set_shader_off()
 
         Global.clock.setMode(ClockObject.MLimited)
         Global.clock.setFrameRate(settings.graphics.fps)
