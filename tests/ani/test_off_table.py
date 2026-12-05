@@ -11,7 +11,6 @@ from pooltool.evolution.event_based.simulate import simulate
 from pooltool.objects.ball.datatypes import Ball
 from pooltool.objects.cue.datatypes import Cue
 from pooltool.objects.table.datatypes import Table
-from pooltool.physics.resolve.resolver import default_resolver_3d
 from pooltool.system.datatypes import System
 from pooltool.system.render import SystemRender
 
@@ -27,7 +26,9 @@ def _box(table: Table) -> TableBox:
     )
 
 
-def _fly_off(x0: float, v: tuple[float, float, float], height: float) -> System:
+def _fly_off(
+    engine: SimulationEngine, x0: float, v: tuple[float, float, float], height: float
+) -> System:
     """A single ball launched over the left cushion, simulated."""
     table = Table.default()
     ball = Ball.create("cue")
@@ -37,7 +38,6 @@ def _fly_off(x0: float, v: tuple[float, float, float], height: float) -> System:
     ball.state.s = const.airborne
 
     shot = System(cue=Cue(cue_ball_id="cue"), table=table, balls=(ball,))
-    engine = SimulationEngine(is_3d=True, resolver=default_resolver_3d())
     simulate(shot, engine=engine, inplace=True)
     return shot
 
@@ -58,19 +58,19 @@ def _render_history(shot: System):
 
 
 @pytest.fixture
-def fast() -> System:
+def fast(engine: SimulationEngine) -> System:
     """Clears the rail entirely and lands on the floor."""
-    return _fly_off(0.1, (-2.0, 0.3, 1.0), 0.2)
+    return _fly_off(engine, 0.1, (-2.0, 0.3, 1.0), 0.2)
 
 
 @pytest.fixture
-def slow() -> System:
+def slow(engine: SimulationEngine) -> System:
     """Lands on the rail top and slides off its edge."""
-    return _fly_off(0.05, (-0.5, 0.0, 1.2), 0.05)
+    return _fly_off(engine, 0.05, (-0.5, 0.0, 1.2), 0.05)
 
 
-def test_ball_that_stays_on_the_table_has_no_crossing_event():
-    shot = simulate(System.example())
+def test_ball_that_stays_on_the_table_has_no_crossing_event(engine: SimulationEngine):
+    shot = simulate(System.example(), engine=engine)
     assert off_table.crossing_event(shot, "cue") is None
 
 
@@ -172,8 +172,8 @@ def test_resample_attaches_the_tail_and_the_crossing_time(fast: System):
     assert const.off_table not in ball_render.history.ss
 
 
-def test_resample_leaves_a_ball_on_the_table_alone():
-    shot = simulate(System.example())
+def test_resample_leaves_a_ball_on_the_table_alone(engine: SimulationEngine):
+    shot = simulate(System.example(), engine=engine)
     render = SystemRender.from_system(shot)
     render.resample(DT)
 

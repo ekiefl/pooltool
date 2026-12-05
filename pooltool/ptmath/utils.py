@@ -413,3 +413,17 @@ def is_overlapping(
     min_spacer: float = 0.0,
 ) -> bool:
     return norm3d(rvw1[0] - rvw2[0]) < (R1 + R2 + min_spacer)
+
+
+@jit(nopython=True, cache=const.use_numba_cache)
+def is_approaching(rvw1: NDArray[np.float64], rvw2: NDArray[np.float64]) -> bool:
+    """Whether two ball centers are moving toward each other.
+
+    True when the relative velocity has a component against the separation vector.
+    Together with :func:`is_overlapping` this distinguishes a contact that is a
+    collision from one whose collision has already been resolved.
+    """
+    closing = 0.0
+    for k in range(3):
+        closing += (rvw2[0, k] - rvw1[0, k]) * (rvw2[1, k] - rvw1[1, k])
+    return closing < 0.0

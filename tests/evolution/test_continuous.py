@@ -6,13 +6,14 @@ from pooltool.evolution.continuous import (
     continuize_ball,
     interpolate_ball_states,
 )
+from pooltool.evolution.engine import SimulationEngine
 from pooltool.evolution.event_based.simulate import simulate
 from pooltool.system import System
 
 
-def test_continuize_inplace():
+def test_continuize_inplace(engine: SimulationEngine):
     # Simulate a system
-    system = simulate(System.example())
+    system = simulate(System.example(), engine=engine)
 
     # Now continuize it (no inplace)
     continuized_system = continuize(system, inplace=False)
@@ -24,7 +25,7 @@ def test_continuize_inplace():
     assert continuized_system.continuized
 
     # Simulate another system
-    system = simulate(System.example())
+    system = simulate(System.example(), engine=engine)
 
     # Now continuize it (inplace)
     continuized_system = continuize(system, inplace=True)
@@ -39,8 +40,8 @@ def test_continuize_inplace():
     assert continuized_system is system
 
 
-def test_continuize_ball_is_the_per_ball_work_of_continuize():
-    system = simulate(System.example())
+def test_continuize_ball_is_the_per_ball_work_of_continuize(engine: SimulationEngine):
+    system = simulate(System.example(), engine=engine)
     reference = continuize(system, dt=0.01)
 
     for ball_id, ball in system.balls.items():
@@ -53,8 +54,8 @@ def test_continuize_ball_is_the_per_ball_work_of_continuize():
         assert ball.history_cts.empty
 
 
-def test_continuize_ball_ends_with_a_single_final_state():
-    system = simulate(System.example())
+def test_continuize_ball_ends_with_a_single_final_state(engine: SimulationEngine):
+    system = simulate(System.example(), engine=engine)
     ball = system.balls["cue"]
 
     history = continuize_ball(ball, 0.01)
@@ -63,10 +64,10 @@ def test_continuize_ball_ends_with_a_single_final_state():
     assert history[-2].t < history[-1].t
 
 
-def test_interpolate_ball_states_exact_match():
+def test_interpolate_ball_states_exact_match(engine: SimulationEngine):
     """Test interpolation at exact timestamps from history."""
     # Simulate and continuize a system
-    system = simulate(System.example())
+    system = simulate(System.example(), engine=engine)
     ball = system.balls["cue"]
 
     # Pick specific timestamps from history
@@ -83,9 +84,9 @@ def test_interpolate_ball_states_exact_match():
     assert states[1] == ball.history[4]
 
 
-def test_interpolate_ball_states_intermediate():
+def test_interpolate_ball_states_intermediate(engine: SimulationEngine):
     """Test interpolation at timestamps between history entries."""
-    system = simulate(System.example())
+    system = simulate(System.example(), engine=engine)
     ball = system.balls["cue"]
 
     # Pick a timestamp between two history entries
@@ -100,10 +101,10 @@ def test_interpolate_ball_states_intermediate():
     assert states[0].t == t_mid
 
 
-def test_interpolate_ball_states_out_of_range():
+def test_interpolate_ball_states_out_of_range(engine: SimulationEngine):
     """Test behavior when timestamps are outside the history range."""
     # Simulate a system
-    system = simulate(System.example())
+    system = simulate(System.example(), engine=engine)
     ball = system.balls["cue"]
 
     # Timestamp before history starts

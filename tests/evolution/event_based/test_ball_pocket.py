@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
-from _helpers import build_3d_engine
 
 import pooltool.constants as const
 from pooltool.events import EventType, filter_type
+from pooltool.evolution.engine import SimulationEngine
 from pooltool.evolution.event_based.cache import CollisionCache
 from pooltool.evolution.event_based.detect.ball_pocket import (
     ball_pocket_collision_time_if_airborne,
@@ -67,7 +67,7 @@ def test_fly_over_returns_inf():
     assert t == np.inf
 
 
-def test_airborne_ball_above_pocket_is_pocketed():
+def test_airborne_ball_above_pocket_is_pocketed(engine: SimulationEngine):
     """End-to-end: an airborne ball dropping into a pocket produces a BALL_POCKET event."""
     table = Table.default()
     pocket = next(iter(table.pockets.values()))
@@ -79,7 +79,7 @@ def test_airborne_ball_above_pocket_is_pocketed():
     ball.state.s = const.airborne
 
     shot = System(cue=Cue(), table=table, balls=(ball,))
-    simulate(shot, engine=build_3d_engine(), inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     pocket_events = filter_type(shot.events, EventType.BALL_POCKET)
     assert len(pocket_events) == 1
@@ -115,7 +115,7 @@ def test_immediate_landing_inside_pocket_is_not_scheduled_in_the_past():
     assert t == 0.0
 
 
-def test_ball_landing_in_pocket_immediately_is_pocketed():
+def test_ball_landing_in_pocket_immediately_is_pocketed(engine: SimulationEngine):
     """End-to-end: the pocket event outranks the simultaneous table collision."""
     table = Table.default()
     pocket = next(iter(table.pockets.values()))
@@ -126,7 +126,7 @@ def test_ball_landing_in_pocket_immediately_is_pocketed():
     ball.state.s = const.airborne
 
     shot = System(cue=Cue(cue_ball_id="cue"), table=table, balls=(ball,))
-    simulate(shot, engine=build_3d_engine(), inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     assert shot.events[1].event_type == EventType.BALL_POCKET
     assert shot.balls["cue"].state.s == const.pocketed
