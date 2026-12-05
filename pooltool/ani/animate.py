@@ -117,12 +117,7 @@ def _init_simplepbr() -> simplepbr.Pipeline:
         enable_shadows=settings.graphics.shadows,
         max_lights=settings.graphics.max_lights,
     )
-    # Also after every re-init (ShotViewer._start), which puts simplepbr's shader back
-    classic_shading.apply(
-        pipeline,
-        shader=settings.graphics.shader,
-        lights=settings.graphics.lights,
-    )
+    classic_shading.apply(pipeline, settings.graphics.shader, settings.graphics.lights)
     return pipeline
 
 

@@ -26,13 +26,11 @@ def _has_shader_attrib(node: NodePath) -> bool:
 
 
 def test_core_profile_sources_are_glsl_330():
-    frag = shader_source(
-        classic_shading._SCENE_FRAG, use_330=True, vertex=False, max_lights=13
-    )
+    frag = shader_source(classic_shading._SCENE_FRAG, True, False, 13)
     assert frag.startswith("#version 330\n#define MAX_LIGHTS 13\n#define USE_330\n")
     assert "varying " not in frag
 
-    vert = shader_source(classic_shading._SCENE_VERT, use_330=True, vertex=True)
+    vert = shader_source(classic_shading._SCENE_VERT, True, True)
     assert vert.startswith("#version 330\n#define USE_330\n")
     assert "attribute " not in vert
     assert "varying " not in vert
@@ -40,24 +38,24 @@ def test_core_profile_sources_are_glsl_330():
 
 def test_glsl_120_sources_stay_as_written():
     source = classic_shading._POST_FRAG
-    assert shader_source(source, use_330=False, vertex=False) == source
+    assert shader_source(source, False, False) == source
 
 
 def test_shaders_are_made():
-    assert isinstance(make_scene_shader(use_330=True, max_lights=13), Shader)
-    assert isinstance(make_post_shader(use_330=True), Shader)
+    assert isinstance(make_scene_shader(True, 13), Shader)
+    assert isinstance(make_post_shader(True), Shader)
 
 
 def test_advanced_shader_on_changes_nothing():
     pipeline = _pipeline()
-    apply(pipeline, shader=True, lights=True)  # type: ignore[arg-type]
+    apply(pipeline, True, True)  # type: ignore[arg-type]
     assert not _has_shader_attrib(pipeline.render_node)
     assert not _has_shader_attrib(pipeline._post_process_quad)
 
 
 def test_lights_off_keeps_the_default_shader_and_tonemapping():
     pipeline = _pipeline()
-    apply(pipeline, shader=False, lights=False)  # type: ignore[arg-type]
+    apply(pipeline, False, False)  # type: ignore[arg-type]
     assert _has_shader_attrib(pipeline.render_node)
     assert pipeline.render_node.get_shader() is None
     assert not _has_shader_attrib(pipeline._post_process_quad)
@@ -65,6 +63,6 @@ def test_lights_off_keeps_the_default_shader_and_tonemapping():
 
 def test_lights_on_gets_classic_lighting_without_the_curve():
     pipeline = _pipeline()
-    apply(pipeline, shader=False, lights=True)  # type: ignore[arg-type]
+    apply(pipeline, False, True)  # type: ignore[arg-type]
     assert pipeline.render_node.get_shader() is not None
     assert pipeline._post_process_quad.get_shader() is not None

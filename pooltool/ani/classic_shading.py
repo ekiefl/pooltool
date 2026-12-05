@@ -1,20 +1,15 @@
 """Classic lighting for when the advanced shader is off
 
-With ``graphics.shader`` off, pooltool used to draw the scene with Panda3D's default
-shader and then run simplepbr's tonemapping curve over the result. The default shader
-ignores lights and material factors, so the picture came out pale and flat: no shape on
-the balls, the balls' blob shadows (a black, nearly transparent material) as white
-discs, and whites pulled down to about 0.84 by the curve.
+With ``graphics.shader`` off and ``graphics.lights`` on, the scene is drawn with a small
+fixed-function style shader, computed per pixel: the base color (material factor x
+vertex color x color scale x texture) times the ambient light plus the Lambert term of
+every light, with simplepbr's attenuation and spot cone, clamped to 1, plus emission.
+There is no specular and there are no shadow maps. The post-processing pass skips
+simplepbr's tonemapping curve and only applies exposure and sRGB encoding, so a fully
+lit surface shows its texture's own colors.
 
-With lights on, this mode now draws the scene with fixed-function style lighting,
-computed per pixel: the base color (material factor x vertex color x color scale x
-texture) times the ambient light plus the Lambert term of every light (with the same
-attenuation and spot cone as simplepbr), clamped to 1, plus emission. There is no
-specular and there are no shadow maps, so the mode keeps its simple look. The
-post-processing pass leaves out the curve and only encodes the result to sRGB, so a
-fully lit surface shows its texture's own colors.
-
-With lights off, nothing changes: the default (unlit) shader and the usual tonemapping.
+With lights off, the scene uses Panda3D's default shader and simplepbr's usual
+tonemapping. With the advanced shader on, nothing here applies.
 """
 
 from __future__ import annotations
@@ -183,7 +178,7 @@ void main() {
 
 
 def shader_source(
-    source: str, *, use_330: bool, vertex: bool, max_lights: int | None = None
+    source: str, use_330: bool, vertex: bool, max_lights: int | None = None
 ) -> str:
     """Turn one of the GLSL 1.20 sources above into the version Panda3D will compile
 
@@ -191,7 +186,6 @@ def shader_source(
     core profile (``use_330``), rewritten to GLSL 3.30.
     """
     version, body = source.split("\n", 1)
-    assert version == "#version 120"
 
     defines = []
     if max_lights is not None:
@@ -208,31 +202,31 @@ def shader_source(
     return "\n".join([version, *defines, body])
 
 
-def make_scene_shader(*, use_330: bool, max_lights: int) -> Shader:
+def make_scene_shader(use_330: bool, max_lights: int) -> Shader:
     """The classic lighting shader for the scene"""
     return Shader.make(
         Shader.SL_GLSL,
-        shader_source(_SCENE_VERT, use_330=use_330, vertex=True),
-        shader_source(
-            _SCENE_FRAG, use_330=use_330, vertex=False, max_lights=max_lights
-        ),
+        shader_source(_SCENE_VERT, use_330, True),
+        shader_source(_SCENE_FRAG, use_330, False, max_lights),
     )
 
 
-def make_post_shader(*, use_330: bool) -> Shader:
+def make_post_shader(use_330: bool) -> Shader:
     """The post-processing shader: exposure, clamp and sRGB encoding, no curve"""
     return Shader.make(
         Shader.SL_GLSL,
-        shader_source(_POST_VERT, use_330=use_330, vertex=True),
-        shader_source(_POST_FRAG, use_330=use_330, vertex=False),
+        shader_source(_POST_VERT, use_330, True),
+        shader_source(_POST_FRAG, use_330, False),
     )
 
 
-def apply(pipeline: simplepbr.Pipeline, *, shader: bool, lights: bool) -> None:
+def apply(pipeline: simplepbr.Pipeline, shader: bool, lights: bool) -> None:
     """Set up the shading for the advanced shader being off
 
     Call it after every ``simplepbr.init``, which puts simplepbr's own shader on the
-    render node. With the advanced shader on, nothing is changed.
+    render node. With the advanced shader on, nothing is changed. simplepbr has no
+    public way to swap its post-processing shader, so it is set on the private quad,
+    which keeps its inputs (the scene texture ``tex`` and ``exposure``).
     """
     if shader:
         return
@@ -242,8 +236,6 @@ def apply(pipeline: simplepbr.Pipeline, *, shader: bool, lights: bool) -> None:
         return
 
     pipeline.render_node.set_shader(
-        make_scene_shader(use_330=pipeline.use_330, max_lights=pipeline.max_lights)
+        make_scene_shader(pipeline.use_330, pipeline.max_lights)
     )
-    # simplepbr has no public way to swap its post-processing shader. The quad keeps
-    # its inputs (the scene texture ``tex`` and ``exposure``).
-    pipeline._post_process_quad.set_shader(make_post_shader(use_330=pipeline.use_330))
+    pipeline._post_process_quad.set_shader(make_post_shader(pipeline.use_330))
