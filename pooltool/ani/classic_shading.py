@@ -227,6 +227,12 @@ def apply(pipeline: simplepbr.Pipeline, shader: bool, lights: bool) -> None:
     render node. With the advanced shader on, nothing is changed. simplepbr has no
     public way to swap its post-processing shader, so it is set on the private quad,
     which keeps its inputs (the scene texture ``tex`` and ``exposure``).
+
+    simplepbr silently undoes this: assigning any of its PBR attributes (``max_lights``,
+    ``enable_shadows``, ``use_normal_maps``, ...) reinstalls its shader on the render
+    node, and assigning any post-processing attribute (``msaa_samples``, ``sdr_lut``,
+    ...) rebuilds the quad with its tonemapping shader. Call this again after any such
+    change.
     """
     if shader:
         return
