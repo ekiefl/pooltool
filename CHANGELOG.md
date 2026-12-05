@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Python 3.14 support. Intel Macs remain limited to Python 3.13, since the numba and llvmlite releases that support 3.14 ship no x86_64 macOS wheels ([#425]).
+
+### Fixed
+
+- The CI test matrix now runs each job on its declared Python version. Previously every job ran on the pinned development version ([#425]).
+
+[#425]: https://github.com/ekiefl/pooltool/pull/425
+
 ## [0.6.0] - 2026-03-15
 
 ### Added
