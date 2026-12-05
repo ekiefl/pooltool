@@ -78,6 +78,8 @@ source-exclude = [
     "**/*.exr",
     "**/*.pptx",
     "**/*.jpg",
+    # Scripts that build models (the carom tables)
+    "pooltool/models/**/*.py",
     # Exclude JPEGs outside of models/menu/ (where they're needed as package data)
     "pooltool/models/room/**/*.jpeg",
     # To save package size, models with physical based rendering (PBR) are excluded
