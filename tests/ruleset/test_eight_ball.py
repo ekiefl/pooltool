@@ -371,3 +371,65 @@ def test_is_ball_pocketed_matches_the_whole_id():
 
     assert is_ball_pocketed(shot, "11")
     assert not is_ball_pocketed(shot, "1")
+
+
+def test_eight_ball_win_after_opponent_foul_scores_eight():
+    """Score uses the current shot's legality, not the previous shot's."""
+    game = game_on(BallGroup.STRIPES.balls, "9", "lb")
+    game.active_idx = 1
+    game.turn_number = 1
+
+    # B fouls with all of A's solids already down.
+    game.process_and_advance(make_shot(down=BallGroup.SOLIDS.balls))
+    assert game.active_player.name == "A"
+    assert game.shot_constraints.hittable == BallGroup.EIGHT.balls
+
+    call(game, "8")
+    shot = make_shot(down=BallGroup.SOLIDS.balls)
+    hit(shot, "cue", "8", 0.1)
+    pocket(shot, "8", 0.4, pocket_id="lb")
+    game.process_and_advance(shot)
+
+    assert game.shot_info.legal
+    assert game.shot_info.game_over
+    assert game.shot_info.winner is not None
+    assert game.shot_info.winner.name == "A"
+    assert game.shot_info.score["A"] == 8
+
+
+def test_scratch_pocketing_called_eight_after_legal_shot_scores_seven():
+    """A foul on the 8-ball must not award the 8th point even after a legal shot."""
+    game = game_on(BallGroup.SOLIDS.balls, "7", "lb")
+
+    clear_shot = make_shot(down=("1", "2", "3", "4", "5", "6"))
+    hit(clear_shot, "cue", "7", 0.1)
+    pocket(clear_shot, "7", 0.4, pocket_id="lb")
+    game.process_and_advance(clear_shot)
+    assert game.active_player.name == "A"
+    assert game.shot_constraints.hittable == BallGroup.EIGHT.balls
+
+    call(game, "8")
+    scratch_shot = make_shot(down=BallGroup.SOLIDS.balls)
+    hit(scratch_shot, "cue", "8", 0.1)
+    pocket(scratch_shot, "8", 0.4, pocket_id="lb")
+    pocket(scratch_shot, "cue", 0.6, pocket_id="rb")
+    game.process_and_advance(scratch_shot)
+
+    assert not game.shot_info.legal
+    assert game.shot_info.game_over
+    assert game.shot_info.winner is not None
+    assert game.shot_info.winner.name == "B"
+    assert game.shot_info.score["A"] == 7
+
+
+def test_uncalled_shot_on_eight_is_foul_without_raising():
+    game = game_on(BallGroup.EIGHT.balls, None, None)
+    shot = make_shot(down=BallGroup.SOLIDS.balls)
+    hit(shot, "cue", "8", 0.1)
+    rail(shot, "8", 0.4)
+
+    game.process_and_advance(shot)
+
+    assert not game.shot_info.legal
+    assert game.shot_info.reason == Reason.NOT_CALLED
+    assert game.shot_info.score["A"] == 7

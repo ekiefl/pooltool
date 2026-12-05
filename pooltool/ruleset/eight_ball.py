@@ -341,7 +341,7 @@ class _EightBall(Ruleset):
 
         turn_over = is_turn_over(shot, self.shot_constraints, legal)
         winner = decide_winner(game_over, legal, self.active_player, self.last_player)
-        score = self.get_score(shot)
+        score = self.get_score(shot, legal)
 
         return ShotInfo(
             player=self.active_player,
@@ -396,10 +396,12 @@ class _EightBall(Ruleset):
             call_shot=True,
         )
 
-    def get_score(self, shot: System) -> Counter:
+    def get_score(self, shot: System, legal: bool) -> Counter:
         """How many stripes/solids are down?
 
-        Balls driven off the table count as pocketed (7.5).
+        Balls driven off the table count as pocketed (7.5). A legally pocketed 8-ball
+        adds a point; legality already implies it was called and went in the called
+        pocket (8.0).
         """
         other_group = self.active_group.next(shot)
 
@@ -434,15 +436,7 @@ class _EightBall(Ruleset):
                 num_active = num_stripes
                 num_other = num_solids
 
-            ball_call = self.shot_constraints.ball_call
-            pocket_call = self.shot_constraints.pocket_call
-            assert ball_call == "8"
-            assert pocket_call is not None
-
-            if (
-                is_ball_pocketed_in_pocket(shot, ball_call, pocket_call)
-                and self.shot_info.legal
-            ):
+            if legal and is_ball_pocketed(shot, "8"):
                 num_active += 1
 
             return Counter(
