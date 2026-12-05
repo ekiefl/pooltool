@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Four carom tables with Panda3D models; three cushion uses the tournament table.
+- Pause menu: *escape* during play pauses the game instead of ending it, with Resume, Restart, Controls, Settings, Main Menu and Quit.
+- New game screen with the game type as cards, then picture cards of only the tables made for that game, then the options.
+- Controls overlay (*h*) listing every key, grouped by situation, with the keys of the current mode on top.
+- Menus can be used with the arrow keys and *Enter*.
+
+### Changed
+
+- Menus and overlays redrawn with a dark sidebar and the Inter font (SIL OFL); selection is violet.
+- *escape* in a menu goes back instead of quitting; quitting, restarting and restoring defaults ask first.
+- Settings are grouped, with real check boxes and visible explanations; "Table" is now "Show table model".
+
 ## [0.6.0] - 2026-03-15
 
 ### Added

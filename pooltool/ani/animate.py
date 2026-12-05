@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import gc
 import sys
 from collections.abc import Generator
@@ -20,15 +22,17 @@ from pooltool.ani.collision import cue_avoid
 from pooltool.ani.constants import menu_text_scale
 from pooltool.ani.globals import Global, require_showbase
 from pooltool.ani.hud import HUDElement, hud
-from pooltool.ani.menu import MenuRegistry
+from pooltool.ani.menu import MenuRegistry, game_in_progress
 from pooltool.ani.modes import Mode, ModeManager, all_modes
 from pooltool.ani.mouse import mouse
+from pooltool.ani.playback import PlaybackState
 from pooltool.ani.scene import visual
 from pooltool.config import settings
 from pooltool.evolution import simulate
+from pooltool.game.datatypes import GameType
 from pooltool.layouts import get_rack
 from pooltool.objects.cue.datatypes import Cue
-from pooltool.objects.table.collection import prebuilt_specs
+from pooltool.objects.table.collection import TableName, prebuilt_specs
 from pooltool.objects.table.datatypes import Table
 from pooltool.ruleset import get_ruleset
 from pooltool.ruleset.datatypes import Player, Ruleset
@@ -161,6 +165,15 @@ class Interface(ShowBase):
         tasks.register_event("window-event", window_task)
         tasks.register_event("close-scene", self.close_scene)
         tasks.register_event("toggle-help", hud.toggle_help)
+
+    def pause_game(self):
+        """Respond to Esc during play
+
+        By default, the scene is closed and the menu is shown. :class:`Game` overrides
+        this to pause the game instead.
+        """
+        Global.base.messenger.send("close-scene")
+        Global.mode_mgr.change_mode(Mode.menu)
 
     def close_scene(self):
         # Ensure parallel mode is exited
@@ -457,6 +470,32 @@ class ShotViewer(Interface):
         Global.task_mgr.stop()
 
 
+@define(frozen=True)
+class GameSetup:
+    """What a game is played with: chosen on the New Game screen"""
+
+    game_type: GameType
+    table_name: TableName
+    enforce_rules: bool
+
+    @classmethod
+    def from_settings(cls) -> GameSetup:
+        return cls(
+            game_type=settings.gameplay.game_type,
+            table_name=settings.gameplay.table_name,
+            enforce_rules=settings.gameplay.enforce_rules,
+        )
+
+    @property
+    def label(self) -> str:
+        return f"{self.game_type} · {self.table_name}"
+
+
+#: Modes that Esc pauses. In the others (e.g. while a key is held to place a ball or
+#: while a shot is calculated) Esc is ignored, since they can't be left and re-entered.
+PAUSABLE_MODES = {Mode.aim, Mode.view, Mode.shot}
+
+
 class Game(Interface):
     """This class runs the pooltool application"""
 
@@ -467,15 +506,77 @@ class Game(Interface):
         # This task chain allows simulations to be run in parallel to the game processes
         Global.task_mgr.setupTaskChain("simulation", numThreads=1)
 
-        tasks.register_event("enter-game", self._enter_game)
+        self.setup: GameSetup | None = None
+        self.paused_mode: Mode | None = None
+        self._resume_playback = False
+
+        tasks.register_event("start-new-game", self.start_new_game)
+        tasks.register_event("resume-game", self.resume_game)
+        tasks.register_event("restart-game", self.restart_game)
 
         Global.mode_mgr.update_event_baseline()
         Global.mode_mgr.change_mode(Mode.menu)
 
-    def _enter_game(self):
+    def pause_game(self):
+        """Pause the game and show the pause menu over it"""
+        mode = Global.mode_mgr.mode
+
+        if mode == Mode.game_over:
+            # Nothing left to resume
+            self.end_game()
+            Global.mode_mgr.change_mode(Mode.menu, enter_kwargs={"menu": "main_menu"})
+            return
+
+        if mode not in PAUSABLE_MODES:
+            return
+
+        hud.close_help()
+        self.paused_mode = mode
+        self._resume_playback = False
+        if mode == Mode.shot and visual.playback is not None:
+            self._resume_playback = visual.playback.state is PlaybackState.PLAYING
+            visual.playback.pause()
+
+        Global.mode_mgr.change_mode(Mode.menu, enter_kwargs={"menu": "pause"})
+
+    def resume_game(self):
+        """Close the menu and continue the paused game where it was left"""
+        if not game_in_progress():
+            return
+
+        mode = self.paused_mode or Mode.aim
+        self.paused_mode = None
+        hud.set_visible(True)
+        Global.mode_mgr.change_mode(mode)
+
+        if mode == Mode.shot and self._resume_playback and visual.playback is not None:
+            visual.playback.resume()
+        self._resume_playback = False
+
+    def start_new_game(self):
+        """Start a game with the current settings, ending the game in progress"""
+        if game_in_progress():
+            self.end_game()
+        self._enter_game()
+
+    def restart_game(self):
+        """Start the game in progress over, with the same game type and table"""
+        setup = self.setup
+        self.end_game()
+        self._enter_game(setup)
+
+    def end_game(self):
+        """Close the game in progress"""
+        self.close_scene()
+        Global.game = None
+        Global.game_label = ""
+        self.paused_mode = None
+        self._resume_playback = False
+
+    def _enter_game(self, setup: GameSetup | None = None):
         """Close the menu, setup the visualization, and start the game"""
         if not Global.game or not len(multisystem):
-            self._create_system()
+            self._create_system(setup)
 
         MenuRegistry.hide_all()
         self.create_scene()
@@ -497,16 +598,19 @@ class Game(Interface):
 
         Global.mode_mgr.change_mode(Mode.aim)
 
-    def _create_system(self):
+    def _create_system(self, setup: GameSetup | None = None):
         """Create the multisystem and game objects"""
-        game_type = settings.gameplay.game_type
-        game = get_ruleset(game_type, enforce_rules=settings.gameplay.enforce_rules)()
+        setup = GameSetup.from_settings() if setup is None else setup
+        self.setup = setup
+
+        game_type = setup.game_type
+        game = get_ruleset(game_type, enforce_rules=setup.enforce_rules)()
         game.players = [
             Player("Player 1"),
             Player("Player 2"),
         ]
 
-        table = Table.from_table_specs(prebuilt_specs(settings.gameplay.table_name))
+        table = Table.from_table_specs(prebuilt_specs(setup.table_name))
         balls = get_rack(
             game_type=game_type,
             table=table,
@@ -520,6 +624,7 @@ class Game(Interface):
 
         self.attach_system(shot)
         self.attach_ruleset(game)
+        Global.game_label = setup.label
 
     def attach_system(self, system: System) -> None:
         multisystem.reset()

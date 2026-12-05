@@ -63,6 +63,8 @@ class Global:
 
     game: Any = None
     mode_mgr: Any = None
+    #: Short description of the game being played, e.g. "Nine Ball · 7 Ft Showood"
+    game_label: str = ""
 
     @classproperty
     @require_showbase
