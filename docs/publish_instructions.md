@@ -66,7 +66,7 @@ Open the tar found in `dist/`. If you've added any non-Python files to the packa
 ```bash
 deactivate
 rm -rf /tmp/pooltool-release-test
-uv venv --python 3.13 --seed /tmp/pooltool-release-test
+uv venv --python 3.14 --seed /tmp/pooltool-release-test  # Intel Macs: use 3.13, the newest version they support
 cd /tmp/pooltool-release-test
 source /tmp/pooltool-release-test/bin/activate
 ```
@@ -96,7 +96,7 @@ pip install dist/pooltool_billiards-${RELEASE_VERSION}.tar.gz --force-reinstall 
 ```bash
 deactivate
 rm -rf /tmp/pooltool-release-test
-uv venv --python 3.13 --seed /tmp/pooltool-release-test
+uv venv --python 3.14 --seed /tmp/pooltool-release-test  # Intel Macs: use 3.13, the newest version they support
 cd /tmp/pooltool-release-test
 source /tmp/pooltool-release-test/bin/activate
 ```
