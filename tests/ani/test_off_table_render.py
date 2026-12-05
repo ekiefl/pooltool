@@ -14,11 +14,10 @@ from pooltool.evolution.event_based.simulate import simulate
 from pooltool.objects.ball.datatypes import Ball
 from pooltool.objects.cue.datatypes import Cue
 from pooltool.objects.table.datatypes import Table
-from pooltool.physics.resolve.resolver import default_resolver_3d
 from pooltool.system.datatypes import System, multisystem
 
 
-def _flyaway_shot() -> System:
+def _flyaway_shot(engine: SimulationEngine) -> System:
     """The cue ball is the only ball moving and it flies off the left side."""
     table = Table.default()
     ball = Ball.create("cue")
@@ -27,15 +26,16 @@ def _flyaway_shot() -> System:
     ball.state.s = const.airborne
 
     shot = System(cue=Cue(cue_ball_id="cue"), table=table, balls=(ball,))
-    engine = SimulationEngine(is_3d=True, resolver=default_resolver_3d())
     simulate(shot, engine=engine, inplace=True)
     return shot
 
 
 @pytest.fixture
-def flyaway_scene(interface: Interface) -> Iterator[SceneController]:
+def flyaway_scene(
+    interface: Interface, engine: SimulationEngine
+) -> Iterator[SceneController]:
     multisystem.reset()
-    multisystem.append(_flyaway_shot())
+    multisystem.append(_flyaway_shot(engine))
     interface.create_scene()
     cue_avoid.init_collisions()
 

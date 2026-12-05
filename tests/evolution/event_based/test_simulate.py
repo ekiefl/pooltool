@@ -31,13 +31,11 @@ from pooltool.ptmath.roots import quadratic
 from pooltool.system import System
 from tests.evolution.event_based.test_data import TEST_DIR
 
-_DETECTOR = EventDetector()
 
-
-def test_simulate_inplace():
+def test_simulate_inplace(engine: SimulationEngine):
     # First, we don't modify in place
     system = System.example()
-    simulated_system = simulate(system, inplace=False)
+    simulated_system = simulate(system, engine=engine, inplace=False)
 
     # The passed system is not simulated
     assert not system.simulated
@@ -50,7 +48,7 @@ def test_simulate_inplace():
 
     # Now, we modify in place
     system = System.example()
-    simulated_system = simulate(system, inplace=True)
+    simulated_system = simulate(system, engine=engine, inplace=True)
 
     # The passed system is simulated
     assert system.simulated
@@ -62,9 +60,9 @@ def test_simulate_inplace():
     assert system is simulated_system
 
 
-def test_simulate_continuize():
+def test_simulate_continuize(engine: SimulationEngine):
     system = System.example()
-    simulate(system, inplace=True, continuous=False)
+    simulate(system, engine=engine, inplace=True, continuous=False)
 
     # System is not continuized
     assert not system.continuized
@@ -76,7 +74,7 @@ def test_simulate_continuize():
         assert len(ball.history) > 0
 
     system = System.example()
-    simulate(system, inplace=True, continuous=True)
+    simulate(system, engine=engine, inplace=True, continuous=True)
 
     # System is continuized
     assert system.continuized
@@ -88,7 +86,7 @@ def test_simulate_continuize():
         assert len(ball.history) > 0
 
 
-def test_case1():
+def test_case1(engine: SimulationEngine):
     """A case that once broke the game
 
     In this shot, the next event should be:
@@ -104,7 +102,7 @@ def test_case1():
         ball.state = ball.history[0]
     shot.reset_history()
 
-    next_event = _DETECTOR.get_next_event(shot)
+    next_event = engine.detector.get_next_event(shot)
 
     expected = ball_ball_collision(
         shot.balls["1"], shot.balls["cue"], 0.048943195217641386
@@ -113,7 +111,7 @@ def test_case1():
     assert next_event.time == pytest.approx(expected.time, abs=1e-9)
 
 
-def test_case2():
+def test_case2(engine: SimulationEngine):
     """A case that once broke the game
 
     In this shot, the next event should be:
@@ -125,7 +123,7 @@ def test_case2():
     """
     shot = System.load(TEST_DIR / "case2.msgpack")
 
-    next_event = _DETECTOR.get_next_event(shot)
+    next_event = engine.detector.get_next_event(shot)
 
     expected = ball_pocket_collision(
         shot.balls["8"], shot.table.pockets["lc"], 0.08933033587481054
@@ -135,7 +133,7 @@ def test_case2():
     assert next_event.time == pytest.approx(expected.time, abs=1e-9)
 
 
-def test_case3():
+def test_case3(engine: SimulationEngine):
     """A case that once broke the game
 
     In this shot, the next event should be:
@@ -160,7 +158,7 @@ def test_case3():
     ball1 = shot.balls["2"]
     ball2 = shot.balls["5"]
 
-    event = _DETECTOR.get_next_event(shot)
+    event = engine.detector.get_next_event(shot)
 
     expected = pytest.approx(5.810383731499328e-06, abs=1e-9)
     calculated = ball_ball_collision_time_2d(
@@ -461,13 +459,14 @@ def test_ball_ball_collision_for_intersecting_balls(is_3d: bool):
     # The cue is truly rolling
     _assert_rolling(system.balls["cue"].state.rvw, system.balls["cue"].params.R)
 
-    assert _DETECTOR.get_next_event(system).event_type == EventType.BALL_BALL
+    detector = EventDetector(is_3d=is_3d)
+    assert detector.get_next_event(system).event_type == EventType.BALL_BALL
     collision_event = get_next_ball_ball_event(system, CollisionCache(), is_3d=is_3d)
     assert collision_event.time != np.inf
     assert collision_event.time == 0
 
 
-def test_ball_history_immutability():
+def test_ball_history_immutability(engine: SimulationEngine):
     """Test that ball positions in history are not modified by resolver operations
 
     Ball histories should be immutable once recorded. Previously, evolve_ball_motion
@@ -487,7 +486,7 @@ def test_ball_history_immutability():
 
     ball_1_initial_position = system.balls["1"].state.rvw[0].copy()
 
-    simulated = simulate(system, inplace=False)
+    simulated = simulate(system, engine=engine, inplace=False)
 
     assert len(simulated.balls["1"].history) > 0
 
@@ -500,7 +499,7 @@ def test_ball_history_immutability():
     )
 
 
-def test_system_has_energy():
+def test_system_has_energy(engine: SimulationEngine):
     system = System.example()
     assert not _system_has_energy(system)
 
@@ -509,7 +508,7 @@ def test_system_has_energy():
     assert not _system_has_energy(system)
 
     # After simulation, the balls have no energy because they come to a rest
-    simulate(system, inplace=True)
+    simulate(system, engine=engine, inplace=True)
     assert not _system_has_energy(system)
 
     # If we change to an intermediate state, there is energy in the system
@@ -528,7 +527,7 @@ def test_system_has_energy():
     assert _system_has_energy(system)
 
 
-def test_stick_ball_event_detection():
+def test_stick_ball_event_detection(engine: SimulationEngine):
     """Test that stick-ball events are properly detected as the first event
 
     When a system has:
@@ -552,13 +551,13 @@ def test_stick_ball_event_detection():
     assert not _system_has_energy(system)
     assert system.cue.V0 > 0
 
-    event = _DETECTOR.get_next_event(system)
+    event = engine.detector.get_next_event(system)
 
     assert event.event_type == EventType.STICK_BALL
     assert event.time == 0
     assert event.ids == ("cue_stick", "cue")
 
-    simulated = simulate(system, inplace=False)
+    simulated = simulate(system, engine=engine, inplace=False)
 
     assert len(simulated.events) >= 2
     assert simulated.events[0].event_type == EventType.NONE
@@ -568,7 +567,7 @@ def test_stick_ball_event_detection():
     assert simulated.events[2].time > 0
 
 
-def test_newtons_cradle_backspin():
+def test_newtons_cradle_backspin(engine: SimulationEngine):
     """Test Newtons's cradle when incoming ball has backspin.
 
     This is a easier simulation scenario than test_newtons_cradle_rolling_spin because
@@ -606,7 +605,7 @@ def test_newtons_cradle_backspin():
     )
 
     system.strike(V0=2, b=-0.5, phi=aim.at_ball(system, "1", cut=0))
-    system = simulate(system, max_events=10)
+    system = simulate(system, engine=engine, max_events=10)
 
     # Define a 1-millisecond window that starts from the first collision.
     first_collision = events.filter_type(system.events, EventType.BALL_BALL)[0]
@@ -637,7 +636,7 @@ def test_newtons_cradle_backspin():
         assert expected == actual
 
 
-def test_newtons_cradle_rolling_spin():
+def test_newtons_cradle_rolling_spin(engine: SimulationEngine):
     """Test Newtons's cradle when incoming ball has rolling spin.
 
     This is a harder simulation scenario than test_newtons_cradle_backspin because the
@@ -674,7 +673,7 @@ def test_newtons_cradle_rolling_spin():
     )
 
     system.strike(V0=2, phi=aim.at_ball(system, "1", cut=0))
-    simulate(system, inplace=True, max_events=10)
+    simulate(system, engine=engine, inplace=True, max_events=10)
 
     # Define a 1-millisecond window that starts from the first collision.
     first_collision = events.filter_type(system.events, EventType.BALL_BALL)[0]
@@ -720,16 +719,19 @@ class CannedDetector:
         return self.events.pop(0)
 
 
-def engine_with_canned_events(canned_events: list[Event]) -> SimulationEngine:
-    engine = SimulationEngine()
+def engine_with_canned_events(
+    engine: SimulationEngine, canned_events: list[Event]
+) -> SimulationEngine:
     engine.detector = CannedDetector(canned_events)
     return engine
 
 
 @pytest.mark.parametrize("event_time", [-1.0, -1e-13])
-def test_simulate_rejects_event_scheduled_in_the_past(event_time: float) -> None:
+def test_simulate_rejects_event_scheduled_in_the_past(
+    event_time: float, engine: SimulationEngine
+) -> None:
     shot = System.example()
-    engine = engine_with_canned_events([null_event(time=event_time)])
+    engine = engine_with_canned_events(engine, [null_event(time=event_time)])
 
     with pytest.raises(SimulateError, match="before the current simulation time"):
         simulate(shot, engine=engine)

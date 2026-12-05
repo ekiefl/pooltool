@@ -245,7 +245,11 @@ def get_next_ball_ball_event(
             ball1_params.R,
             ball2_params.R,
         ):
-            cache[ball_pair] = shot.t
+            cache[ball_pair] = (
+                shot.t
+                if ptmath.is_approaching(ball1_state.rvw, ball2_state.rvw)
+                else np.inf
+            )
         else:
             if is_3d:
                 dtau_E = ball_ball_collision_time(ball1, ball2)

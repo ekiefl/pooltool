@@ -27,7 +27,6 @@ from pooltool.objects.table.components import Pocket
 from pooltool.objects.table.datatypes import Table
 from pooltool.objects.table.specs import TableType
 from pooltool.physics.evolve import evolve_ball_motion
-from pooltool.physics.resolve.resolver import default_resolver_3d
 from pooltool.physics.utils import get_airborne_time
 from pooltool.system.datatypes import System
 from tests.evolution.event_based.test_data import TEST_DIR
@@ -57,11 +56,6 @@ def _time(ball: Ball, table: Table) -> float:
 @pytest.fixture
 def system() -> System:
     return System.example()
-
-
-@pytest.fixture
-def engine_3d() -> SimulationEngine:
-    return SimulationEngine(is_3d=True, resolver=default_resolver_3d())
 
 
 def test_no_airborne_balls_returns_inf_time(system: System):
@@ -201,20 +195,20 @@ def test_path_missing_every_pocket_leaves_at_the_edge():
     assert _time(ball, table) == pytest.approx(0.1 / 2.0)
 
 
-def test_flight_into_side_pocket_is_pocketed(engine_3d: SimulationEngine):
+def test_flight_into_side_pocket_is_pocketed(engine: SimulationEngine):
     """Regression: the ball used to freeze at the edge before it could be pocketed."""
     table = Table.default()
     ball = _side_pocket_flight(table, (-2.0, 0.0, 0.3))
 
     shot = System(cue=Cue(cue_ball_id="cue"), table=table, balls=(ball,))
-    simulate(shot, engine=engine_3d, inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     assert len(filter_type(shot.events, EventType.BALL_POCKET)) == 1
     assert len(filter_type(shot.events, EventType.BALL_OFF_TABLE)) == 0
     assert shot.balls["cue"].state.s == const.pocketed
 
 
-def test_flight_over_side_pocket_leaves_at_its_far_side(engine_3d: SimulationEngine):
+def test_flight_over_side_pocket_leaves_at_its_far_side(engine: SimulationEngine):
     """A ball clearing the pocket leaves the table where it exits the pocket circle."""
     table = Table.default()
     ball = _side_pocket_flight(table, (-3.0, 0.0, 1.5))
@@ -222,7 +216,7 @@ def test_flight_over_side_pocket_leaves_at_its_far_side(engine_3d: SimulationEng
     t_exit = _disk_exit_time(ball, pocket.a, pocket.b, pocket.radius)
 
     shot = System(cue=Cue(cue_ball_id="cue"), table=table, balls=(ball,))
-    simulate(shot, engine=engine_3d, inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     off = filter_type(shot.events, EventType.BALL_OFF_TABLE)
     assert len(off) == 1
@@ -232,14 +226,14 @@ def test_flight_over_side_pocket_leaves_at_its_far_side(engine_3d: SimulationEng
     assert shot.balls["cue"].state.rvw[0, 0] == pytest.approx(pocket.a - pocket.radius)
 
 
-def test_ball_flying_over_cushion_goes_off_table(engine_3d: SimulationEngine):
+def test_ball_flying_over_cushion_goes_off_table(engine: SimulationEngine):
     """A ball clearing the cushion crosses the boundary, freezes there, and the shot ends."""
     table = Table.default()
     ball = Ball.create("cue")
     _launch(ball, (0.1, table.l / 4), 0.2, (-2.0, 0.0, 1.0))
 
     shot = System(cue=Cue(cue_ball_id="cue"), table=table, balls=(ball,))
-    simulate(shot, engine=engine_3d, inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     assert len(filter_type(shot.events, EventType.BALL_OFF_TABLE)) == 1
     assert len(filter_type(shot.events, EventType.BALL_LINEAR_CUSHION)) == 0
@@ -253,14 +247,14 @@ def test_ball_flying_over_cushion_goes_off_table(engine_3d: SimulationEngine):
     assert shot.events[-1].time < 1.0
 
 
-def test_low_hop_hits_cushion_instead(engine_3d: SimulationEngine):
+def test_low_hop_hits_cushion_instead(engine: SimulationEngine):
     """A ball too low to clear the cushion collides with it and stays on the table."""
     table = Table.default()
     ball = Ball.create("cue")
     _launch(ball, (0.1, table.l / 4), 0.002, (-2.0, 0.0, 0.0))
 
     shot = System(cue=Cue(cue_ball_id="cue"), table=table, balls=(ball,))
-    simulate(shot, engine=engine_3d, inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     assert len(filter_type(shot.events, EventType.BALL_LINEAR_CUSHION)) >= 1
     assert len(filter_type(shot.events, EventType.BALL_OFF_TABLE)) == 0
@@ -329,7 +323,7 @@ def test_flight_over_corner_jaw_tip_leaves_at_its_nose_circle():
     assert _time(ball, table) == pytest.approx(2 * ball.params.R / 2.0)
 
 
-def test_ball_bouncing_off_corner_jaw_is_pocketed(engine_3d: SimulationEngine):
+def test_ball_bouncing_off_corner_jaw_is_pocketed(engine: SimulationEngine):
     """Regression: a ball struck into a corner jaw froze there, off the table.
 
     The cue ball is airborne when it strikes the 2 ball, driving it into the slate,
@@ -343,7 +337,7 @@ def test_ball_bouncing_off_corner_jaw_is_pocketed(engine_3d: SimulationEngine):
         ball.state = ball.history[0]
     shot.reset_history()
 
-    simulate(shot, engine=engine_3d, inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     assert len(filter_type(shot.events, EventType.BALL_OFF_TABLE)) == 0
     assert shot.balls["2"].state.s == const.pocketed
@@ -370,18 +364,18 @@ def test_frozen_off_table_ball_carries_no_energy(rack_with_ball_off_table: Syste
 
 
 def test_shot_proceeds_with_a_ball_off_table(
-    rack_with_ball_off_table: System, engine_3d: SimulationEngine
+    rack_with_ball_off_table: System, engine: SimulationEngine
 ):
     """Regression: the phantom energy suppressed the cue strike, so no shot happened."""
     shot = rack_with_ball_off_table
     shot.strike(V0=2.0, phi=90.0)
-    simulate(shot, engine=engine_3d, inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     assert len(filter_type(shot.events, EventType.STICK_BALL)) == 1
     assert shot.balls["3"].state.s == const.off_table
 
 
-def test_off_table_ball_takes_part_in_no_collisions(engine_3d: SimulationEngine):
+def test_off_table_ball_takes_part_in_no_collisions(engine: SimulationEngine):
     """A ball flying through a frozen off-table ball is not deflected by it.
 
     Balls leaving along the same trajectory pile up at the same boundary point, so the
@@ -399,7 +393,7 @@ def test_off_table_ball_takes_part_in_no_collisions(engine_3d: SimulationEngine)
     _launch(flying, (0.3, table.l / 4), 0.1, (-2.0, 0.0, 0.8))
 
     shot = System(cue=Cue(cue_ball_id="flying"), table=table, balls=(frozen, flying))
-    simulate(shot, engine=engine_3d, inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     assert len(filter_type(shot.events, EventType.BALL_BALL)) == 0
     assert len(filter_type(shot.events, EventType.BALL_OFF_TABLE)) == 1

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The CI test matrix now runs each job on its declared Python version. Previously every job ran on the pinned development version ([#425]).
+- Overlapping balls that are moving apart are no longer scheduled as an immediate collision. The resolver reversed them and a second, spurious collision followed to undo it.
 
 [#425]: https://github.com/ekiefl/pooltool/pull/425
 

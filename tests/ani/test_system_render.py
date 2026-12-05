@@ -1,6 +1,7 @@
 import numpy as np
 
 from pooltool.evolution import continuize, simulate
+from pooltool.evolution.engine import SimulationEngine
 from pooltool.system.datatypes import System
 from pooltool.system.render import SystemRender
 
@@ -12,8 +13,8 @@ def _snapshot(system: System) -> dict[str, tuple]:
     }
 
 
-def test_resample_leaves_the_system_untouched():
-    system = simulate(System.example())
+def test_resample_leaves_the_system_untouched(engine: SimulationEngine):
+    system = simulate(System.example(), engine=engine)
     before = _snapshot(system)
 
     render = SystemRender.from_system(system)
@@ -28,8 +29,8 @@ def test_resample_leaves_the_system_untouched():
         assert ball.history_cts.empty == cts_empty
 
 
-def test_resample_matches_continuize():
-    system = simulate(System.example())
+def test_resample_matches_continuize(engine: SimulationEngine):
+    system = simulate(System.example(), engine=engine)
     reference = continuize(system, dt=0.01)
 
     render = SystemRender.from_system(system)

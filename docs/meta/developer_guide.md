@@ -112,6 +112,7 @@ Pooltool uses [pytest](https://docs.pytest.org/en/stable/) for testing. Tests sh
 - Tests are located in the `tests/` directory
 - Test files should be named `test_*.py`
 - Test functions should be named `test_*`
+- Simulations in tests run on the `engine` fixture from `tests/conftest.py`, a 3D engine with the default 3D resolver. Request it as a test argument and pass it as `simulate(shot, engine=engine)` rather than relying on the default engine
 
 #### Running tests
 
