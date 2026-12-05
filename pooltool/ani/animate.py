@@ -117,6 +117,17 @@ def _init_simplepbr() -> simplepbr.Pipeline:
         enable_shadows=settings.graphics.shadows,
         max_lights=settings.graphics.max_lights,
     )
+    if settings.graphics.shader:
+        try:
+            pipeline.verify_shaders()
+        except AssertionError as error:
+            raise RuntimeError(
+                "The advanced shader failed to compile on this graphics driver with "
+                f"shadows={settings.graphics.shadows} and "
+                f"max_lights={settings.graphics.max_lights}. With shadows on, every "
+                "light costs a shadow-map sampler and drivers cap the total, so lower "
+                "'Maximum Lights' or turn off shadows in the graphics settings."
+            ) from error
     classic_shading.apply(pipeline, settings.graphics.shader, settings.graphics.lights)
     return pipeline
 
