@@ -8,6 +8,7 @@ import pooltool.constants as const
 from pooltool import ptmath
 from pooltool.objects.ball.datatypes import Ball
 from pooltool.physics.resolve.ball_ball.core import BallBallCollisionStrategy
+from pooltool.physics.resolve.ball_ball.friction import AverageBallBallFriction
 from pooltool.physics.resolve.ball_ball.frictional_inelastic import (
     FrictionalInelastic2D,
     FrictionalInelastic3D,
@@ -165,6 +166,38 @@ def test_head_on_z_spin(model: BallBallCollisionStrategy, cb_wz_i: float):
     cb_wz_f = cb_f.state.rvw[2][2]
     assert cb_wz_f > 0, "Spin direction shouldn't reverse"
     assert cb_wz_f < cb_wz_i, "Spin should decay"
+
+
+@pytest.mark.parametrize(
+    "model",
+    [
+        FrictionalInelastic2D(friction=AverageBallBallFriction()),
+        FrictionalInelastic3D(friction=AverageBallBallFriction()),
+        FrictionalMathavan(friction=AverageBallBallFriction()),
+    ],
+)
+@pytest.mark.parametrize("e_b", [0.5, 0.7, 0.9, 0.95, 1.0])
+@pytest.mark.parametrize("u_b", [0.02, 0.05, 0.1])
+@pytest.mark.parametrize("cut_angle_radians", np.radians([45, 60, 75]))
+def test_sliding_stun_shot_throw(
+    model: BallBallCollisionStrategy, e_b: float, u_b: float, cut_angle_radians: float
+):
+    """Ensure that a sliding contact throws the object ball at the friction angle.
+
+    When the contact slides throughout the collision, Coulomb friction makes the
+    tangential impulse equal to the friction coefficient times the normal impulse. The
+    object ball starts at rest, so its final velocity is that impulse divided by its
+    mass, and the tangent of its throw angle is the friction coefficient regardless of
+    the coefficient of restitution.
+    """
+    cb_i, ob_i = ball_collision(0.0)
+    cb_i.params = attrs.evolve(cb_i.params, e_b=e_b, u_b=u_b)
+    ob_i.params = attrs.evolve(ob_i.params, e_b=e_b, u_b=u_b)
+    cb_i.state.rvw[1] = velocity_from_speed_and_xy_direction(2.0, cut_angle_radians)
+
+    _cb_f, ob_f = model.resolve(cb_i, ob_i, inplace=False)
+
+    assert ob_f.vel[1] / ob_f.vel[0] == pytest.approx(u_b, rel=1e-3)
 
 
 @pytest.mark.parametrize(

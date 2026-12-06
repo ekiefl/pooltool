@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Turning the room off in the settings no longer crashes the next game after one played with it on.
 - With shadows on, closing a scene releases the room lights' shadow buffers at once, rather than some frames later.
 - Rendering a second shot with the same `FrameStepper` closes the first shot's scene instead of leaving it in place.
+- The frictional inelastic ball-ball model now scales sliding friction by the normal impulse rather than by the balls' separation speed. Friction was too weak by a factor of `2e / (1 + e)`, where `e` is the coefficient of restitution, so throw and transferred spin for sliding contacts rise by about 2.6% at the default `e_b = 0.95`. Results are unchanged for `e_b = 1` and for contacts that end without slip.
 - Holding `q` to cue a different ball works again instead of crashing the program. When the rules allow only one cue ball the key says so; when they allow several, such as with rule enforcement off, the picked ball stays the cue ball for the following shots ([#291]).
 
 [#291]: https://github.com/ekiefl/pooltool/issues/291
