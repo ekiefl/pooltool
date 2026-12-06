@@ -119,17 +119,25 @@ class ShotConstraints:
     ball_call: str | None = attrs.field(default=None)
     pocket_call: str | None = attrs.field(default=None)
 
-    def cueball(self, balls: dict[str, Any]) -> str:
-        if self.cueable is None:
-            assert len(balls)
+    def cueball(self, balls: dict[str, Any], current: str) -> str:
+        """The ball to cue this shot
 
-            for cue in ("cue", "white", "yellow"):
-                if cue in balls:
-                    return cue
+        Restricted rules dictate it. Unrestricted rules keep ``current``, the ball cued
+        last shot, so a player's pick carries over; a ``current`` that isn't among
+        ``balls`` falls back to the conventional cue ball name.
+        """
+        if self.cueable is not None:
+            return self.cueable[0]
 
-            return next(iter(balls))
+        if current in balls:
+            return current
 
-        return self.cueable[0]
+        assert len(balls)
+        for cue in ("cue", "white", "yellow"):
+            if cue in balls:
+                return cue
+
+        return next(iter(balls))
 
     def can_shoot(self) -> bool:
         return bool(
@@ -257,7 +265,9 @@ class Ruleset(ABC):
         self.shot_number += 1
 
         self.shot_constraints = self.next_shot_constraints(shot)
-        shot.cue.cue_ball_id = self.shot_constraints.cueball(shot.balls)
+        shot.cue.cue_ball_id = self.shot_constraints.cueball(
+            shot.balls, shot.cue.cue_ball_id
+        )
         self.set_next_player()
 
     def process_and_advance(self, shot: System) -> None:

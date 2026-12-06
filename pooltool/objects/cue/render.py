@@ -147,17 +147,25 @@ class CueRender(Render):
         self.nodes["cue_stick_model"] = cue_stick_model
 
     def init_focus(self, ball: BallRender):
+        """Point the cue stick at ``ball`` and follow it from now on
+
+        The focus node is made once and moved on later calls, so nodes other code holds
+        onto (cue avoidance caches it) stay live when the cue ball changes.
+        """
         self.follow = ball
 
         self.get_node("cue_stick_model").setPos(self.follow._ball.params.R, 0, 0)
 
-        cue_stick_focus = (
-            Global.render.find("scene").find("table").attachNewNode("cue_stick_focus")
-        )
-        self.nodes["cue_stick_focus"] = cue_stick_focus
+        if "cue_stick_focus" not in self.nodes:
+            cue_stick_focus = (
+                Global.render.find("scene")
+                .find("table")
+                .attachNewNode("cue_stick_focus")
+            )
+            self.nodes["cue_stick_focus"] = cue_stick_focus
+            self.get_node("cue_stick").reparentTo(cue_stick_focus)
 
         self.match_ball_position()
-        self.get_node("cue_stick").reparentTo(cue_stick_focus)
 
         self.has_focus = True
 
