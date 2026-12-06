@@ -240,6 +240,32 @@ def test_touching_balls_moving_apart_do_not_collide(is_3d: bool):
     assert event.time == np.inf
 
 
+@pytest.mark.parametrize("is_3d", [True, False])
+def test_overlapping_balls_moving_apart_do_not_collide(is_3d: bool):
+    """Balls a resolved collision left slightly overlapping are not colliding again.
+
+    Overlapping balls that approach each other collide at the current time, see
+    ``test_ball_ball_collision_for_intersecting_balls``; the same overlap while the
+    balls separate is the tail of the collision that was just resolved.
+    """
+    R = 2.0**-5
+    cue_ball = Ball.create("cue", xy=(0.5, 0.5), R=R)
+    cue_ball.state.rvw[1] = np.array([0.0, -1.0, 0.0])
+    cue_ball.state.s = const.sliding
+    one_ball = Ball.create("1", xy=(0.5, 0.5 + 2 * R - 1e-6), R=R)
+    one_ball.state.rvw[1] = np.array([0.0, 1.0, 0.0])
+    one_ball.state.s = const.sliding
+
+    system = System(
+        cue=Cue.default(),
+        table=Table.default(),
+        balls={"cue": cue_ball, "1": one_ball},
+    )
+
+    event = get_next_ball_ball_event(system, CollisionCache(), is_3d=is_3d)
+    assert event.time == np.inf
+
+
 def test_airborne_balls_colliding():
     """Tests two airborne balls colliding.
 

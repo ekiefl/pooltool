@@ -15,6 +15,7 @@ from pooltool.events import (
     stick_ball_collision,
 )
 from pooltool.events.utils import event_type_to_ball_indices
+from pooltool.evolution.engine import SimulationEngine
 from pooltool.evolution.event_based.cache import CollisionCache
 from pooltool.serialize import conversion
 
@@ -159,12 +160,14 @@ def _cluster():
     [pt.System.example, _cushion_tie, _cluster],
     ids=["pot", "tie", "cluster"],
 )
-def test_complete_shot_matches_original_exactly(make_shot, monkeypatch, tmp_path):
+def test_complete_shot_matches_original_exactly(
+    make_shot, monkeypatch, tmp_path, engine: SimulationEngine
+):
     shot = make_shot()
-    changed = pt.simulate(shot, continuous=True, dt=0.01)
+    changed = pt.simulate(shot, engine=engine, continuous=True, dt=0.01)
     with monkeypatch.context() as patch:
         patch.setattr(CollisionCache, "invalidate", _original_invalidate)
-        reference = pt.simulate(shot, continuous=True, dt=0.01)
+        reference = pt.simulate(shot, engine=engine, continuous=True, dt=0.01)
 
     # Includes ordered events, agent snapshots, pockets, and every sparse and
     # continuous ball state. The bookkeeping change requires exact equality.

@@ -1,6 +1,7 @@
 import tempfile
 from pathlib import Path
 
+from pooltool.evolution.engine import SimulationEngine
 from pooltool.evolution.event_based.introspection import (
     SimulationSnapshotSequence,
     simulate_with_snapshots,
@@ -9,26 +10,26 @@ from pooltool.evolution.event_based.simulate import simulate
 from pooltool.system.datatypes import System
 
 
-def test_simulate_with_snapshots_equivalence_with_simulate():
+def test_simulate_with_snapshots_equivalence_with_simulate(engine: SimulationEngine):
     """Tests that `simulates_with_snapshots` returns same thing as `simulate`."""
     system = System.example()
-    result, _ = simulate_with_snapshots(system)
-    assert result == simulate(system)
+    result, _ = simulate_with_snapshots(system, engine=engine)
+    assert result == simulate(system, engine=engine)
 
 
-def test_snapshot_sequence_roundtrip():
+def test_snapshot_sequence_roundtrip(engine: SimulationEngine):
     system = System.example()
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        _, seq = simulate_with_snapshots(system)
+        _, seq = simulate_with_snapshots(system, engine=engine)
         output = Path(tmpdir) / "seq.json"
         seq.save(output)
         assert seq == SimulationSnapshotSequence.load(output)
 
 
-def test_selected_event_in_all_possible_events():
+def test_selected_event_in_all_possible_events(engine: SimulationEngine):
     system = System.example()
-    _, seq = simulate_with_snapshots(system)
+    _, seq = simulate_with_snapshots(system, engine=engine)
 
     for step in range(len(seq) - 1):
         snapshot = seq[step]
@@ -39,10 +40,10 @@ def test_selected_event_in_all_possible_events():
         assert snapshot.next_event.time == first_event.time
 
 
-def test_pre_evolve_equals_snapshot_system():
+def test_pre_evolve_equals_snapshot_system(engine: SimulationEngine):
     """pre_evolve_system should return the same system as stored in snapshot."""
     system = System.example()
-    _, seq = simulate_with_snapshots(system)
+    _, seq = simulate_with_snapshots(system, engine=engine)
 
     for step in range(len(seq)):
         snapshot = seq[step]
@@ -52,10 +53,10 @@ def test_pre_evolve_equals_snapshot_system():
         assert pre_evolve is not snapshot.system
 
 
-def test_post_evolve_advances_time():
+def test_post_evolve_advances_time(engine: SimulationEngine):
     """post_evolve_system should advance time to the selected event."""
     system = System.example()
-    _, seq = simulate_with_snapshots(system)
+    _, seq = simulate_with_snapshots(system, engine=engine)
 
     for step in range(len(seq)):
         snapshot = seq[step]
@@ -65,10 +66,10 @@ def test_post_evolve_advances_time():
         assert post_evolve.t == event.time
 
 
-def test_post_resolve_of_n_equals_pre_evolve_of_n_plus_1():
+def test_post_resolve_of_n_equals_pre_evolve_of_n_plus_1(engine: SimulationEngine):
     """post_resolve_system of step n should equal pre_evolve_system of step n+1."""
     system = System.example()
-    _, seq = simulate_with_snapshots(system)
+    _, seq = simulate_with_snapshots(system, engine=engine)
 
     for step in range(len(seq) - 1):
         current_snapshot = seq[step]
@@ -80,10 +81,10 @@ def test_post_resolve_of_n_equals_pre_evolve_of_n_plus_1():
         assert post_resolve == pre_evolve_next
 
 
-def test_system_state_progression():
+def test_system_state_progression(engine: SimulationEngine):
     """Test the full progression: pre_evolve -> post_evolve -> post_resolve."""
     system = System.example()
-    _, seq = simulate_with_snapshots(system)
+    _, seq = simulate_with_snapshots(system, engine=engine)
 
     for step in range(len(seq)):
         snapshot = seq[step]

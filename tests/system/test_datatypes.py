@@ -1,6 +1,7 @@
 import pytest
 
 from pooltool.evolution import continuize, simulate
+from pooltool.evolution.engine import SimulationEngine
 from pooltool.objects.ball.datatypes import Ball
 from pooltool.system.datatypes import System
 
@@ -29,8 +30,10 @@ def test_system_raises_on_unequal_radii():
 
 
 @pytest.mark.parametrize("ext", ["json", "msgpack"])
-def test_histories_survive_a_save_and_load_round_trip(tmp_path, ext):
-    system = simulate(System.example())
+def test_histories_survive_a_save_and_load_round_trip(
+    tmp_path, ext, engine: SimulationEngine
+):
+    system = simulate(System.example(), engine=engine)
     continuize(system, inplace=True)
 
     path = tmp_path / f"shot.{ext}"

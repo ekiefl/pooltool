@@ -2,6 +2,7 @@ import os
 from collections.abc import Callable, Iterator
 
 import pytest
+from _helpers import make_engine
 from direct.interval.IntervalGlobal import ivalMgr
 from panda3d.core import ClockObject
 
@@ -60,7 +61,7 @@ def shots() -> list[System]:
     for V0 in (1.5, 3.0):
         shot = System.example()
         shot.cue.set_state(V0=V0)
-        simulate(shot, inplace=True)
+        simulate(shot, engine=make_engine(), inplace=True)
         shots.append(shot)
     return shots
 

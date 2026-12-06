@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
-from _helpers import build_3d_engine
 
 import pooltool.constants as const
 from pooltool.events import EventType
+from pooltool.evolution.engine import SimulationEngine
 from pooltool.evolution.event_based.cache import CollisionCache
 from pooltool.evolution.event_based.detect.ball_table import (
     get_next_ball_table_event,
@@ -63,7 +63,7 @@ def test_returns_soonest_ball(system: System):
     assert event.ids[0] == low.id
 
 
-def test_landing_on_a_ball_resolves_both_events():
+def test_landing_on_a_ball_resolves_both_events(engine: SimulationEngine):
     """A ball touching down exactly as it touches another ball is handled either way.
 
     Both events are due at once and share a priority tier. Whichever resolves first
@@ -80,7 +80,7 @@ def test_landing_on_a_ball_resolves_both_events():
     landing.state.s = const.airborne
 
     shot = System(cue=Cue(cue_ball_id="landing"), table=table, balls=(resting, landing))
-    simulate(shot, engine=build_3d_engine(), inplace=True)
+    simulate(shot, engine=engine, inplace=True)
 
     first_two = [e.event_type for e in shot.events[1:3]]
     assert set(first_two) == {EventType.BALL_TABLE, EventType.BALL_BALL}

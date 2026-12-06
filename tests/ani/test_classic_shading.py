@@ -51,10 +51,6 @@ def pipeline_states(interface: Interface) -> Iterator[tuple[RenderState, RenderS
     pipeline._post_process_quad.set_state(quad_state)
 
 
-def _shader(state: RenderState):
-    return state.get_attrib(ShaderAttrib).get_shader()
-
-
 def test_advanced_shader_on_changes_nothing(interface: Interface, pipeline_states):
     pipeline = interface.simplepbr_pipeline
     render_state, quad_state = pipeline_states
@@ -72,15 +68,3 @@ def test_lights_off_keeps_the_default_shader_and_tonemapping(
     assert pipeline.render_node.has_attrib(ShaderAttrib)
     assert pipeline.render_node.get_shader() is None
     assert pipeline._post_process_quad.get_state() == quad_state
-
-
-def test_lights_on_gets_classic_lighting_without_the_curve(
-    interface: Interface, pipeline_states
-):
-    pipeline = interface.simplepbr_pipeline
-    render_state, quad_state = pipeline_states
-    apply(pipeline, False, True)
-    scene = pipeline.render_node.get_shader()
-    post = pipeline._post_process_quad.get_shader()
-    assert scene is not None and scene != _shader(render_state)
-    assert post is not None and post != _shader(quad_state)

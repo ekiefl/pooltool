@@ -144,7 +144,7 @@ class GraphicsConfig:
         ),
     )
     max_lights: int = settings_field(
-        default=13,
+        default=11,
         metadata=SettingsMetadata(
             display_name="Maximum Lights",
             description=(
