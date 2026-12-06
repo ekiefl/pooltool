@@ -7,7 +7,8 @@ place that starts, pauses, or seeks it. Everything else asks it for the state.
 
 from __future__ import annotations
 
-from bisect import bisect_right
+import math
+from bisect import bisect_left
 from collections.abc import Callable, Mapping
 
 from direct.interval.IntervalGlobal import MetaInterval, Parallel, Sequence, Wait
@@ -22,6 +23,9 @@ class PlaybackState(StrEnum):
     PAUSED = auto()
     FINISHED = auto()
 
+
+WRAP_TOLERANCE = 1e-6
+"""Simulation seconds the time moves back by, at least, when a looping playback wraps."""
 
 EventFilter = Callable[[Event], bool]
 """Decides whether a hook fires for an event."""
@@ -42,7 +46,8 @@ class ShotPlayback:
     by the playback speed; the conversion never leaves this class.
 
     Hooks fire from :meth:`tick` for each event whose time is passed while playing.
-    Seeking never fires hooks.
+    Seeking never fires hooks, but an event at exactly the time seeked to fires when
+    playback moves on from it.
     """
 
     def __init__(
@@ -153,19 +158,33 @@ class ShotPlayback:
         self._hooks.append((when, hook))
 
     def tick(self) -> None:
-        """Fire hooks for the events passed since the last tick. Call once per frame."""
-        t = self.t
+        """Fire hooks for the events passed since the last tick. Call once per frame.
+
+        A playback that has finished, or wrapped around to loop, has passed every
+        event of the pass it was on. Panda3D rounds the tree's duration to the
+        millisecond, so the tree can end just short of its last events.
+
+        Only a looping playback wraps, and a wrap moves the time back by more than
+        ``WRAP_TOLERANCE``. A step in the frame of a seek or a resume can move the
+        time back by a rounding error, which is not a wrap.
+        """
+        t = math.inf if self.finished else self.t
         if t == self._last_t:
             return
-        if t < self._last_t:
+        if self._loop and self._last_t - t > WRAP_TOLERANCE:
+            self._fire_through(math.inf)
             self._cursor = 0
+        self._fire_through(t)
+        self._last_t = t
+
+    def _fire_through(self, t: float) -> None:
+        """Fire hooks for the events not yet passed whose time is at or before ``t``."""
         while self._cursor < len(self._events) and self._times[self._cursor] <= t:
             _, event, index = self._events[self._cursor]
             self._cursor += 1
             for when, hook in self._hooks:
                 if when(event):
                     hook(event, index)
-        self._last_t = t
 
     def play(self) -> None:
         """Play from the current time. A finished playback plays again from the start."""
@@ -229,16 +248,13 @@ class ShotPlayback:
         return t / self._speed + self._stroke_seconds
 
     def _mark(self) -> None:
-        """Treat every event up to the current time as already passed.
+        """Treat every event before the current time as already passed.
 
-        At the very start of the tree nothing has passed, so that a playback with no
-        stroke, whose start is the strike, still fires the events at the strike.
+        An event at the current time has not passed, so it fires once playback moves
+        on. Playing from the strike fires the strike.
         """
         self._last_t = self.t
-        if self._tree.get_t() == 0.0:
-            self._cursor = 0
-        else:
-            self._cursor = bisect_right(self._times, self._last_t)
+        self._cursor = bisect_left(self._times, self._last_t)
 
     def _seek_root(self, root_t: float) -> None:
         """Move the tree to ``root_t`` seconds of playback.
