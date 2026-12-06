@@ -36,7 +36,7 @@ def _resolve_ball_ball_x_normal(v1, w1, v2, w2, R, u_b, e_b):
     # velocity normal component, same for both slip and no-slip after collision cases
     v1_n_f = 0.5 * ((1.0 - e_b) * v1[0] + (1.0 + e_b) * v2[0])
     v2_n_f = 0.5 * ((1.0 + e_b) * v1[0] + (1.0 - e_b) * v2[0])
-    D_v_n_magnitude = abs(v2_n_f - v1_n_f)
+    D_v_n_magnitude = abs(v1_n_f - v1[0])
 
     # angular velocity normal component, unchanged
     w1_n_f = w1[0]
