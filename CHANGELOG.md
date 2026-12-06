@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The CI test matrix now runs each job on its declared Python version. Previously every job ran on the pinned development version ([#425]).
 - Overlapping balls that are moving apart are no longer scheduled as an immediate collision. The resolver reversed them and a second, spurious collision followed to undo it.
+- Undoing a shot in which a ball left the table no longer leaves that ball invisible in aim mode.
 - Holding `q` to cue a different ball works again instead of crashing the program. When the rules allow only one cue ball the key says so; when they allow several, such as with rule enforcement off, the picked ball stays the cue ball for the following shots ([#291]).
 
 [#291]: https://github.com/ekiefl/pooltool/issues/291
