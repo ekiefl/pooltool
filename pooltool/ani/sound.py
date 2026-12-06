@@ -140,8 +140,15 @@ def configure(volume: float, active: bool) -> None:
         manager.setVolume(volume)
 
 
-def play(event: Event) -> None:
-    """Play the clip of an event for which :func:`is_audible` holds"""
-    voices(CLIPS[event.event_type]).play(
-        loudness(event), 1.0 + random.uniform(-PITCH_JITTER, PITCH_JITTER)
-    )
+def play(event: Event, speed: float) -> None:
+    """Play the clip of an audible event
+
+    Args:
+        event:
+            An event for which :func:`is_audible` holds.
+        speed:
+            The playback speed, which the clip is sped up or slowed down by, so that
+            slow motion sounds drawn out and low and fast motion short and high.
+    """
+    jitter = 1.0 + random.uniform(-PITCH_JITTER, PITCH_JITTER)
+    voices(CLIPS[event.event_type]).play(loudness(event), speed * jitter)

@@ -399,7 +399,7 @@ class SceneController:
     def _play_sound(self, event: Event, index: int) -> None:
         """Play the sound of an event of the active system, as a playback hook"""
         if index == self.active:
-            sound.play(event)
+            sound.play(event, self.playback_speed)
 
 
 visual = SceneController(multisystem)

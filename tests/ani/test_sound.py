@@ -114,7 +114,7 @@ def test_is_audible(event: Event, audible: bool):
 def played(monkeypatch: pytest.MonkeyPatch) -> list[Event]:
     """The events played, in order"""
     played: list[Event] = []
-    monkeypatch.setattr(sound, "play", played.append)
+    monkeypatch.setattr(sound, "play", lambda event, speed: played.append(event))
     return played
 
 
@@ -200,6 +200,42 @@ def test_building_the_animation_applies_the_audio_settings(
     scene.build_shot_animation()
 
     assert configured == [(volume, sound_effects)]
+
+
+@pytest.mark.parametrize("factor", [0.5, 2.0])
+def test_sounds_play_at_the_playback_speed(
+    scene: SceneController,
+    advance: Callable[[int], None],
+    audio_settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+    factor: float,
+):
+    speeds: set[float] = set()
+    monkeypatch.setattr(sound, "play", lambda event, speed: speeds.add(speed))
+    scene.build_shot_animation()
+    scene.change_speed(factor)
+    playback = scene.playback
+    assert playback is not None
+    playback.loop = False
+    playback.restart()
+    _play_through(scene, advance)
+
+    assert speeds == {factor}
+
+
+def test_clip_is_pitched_by_the_playback_speed(monkeypatch: pytest.MonkeyPatch):
+    rates: list[float] = []
+
+    class Recorder:
+        def play(self, volume: float, play_rate: float) -> None:
+            rates.append(play_rate)
+
+    monkeypatch.setattr(sound, "voices", lambda clip: Recorder())
+    monkeypatch.setattr(sound, "PITCH_JITTER", 0.0)
+
+    sound.play(_ball_ball([0.0, 1.0, 0.0], [0.0, 0.0, 0.0]), 0.25)
+
+    assert rates == [0.25]
 
 
 def test_voices_take_turns(scene: SceneController):
