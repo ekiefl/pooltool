@@ -8,16 +8,13 @@ import numpy as np
 
 import pooltool as pt
 from pooltool.evolution.engine import SimulationEngine
-from pooltool.physics.resolve import Resolver
 
 
 def main(args):
     if args.seed:
         np.random.seed(args.seed)
 
-    engine = SimulationEngine(
-        is_3d=args.three_d, resolver=Resolver.default(is_3d=args.three_d)
-    )
+    engine = SimulationEngine(is_3d=not args.two_d)
 
     if args.load:
         shot = pt.System.load(args.load)
@@ -128,10 +125,10 @@ if __name__ == "__main__":
         help="With what speed should the cue stick strike the cue ball?",
     )
     ap.add_argument(
-        "--3d",
-        dest="three_d",
+        "--2d",
+        dest="two_d",
         action="store_true",
-        help="Simulate in 3D using the resolver_3d.yaml physics file",
+        help="Simulate in 2D using the resolver_2d.yaml physics file",
     )
     ap.add_argument(
         "--seed",
