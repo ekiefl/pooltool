@@ -34,7 +34,7 @@ PITCH_JITTER: float = 0.05
 REFERENCE_DISTANCE: float = 1.0
 """An impact this close to the camera, in metres, or closer, is heard at full volume."""
 
-DROP_OFF: float = 0.3
+DROP_OFF: float = 0.8
 """How fast an impact quietens with distance from the camera.
 
 Beyond the reference distance :math:`r`, an impact at distance :math:`d` is heard at
@@ -64,7 +64,7 @@ class Clip:
 
 
 CUE = Clip("cue", 2, 5.0)
-BALL = Clip("ball", 8, 3.0)
+BALL = Clip("ball", 8, 6.0)
 CUSHION = Clip("cushion", 6, 3.0)
 POCKET = Clip("pocket", 4, 2.0)
 LANDING = Clip("cushion", 4, 1.5)

@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 import pytest
-from direct.interval.IntervalGlobal import Parallel, Sequence, Wait
+from direct.interval.IntervalGlobal import Parallel, Sequence, Wait, ivalMgr
 
 from ani._helpers import DT
 from pooltool.ani.playback import PlaybackState, ShotPlayback
@@ -328,6 +328,37 @@ def test_seeking_to_the_end_fires_nothing(advance):
     playback.seek(playback.duration)
     playback.tick()
     assert fired == []
+
+
+@pytest.mark.parametrize("loop", [False, True])
+def test_stepping_again_in_the_frame_of_a_seek_fires_nothing(advance, loop):
+    """A step in the frame of a seek can move the time back by a rounding error."""
+    stroke, speed = 0.731, 2.0
+    tree = Sequence(Wait(stroke + 5.0 / speed))
+    for target in (0.6 + 0.0731 * step for step in range(40)):
+        events = {0: _events(0.0, 0.5, 1.0, 2.0, 3.0, 4.0)}
+        playback = ShotPlayback(tree, stroke, speed, loop, events)
+        playback.play()
+        _run(playback, advance, 2)
+        fired = _record(playback)
+
+        playback.seek(target)
+        ivalMgr.step()
+        playback.tick()
+
+        assert fired == []
+        playback.destroy()
+
+
+def test_playing_from_a_seek_to_an_event_fires_it(advance):
+    playback = _shot(speed=1.0, events={0: _events(0.0, 0.4)})
+    fired = _record(playback)
+    playback.play()
+    playback.seek(0.0)
+    playback.tick()
+    assert fired == []
+    _run(playback, advance, 2)
+    assert fired == [(0.0, 0)]
 
 
 def test_seek_while_playing_skips_the_passed_events(advance):
