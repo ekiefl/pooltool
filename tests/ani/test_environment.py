@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 import pytest
-from panda3d.core import LightAttrib, NodePath
+from panda3d.core import DepthWriteAttrib, LightAttrib, NodePath
 
 import pooltool.ani.classic_shading as classic_shading
 from pooltool.ani.animate import FrameStepper, Game, Interface
@@ -237,3 +237,15 @@ def test_moon_drops_the_fake_shadow_with_real_shadows(
     environment = visual.environment
     assert isinstance(environment, MoonEnvironment)
     assert environment.model.find("table_shadow").isEmpty()
+
+
+def test_moon_balls_cast_no_shadows(shadows: None, moon: None, opened: None):
+    environment = visual.environment
+    assert isinstance(environment, MoonEnvironment)
+    (sun,) = environment.shadow_casters
+
+    for ball in visual.balls.values():
+        tag = ball.get_node("pos").getNetTag(sun.getTagStateKey())
+        depth_write = sun.getTagState(tag).getAttrib(DepthWriteAttrib)
+        assert depth_write is not None
+        assert depth_write.getMode() == DepthWriteAttrib.M_off

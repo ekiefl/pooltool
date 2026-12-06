@@ -21,6 +21,7 @@ from panda3d.core import (
 import pooltool.ani.tasks as tasks
 import pooltool.ani.utils as autils
 import pooltool.constants as c
+from pooltool.ani.constants import no_shadow, shadow_tag
 from pooltool.ani.globals import Global
 from pooltool.ani.off_table import FADE_START, TAIL_DURATION
 from pooltool.ani.table_box import TableBox
@@ -58,12 +59,16 @@ class BallRender(Render):
         )
 
     def init_sphere(self):
-        """Initialize the ball's nodes"""
+        """Initialize the ball's nodes
+
+        The ball is tagged to cast no shadows from lights, since it draws its own.
+        """
         position = (
             Global.render.find("scene")
             .find("table")
             .attachNewNode(f"ball_{self._ball.id}_position")
         )
+        position.setTag(shadow_tag, no_shadow)
         ball_node = position.attachNewNode(f"ball_{self._ball.id}")
 
         sphere_node = Global.loader.loadModel(panda_path(self.model_path))

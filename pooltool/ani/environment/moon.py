@@ -4,12 +4,14 @@ from panda3d.core import (
     AmbientLight,
     ColorBlendAttrib,
     CompassEffect,
+    DepthWriteAttrib,
     DirectionalLight,
     NodePath,
+    RenderState,
     Vec3,
 )
 
-from pooltool.ani.constants import model_dir
+from pooltool.ani.constants import model_dir, no_shadow, shadow_tag
 from pooltool.ani.environment.datatypes import Environment
 from pooltool.ani.globals import Global
 from pooltool.config import settings
@@ -70,8 +72,10 @@ class MoonEnvironment(Environment):
     than the drawn sun, with a faint blue fill from the Earth (earthshine) and a little
     ambient light. The Earth is lit by the sunlight alone, so it shows a phase.
 
-    With shadows on, the sun casts the table's shadow onto the ground. Otherwise a soft
-    dark patch is laid on the ground roughly where the shadow would fall.
+    With shadows on, the sun casts the table's shadow onto the ground. Nodes tagged
+    with ``no_shadow``, such as the balls, which draw their own shadows, cast none.
+    Otherwise a soft dark patch is laid on the ground roughly where the shadow would
+    fall.
     """
 
     def init(self, table: Table) -> None:
@@ -147,6 +151,11 @@ class MoonEnvironment(Environment):
             sun.setShadowCaster(True, SHADOW_MAP_SIZE, SHADOW_MAP_SIZE)
             sun.getLens().setFilmSize(film, film)
             sun.getLens().setNearFar(1, 2 * SHADOW_CAMERA_DISTANCE)
+            sun.setTagStateKey(shadow_tag)
+            sun.setTagState(
+                no_shadow,
+                RenderState.make(DepthWriteAttrib.make(DepthWriteAttrib.M_off), 1),
+            )
             self.shadow_casters.append(sun)
 
         earthshine = DirectionalLight("moon_earthshine")
