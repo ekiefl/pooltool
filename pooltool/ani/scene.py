@@ -5,7 +5,7 @@ from panda3d.direct import HideInterval, ShowInterval
 
 import pooltool.ani.sound as sound
 import pooltool.ani.tasks as tasks
-from pooltool.ani.environment import Environment
+from pooltool.ani.environment import Environment, make_environment
 from pooltool.ani.hud import hud
 from pooltool.ani.playback import PlaybackState, ShotPlayback
 from pooltool.config import settings
@@ -53,6 +53,9 @@ class SceneController:
     The stroke a player traced for a shot is kept in ``strokes``, keyed like
     ``systems``, so it outlives the cue render it was traced on and replays after
     switching shots.
+
+    The environment is made anew, from the scene setting, each time it is built up, and
+    dropped when it is torn down.
     """
 
     def __init__(self, multisystem: MultiSystem) -> None:
@@ -60,7 +63,7 @@ class SceneController:
         self.systems: dict[int, SystemRender] = {}
         self.strokes: dict[int, StrokeRecording] = {}
         self.active: int = 0
-        self.environment: Environment = Environment()
+        self.environment: Environment | None = None
         self.playback: ShotPlayback | None = None
         self.playback_speed: float = 1
 
@@ -141,6 +144,7 @@ class SceneController:
         if SceneComponents.CUE in components:
             self.render_cue()
         if SceneComponents.ENVIRONMENT in components:
+            self.environment = make_environment(settings.graphics.environment)
             self.environment.init(self.system.table._table)
 
         tasks.add(self._tick_task, TICK_TASK)
@@ -164,8 +168,9 @@ class SceneController:
             self.unrender_balls()
         if SceneComponents.CUE in components:
             self.unrender_cue()
-        if SceneComponents.ENVIRONMENT in components:
+        if SceneComponents.ENVIRONMENT in components and self.environment is not None:
             self.environment.teardown()
+            self.environment = None
 
     def switch_rendered_system(self, multisystem_idx: int) -> None:
         """Convenience method for switching which system in ``multisystem`` is rendered."""

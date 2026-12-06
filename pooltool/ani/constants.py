@@ -28,6 +28,14 @@ max_elevate = 89.9
 # number of seconds that camera rotation is disabled when shot is being calculated
 rotate_downtime = 0.3
 
+shadow_tag = "shadow"
+"""Key of the tag that keeps a node from casting shadows, given the value ``no_shadow``
+
+Shadow casting lights honour it with a tag state. Balls carry it, since they draw
+their own shadows.
+"""
+no_shadow = "none"
+
 ball_highlight = {
     "ball_offset": 0.12,
     "ball_amplitude": 0.03,
