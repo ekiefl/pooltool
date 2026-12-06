@@ -1,6 +1,6 @@
 """Build the carom (three-cushion) table models.
 
-Run from the repository root to (re)write the four carom table models::
+Run from the repository root to (re)write the carom table models::
 
     uv run python pooltool/models/table/carom_tables.py
 
@@ -17,7 +17,7 @@ geometry is built in centimetres with ``X`` along the table and ``Y`` across it,
 converted when the glTF file is written (glTF is y-up; Panda3D's loader turns it back
 to z-up).
 
-The four styles:
+The styles:
 
 ``carom_tournament``
     Plain match table: dark walnut, six tapered legs, rhombus diamonds.
@@ -29,6 +29,8 @@ The four styles:
     black diamond insert along the cushions, three trapezoid pedestals.
 ``carom_black_frame_v_legs``
     Black frame, flat apron, two V legs of flat bars under each long side.
+``carom_square``
+    The tournament style on a square 1.25 m table, with four legs.
 
 Materials are plain glTF metal-roughness materials. Wood and cloth get textures baked
 from pooltool's own wood and fabric textures (``wood_1k``, ``fabric_1k``); lacquer is
@@ -70,9 +72,8 @@ RAIL_TOP_ABOVE_NOSE = 0.008
 """How far the rail top stands above the cushion nose (m)"""
 DIAMOND_RAIL_WIDTH = 0.10
 """The diamonds sit half this far outside the cushion's back, if that is on the rail"""
-LONG_DIVISIONS = 8
-"""A long rail has 8 divisions (7 diamonds), a short rail 4 (3 diamonds)"""
-SHORT_DIVISIONS = 4
+DIVISIONS_PER_WIDTH = 4
+"""Rail divisions per table width: 4 (3 diamonds) on a short rail, 8 on a 2:1 long"""
 
 TEXTURE_SIZE = 512
 JPEG_QUALITY = 88
@@ -403,6 +404,10 @@ def anthracite_curved() -> Style:
     )
 
 
+def tournament_square() -> Style:
+    return replace(tournament(), name="carom_square", leg_count=4)
+
+
 def black_frame_v_legs() -> Style:
     black = paint(srgb(15, 15, 16), 0.58, 0.15)
     return Style(
@@ -434,6 +439,7 @@ STYLES: dict[TableName, Style] = {
     TableName.CAROM_BLACK_ASH_FLUTED: black_ash_fluted(),
     TableName.CAROM_ANTHRACITE_CURVED: anthracite_curved(),
     TableName.CAROM_BLACK_FRAME_V_LEGS: black_frame_v_legs(),
+    TableName.CAROM_SQUARE: tournament_square(),
 }
 
 
@@ -932,6 +938,11 @@ class Frame:
         return self.half + v2(self.apron_face, self.apron_face)
 
 
+def _diamonds(side: float, divisions: int) -> list[float]:
+    """Diamond positions along a rail that divides its side into equal parts"""
+    return [side * i / divisions for i in range(1, divisions)]
+
+
 @dataclass
 class Geometry:
     """What the table's model is built around, from pooltool's table specs (metres)"""
@@ -966,8 +977,10 @@ class Geometry:
             height=specs.height,
             cushion_profile=profile,
             rail_top=height + RAIL_TOP_ABOVE_NOSE,
-            diamonds_long=[specs.l * i / LONG_DIVISIONS for i in range(1, 8)],
-            diamonds_short=[specs.w * i / SHORT_DIVISIONS for i in range(1, 4)],
+            diamonds_long=_diamonds(
+                specs.l, round(DIVISIONS_PER_WIDTH * specs.l / specs.w)
+            ),
+            diamonds_short=_diamonds(specs.w, DIVISIONS_PER_WIDTH),
             diamond_offset=width + DIAMOND_RAIL_WIDTH / 2,
         )
 
