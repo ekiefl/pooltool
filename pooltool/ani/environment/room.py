@@ -1,21 +1,26 @@
 from panda3d.core import (
     AmbientLight,
     DirectionalLight,
+    NodePath,
     PerspectiveLens,
     PointLight,
     Spotlight,
 )
 
 from pooltool.ani.constants import model_dir
+from pooltool.ani.environment.datatypes import Environment
 from pooltool.ani.globals import Global
 from pooltool.config import settings
 from pooltool.utils import panda_path
 
 
-class Environment:
+class RoomEnvironment(Environment):
+    """A pool hall, with a bar along two of its walls"""
+
     def __init__(self):
         self.room = None
         self.floor = None
+        self.illuminated: list[tuple[NodePath, NodePath]] = []
         self.room_loaded = False
         self.floor_loaded = False
         self.lights_loaded = False
@@ -100,6 +105,7 @@ class Environment:
         for illuminated in illuminates:
             if illuminated is not None:
                 illuminated.setLight(slnp)
+                self.illuminated.append((illuminated, slnp))
 
         return slnp
 
@@ -123,6 +129,7 @@ class Environment:
         for illuminated in illuminates:
             if illuminated is not None:
                 illuminated.setLight(plnp)
+                self.illuminated.append((illuminated, plnp))
 
         return plnp
 
@@ -148,6 +155,7 @@ class Environment:
         for illuminated in illuminates:
             if illuminated is not None:
                 illuminated.setLight(dlnp)
+                self.illuminated.append((illuminated, dlnp))
 
         return dlnp
 
@@ -286,7 +294,7 @@ class Environment:
             return
 
         self.room.removeNode()
-        del self.room
+        self.room = None
 
         self.room_loaded = False
 
@@ -295,19 +303,23 @@ class Environment:
             return
 
         self.floor.removeNode()
-        del self.floor
+        self.floor = None
 
         self.floor_loaded = False
 
     def unload_lights(self):
-        Global.render.clearLight()
-
         if not self.lights_loaded:
             return
+
+        Global.render.clearLight(self.alnp)
+        for illuminated, light in self.illuminated:
+            illuminated.clearLight(light)
+        self.illuminated = []
 
         self.alnp.removeNode()
 
         for light in self.slights.values():
+            light.node().setShadowCaster(False)
             light.removeNode()
         for light in self.plights.values():
             light.removeNode()
@@ -321,6 +333,6 @@ class Environment:
         self.lights_loaded = False
 
     def teardown(self) -> None:
+        self.unload_lights()
         self.unload_room()
         self.unload_floor()
-        self.unload_lights()

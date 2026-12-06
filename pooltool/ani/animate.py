@@ -271,6 +271,9 @@ class FrameStepper(Interface):
         size: tuple[int, int] = (int(1.6 * 720), 720),
         fps: float = 30.0,
     ) -> Generator:
+        if not Global.render.find("scene").isEmpty():
+            self.close_scene()
+
         multisystem.reset()
         multisystem.append(system)
 
@@ -299,6 +302,8 @@ class FrameStepper(Interface):
 
     def iterator(self, *args, **kwargs) -> tuple[Generator, int]:
         """Iterate through each frame
+
+        The scene of the previous call, if any, is closed first.
 
         Args:
             shot:

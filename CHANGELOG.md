@@ -10,11 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Python 3.14 support. Intel Macs remain limited to Python 3.13, since the numba and llvmlite releases that support 3.14 ship no x86_64 macOS wheels ([#425]).
+- A moon scene, picked with the new "Scene" graphics setting: a small cratered moon under the stars and the Milky Way, with the Earth just above the horizon. The model is built by `pooltool/models/moon/moon.py` from NASA star and Earth maps and a Poly Haven regolith scan.
 
 ### Fixed
 
 - The CI test matrix now runs each job on its declared Python version. Previously every job ran on the pinned development version ([#425]).
 - Overlapping balls that are moving apart are no longer scheduled as an immediate collision. The resolver reversed them and a second, spurious collision followed to undo it.
+- Turning the room off in the settings no longer crashes the next game after one played with it on.
+- With shadows on, closing a scene releases the room lights' shadow buffers at once, rather than some frames later.
+- Rendering a second shot with the same `FrameStepper` closes the first shot's scene instead of leaving it in place.
 - Holding `q` to cue a different ball works again instead of crashing the program. When the rules allow only one cue ball the key says so; when they allow several, such as with rule enforcement off, the picked ball stays the cue ball for the following shots ([#291]).
 
 [#291]: https://github.com/ekiefl/pooltool/issues/291

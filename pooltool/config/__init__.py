@@ -36,6 +36,20 @@ class DisplayType(StrEnum):
     STRING = auto()
 
 
+class EnvironmentName(StrEnum):
+    """An Enum specifying the scenery the table is rendered in.
+
+    Attributes:
+        ROOM:
+            A pool hall, with a bar along two of its walls.
+        MOON:
+            A small moon under a starry sky, with the Earth above the horizon.
+    """
+
+    ROOM = "Room"
+    MOON = "Moon"
+
+
 @attrs.define(kw_only=True, frozen=True)
 class SettingsMetadata:
     display_name: str
@@ -81,11 +95,20 @@ class SystemConfig:
 
 @attrs.define(kw_only=True)
 class GraphicsConfig:
+    environment: EnvironmentName = settings_field(  # noqa: RUF009
+        default=EnvironmentName.ROOM,
+        metadata=SettingsMetadata(
+            display_name="Scene",
+            description="The scenery the table is rendered in.",
+            category=SettingsCategory.GRAPHICS,
+            display_type=DisplayType.DROPDOWN,
+        ),
+    )
     room: bool = settings_field(
         default=True,
         metadata=SettingsMetadata(
             display_name="Room",
-            description="Whether to render the room or not.",
+            description="Whether to render the room or not, in the room scene.",
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -94,7 +117,7 @@ class GraphicsConfig:
         default=True,
         metadata=SettingsMetadata(
             display_name="Floor",
-            description="Whether to render the floor or not.",
+            description="Whether to render the floor or not, in the room scene.",
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
