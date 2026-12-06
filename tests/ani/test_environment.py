@@ -6,15 +6,12 @@ from panda3d.core import LightAttrib, NodePath
 import pooltool.ani.classic_shading as classic_shading
 from pooltool.ani.animate import FrameStepper, Game, Interface
 from pooltool.ani.camera import cam
-from pooltool.ani.environment import (
-    ENVIRONMENTS,
-    Environment,
-    MoonEnvironment,
-    make_environment,
-)
+from pooltool.ani.environment import Environment, MoonEnvironment, make_environment
+from pooltool.ani.environment.moon import MOON_GRAVITY
 from pooltool.ani.globals import Global
 from pooltool.ani.scene import SceneComponents, visual
 from pooltool.config import EnvironmentName, settings
+from pooltool.objects.ball.datatypes import BallParams
 from pooltool.system.datatypes import System, multisystem
 
 SHADOW_BUFFER_FRAMES = 2
@@ -52,6 +49,11 @@ def environment(
 @pytest.fixture
 def moon(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings.graphics, "environment", EnvironmentName.MOON)
+
+
+@pytest.fixture
+def room(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings.graphics, "environment", EnvironmentName.ROOM)
 
 
 @pytest.fixture
@@ -100,13 +102,17 @@ def test_every_scene_setting_makes_an_environment(name: EnvironmentName):
     assert isinstance(make_environment(name), Environment)
 
 
-def test_new_games_fall_with_the_scene_gravity(
-    environment: EnvironmentName, game: Game
-):
+def test_moon_games_fall_with_the_moons_gravity(moon: None, game: Game):
     game._create_system()
 
-    gravity = ENVIRONMENTS[environment].gravity
-    assert {ball.params.g for ball in multisystem.active.balls.values()} == {gravity}
+    assert {b.params.g for b in multisystem.active.balls.values()} == {MOON_GRAVITY}
+
+
+def test_room_games_keep_the_default_gravity(room: None, game: Game):
+    game._create_system()
+
+    gravity = BallParams.default(settings.gameplay.game_type).g
+    assert {b.params.g for b in multisystem.active.balls.values()} == {gravity}
 
 
 def test_closing_the_scene_leaves_nothing_behind(

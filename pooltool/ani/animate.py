@@ -19,17 +19,16 @@ import pooltool.ani.utils as autils
 from pooltool.ani.camera import CameraState, cam
 from pooltool.ani.collision import cue_avoid
 from pooltool.ani.constants import menu_text_scale
-from pooltool.ani.environment import ENVIRONMENTS
+from pooltool.ani.environment.moon import MOON_GRAVITY
 from pooltool.ani.globals import Global, require_showbase
 from pooltool.ani.hud import HUDElement, hud
 from pooltool.ani.menu import MenuRegistry
 from pooltool.ani.modes import Mode, ModeManager, all_modes
 from pooltool.ani.mouse import mouse
 from pooltool.ani.scene import visual
-from pooltool.config import settings
+from pooltool.config import EnvironmentName, settings
 from pooltool.evolution import simulate
 from pooltool.layouts import get_rack
-from pooltool.objects.ball.datatypes import BallParams
 from pooltool.objects.cue.datatypes import Cue
 from pooltool.objects.table.collection import prebuilt_specs
 from pooltool.objects.table.datatypes import Table
@@ -518,7 +517,7 @@ class Game(Interface):
     def _create_system(self):
         """Create the multisystem and game objects
 
-        The balls fall with the gravity of the environment the scene setting names.
+        On the moon, the balls fall with the Moon's gravity.
         """
         game_type = settings.gameplay.game_type
         game = get_ruleset(game_type, enforce_rules=settings.gameplay.enforce_rules)()
@@ -528,14 +527,16 @@ class Game(Interface):
         ]
 
         table = Table.from_table_specs(prebuilt_specs(settings.gameplay.table_name))
-        gravity = ENVIRONMENTS[settings.graphics.environment].gravity
         balls = get_rack(
             game_type=game_type,
             table=table,
-            ball_params=evolve(BallParams.default(game_type), g=gravity),
+            ball_params=None,
             ballset=None,
             spacing_factor=1e-3,
         )
+        if settings.graphics.environment is EnvironmentName.MOON:
+            for ball in balls.values():
+                ball.params = evolve(ball.params, g=MOON_GRAVITY)
         cue = Cue.from_game_type(game_type)
         cue.cue_ball_id = game.shot_constraints.cueball(balls, cue.cue_ball_id)
         shot = System(table=table, balls=balls, cue=cue)

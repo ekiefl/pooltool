@@ -19,6 +19,9 @@ from pooltool.utils import panda_path
 
 MODEL_PATH = model_dir / "moon" / "moon.glb"
 
+MOON_GRAVITY = 1.62
+"""The Moon's surface gravity (m/s^2), which the balls of a moon game fall with"""
+
 SUN_COLOR = Vec3(1.0, 0.97, 0.92)
 EARTHSHINE_COLOR = Vec3(0.55, 0.65, 0.85)
 AMBIENT_COLOR = Vec3(0.07, 0.07, 0.08)
@@ -69,11 +72,7 @@ class MoonEnvironment(Environment):
 
     With shadows on, the sun casts the table's shadow onto the ground. Otherwise a soft
     dark patch is laid on the ground roughly where the shadow would fall.
-
-    The balls fall with the Moon's surface gravity, about a sixth of the Earth's.
     """
-
-    gravity = 1.62
 
     def init(self, table: Table) -> None:
         self.scene = Global.render.find("scene")
