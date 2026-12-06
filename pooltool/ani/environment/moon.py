@@ -63,7 +63,11 @@ class MoonEnvironment(Environment):
 
     With shadows on, the sun casts the table's shadow onto the ground. Otherwise a soft
     dark patch is laid on the ground roughly where the shadow would fall.
+
+    The balls fall with the Moon's surface gravity, about a sixth of the Earth's.
     """
+
+    gravity = 1.62
 
     def init(self, table: Table) -> None:
         self.scene = Global.render.find("scene")

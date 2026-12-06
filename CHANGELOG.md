@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Python 3.14 support. Intel Macs remain limited to Python 3.13, since the numba and llvmlite releases that support 3.14 ship no x86_64 macOS wheels ([#425]).
-- A moon scene, picked with the new "Scene" graphics setting: a small cratered moon under the stars and the Milky Way, with the Earth just above the horizon. The model is built by `pooltool/models/moon/moon.py` from NASA star and Earth maps and a Poly Haven regolith scan.
+- A moon scene, picked with the new "Scene" graphics setting: a small cratered moon under the stars and the Milky Way, with the Earth just above the horizon. Balls in a moon game fall with lunar gravity (1.62 m/s²), so they roll about six times farther. The model is built by `pooltool/models/moon/moon.py` from NASA star and Earth maps and a Poly Haven regolith scan.
 
 ### Fixed
 

@@ -3,7 +3,7 @@ import sys
 from collections.abc import Generator
 
 import simplepbr
-from attrs import define
+from attrs import define, evolve
 from direct.showbase.ShowBase import ShowBase
 from panda3d.core import (
     ClockObject,
@@ -19,6 +19,7 @@ import pooltool.ani.utils as autils
 from pooltool.ani.camera import CameraState, cam
 from pooltool.ani.collision import cue_avoid
 from pooltool.ani.constants import menu_text_scale
+from pooltool.ani.environment import ENVIRONMENTS
 from pooltool.ani.globals import Global, require_showbase
 from pooltool.ani.hud import HUDElement, hud
 from pooltool.ani.menu import MenuRegistry
@@ -28,6 +29,7 @@ from pooltool.ani.scene import visual
 from pooltool.config import settings
 from pooltool.evolution import simulate
 from pooltool.layouts import get_rack
+from pooltool.objects.ball.datatypes import BallParams
 from pooltool.objects.cue.datatypes import Cue
 from pooltool.objects.table.collection import prebuilt_specs
 from pooltool.objects.table.datatypes import Table
@@ -514,7 +516,10 @@ class Game(Interface):
         Global.mode_mgr.change_mode(Mode.aim)
 
     def _create_system(self):
-        """Create the multisystem and game objects"""
+        """Create the multisystem and game objects
+
+        The balls fall with the gravity of the environment the scene setting names.
+        """
         game_type = settings.gameplay.game_type
         game = get_ruleset(game_type, enforce_rules=settings.gameplay.enforce_rules)()
         game.players = [
@@ -523,10 +528,11 @@ class Game(Interface):
         ]
 
         table = Table.from_table_specs(prebuilt_specs(settings.gameplay.table_name))
+        gravity = ENVIRONMENTS[settings.graphics.environment].gravity
         balls = get_rack(
             game_type=game_type,
             table=table,
-            ball_params=None,
+            ball_params=evolve(BallParams.default(game_type), g=gravity),
             ballset=None,
             spacing_factor=1e-3,
         )

@@ -17,6 +17,8 @@ from pooltool.utils import panda_path
 class RoomEnvironment(Environment):
     """A pool hall, with a bar along two of its walls"""
 
+    gravity = 9.81
+
     def __init__(self):
         self.room = None
         self.floor = None

@@ -4,9 +4,14 @@ import pytest
 from panda3d.core import LightAttrib, NodePath
 
 import pooltool.ani.classic_shading as classic_shading
-from pooltool.ani.animate import FrameStepper, Interface
+from pooltool.ani.animate import FrameStepper, Game, Interface
 from pooltool.ani.camera import cam
-from pooltool.ani.environment import Environment, MoonEnvironment, make_environment
+from pooltool.ani.environment import (
+    ENVIRONMENTS,
+    Environment,
+    MoonEnvironment,
+    make_environment,
+)
 from pooltool.ani.globals import Global
 from pooltool.ani.scene import SceneComponents, visual
 from pooltool.config import EnvironmentName, settings
@@ -50,6 +55,15 @@ def moon(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
+def game() -> Iterator[Game]:
+    """A game without a window, whose system and ruleset are dropped afterwards"""
+    ruleset = Global.game
+    yield Game.__new__(Game)
+    multisystem.reset()
+    Global.game = ruleset
+
+
+@pytest.fixture
 def no_shadows(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings.graphics, "shadows", False)
 
@@ -84,6 +98,15 @@ def shadows(interface: Interface, monkeypatch: pytest.MonkeyPatch) -> Iterator[N
 @pytest.mark.parametrize("name", list(EnvironmentName))
 def test_every_scene_setting_makes_an_environment(name: EnvironmentName):
     assert isinstance(make_environment(name), Environment)
+
+
+def test_new_games_fall_with_the_scene_gravity(
+    environment: EnvironmentName, game: Game
+):
+    game._create_system()
+
+    gravity = ENVIRONMENTS[environment].gravity
+    assert {ball.params.g for ball in multisystem.active.balls.values()} == {gravity}
 
 
 def test_closing_the_scene_leaves_nothing_behind(

@@ -43,7 +43,8 @@ class EnvironmentName(StrEnum):
         ROOM:
             A pool hall, with a bar along two of its walls.
         MOON:
-            A small moon under a starry sky, with the Earth above the horizon.
+            A small moon under a starry sky, with the Earth above the horizon. Its
+            gravity is about a sixth of the Earth's.
     """
 
     ROOM = "Room"
@@ -99,7 +100,7 @@ class GraphicsConfig:
         default=EnvironmentName.ROOM,
         metadata=SettingsMetadata(
             display_name="Scene",
-            description="The scenery the table is rendered in.",
+            description="The scenery the table is rendered in. A new game's balls fall with its gravity.",
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.DROPDOWN,
         ),
