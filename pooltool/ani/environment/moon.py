@@ -2,6 +2,7 @@ import math
 
 from panda3d.core import (
     AmbientLight,
+    ColorBlendAttrib,
     CompassEffect,
     DirectionalLight,
     NodePath,
@@ -44,8 +45,12 @@ FAKE_SHADOW_MARGIN = 0.5
 FAKE_SHADOW_LIFT = 0.003
 """Height of the fake shadow above the ground, to keep it from z-fighting (m)"""
 
-SKY_DRAW_ORDER = ("stars", "stars_below", "earth")
+SKY_DRAW_ORDER = ("stars_above", "stars", "stars_below", "sun", "earth")
 """The sky's parts, drawn in this order behind everything else"""
+UNLIT_SKY = ("stars_above", "stars", "stars_below", "sun")
+"""The sky's parts that shine by themselves"""
+SUN_BRIGHTNESS = 6.0
+"""Brightness of the sun's disc, which the tone mapping turns to white"""
 
 ANISOTROPY = 8
 """Anisotropic filtering of the ground, which is mostly seen at a grazing angle"""
@@ -56,10 +61,11 @@ class MoonEnvironment(Environment):
 
     The scenery is the model built by ``pooltool/models/moon/moon.py``, whose
     docstring describes its parts. The ground goes below the table. The sky goes on the
-    camera, keeping the scene's orientation, so that the stars and the Earth stay put
-    however the camera moves. The sun lights the scene from the direction the model
-    gives it, with a faint blue fill from the Earth (earthshine) and a little ambient
-    light. The Earth is lit by the sun alone, so it shows a phase.
+    camera, keeping the scene's orientation, so that the stars, the sun, and the Earth
+    stay put however the camera moves. The sun's disc and glare are added onto the
+    stars. The sunlight lights the scene from the direction the model gives it, higher
+    than the drawn sun, with a faint blue fill from the Earth (earthshine) and a little
+    ambient light. The Earth is lit by the sunlight alone, so it shows a phase.
 
     With shadows on, the sun casts the table's shadow onto the ground. Otherwise a soft
     dark patch is laid on the ground roughly where the shadow would fall.
@@ -90,12 +96,20 @@ class MoonEnvironment(Environment):
         self.sky.setDepthTest(False)
         for sort, name in enumerate(SKY_DRAW_ORDER):
             self.sky.find(name).setBin("background", sort)
-        for name in ("stars", "stars_below"):
+        for name in UNLIT_SKY:
             self.sky.find(name).setLightOff()
             self.sky.find(name).setShaderOff()
         self.sky.find("earth").setLightOff()
 
-        self.sun_direction = Vec3(self.sky.find("sun").getPos()).normalized()
+        sun = self.sky.find("sun")
+        sun.setAttrib(
+            ColorBlendAttrib.make(
+                ColorBlendAttrib.M_add, ColorBlendAttrib.O_one, ColorBlendAttrib.O_one
+            )
+        )
+        sun.setColorScale((*(SUN_COLOR * SUN_BRIGHTNESS), 1))
+
+        self.sun_direction = Vec3(self.sky.find("sunlight").getPos()).normalized()
         self.earth_direction = Vec3(self.sky.find("earth").getPos()).normalized()
 
         casts_shadows = (

@@ -37,11 +37,18 @@ The model's nodes:
     shadows are off.
 ``sky``
     The sky as seen from its origin, which is meant to follow the camera: ``stars``, a
-    dome of the star map, finished below the horizon by the coarser ``stars_below``;
-    ``earth``, a sphere to be lit by the sun only; and ``sun``, an empty node. The
-    directions of ``earth`` and ``sun`` from the origin are the directions of the Earth
-    and the sun, which the scene's lights follow. The sun itself isn't drawn: it is
-    higher than the camera ever looks.
+    band of the star map around the horizon, finished above and below by the coarser
+    ``stars_above`` and ``stars_below``; ``sun``, the sun's disc and glare on a square
+    facing the origin, to be added onto the sky; ``earth``, a sphere to be lit by the
+    sun only; and ``sunlight``, an empty node. The directions of ``earth`` and
+    ``sunlight`` from the origin are the directions of the Earth and of the sunlight,
+    which the scene's lights follow.
+
+    The sun is drawn lower than its light comes from. The camera never looks above 15
+    degrees, so a sun high enough to light the table well would never be seen, while
+    light from as low as the drawn sun would leave the table dark and cast shadows too
+    long for the shadow map. Both come from the same compass bearing, so shadows point
+    away from the drawn sun.
 """
 
 from __future__ import annotations
@@ -72,11 +79,19 @@ PLATEAU_RADIUS = 6.0
 PLATEAU_BLEND = 5.0
 """Distance over which the terrain rises out of the plateau (m)"""
 SEGMENTS = 256
-"""Vertices around each ring of the ground"""
+"""Vertices around each ring of the ground near the table"""
+COARSENING_DISTANCE = 50.0
+"""Distance from the table (m) past which the ground's rings have half as many vertices
+
+The horizon seen from around the table is nearer, so the ground beyond is only seen
+from far away, where coarser cells look as fine.
+"""
 ROCK_COUNT = 70
 CRATER_COUNT = 260
 CRATER_SIZE = 0.04
 """Smallest crater radius, as a fraction of its distance from the table"""
+CRATER_SPREAD = 4.0
+"""Largest crater radius, as a multiple of the smallest"""
 VERTEX_SHADE = 0.8
 """Mean of the ground's vertex colours, which multiply its texture"""
 
@@ -92,6 +107,24 @@ REGOLITH_SATURATION = 0.35
 SUN_AZIMUTH = 155.0
 """Compass bearing of the sun (degrees clockwise from +y, towards +x)"""
 SUN_ELEVATION = 30.0
+"""Elevation the sunlight comes from"""
+SUN_DISC_ELEVATION = 5.0
+"""Elevation the sun is drawn at
+
+Low, so that the sun is in view when looking along the table.
+"""
+SUN_ANGULAR_DIAMETER = 1.4
+"""Apparent size of the sun's disc (degrees), about 2.6 times the real one"""
+SUN_GLARE_SIZE = 16.0
+"""Width of the square the sun's disc and glare are drawn on (degrees)"""
+SUN_GLARE_INNER = 0.35
+SUN_GLARE_INNER_WIDTH = 0.35
+SUN_GLARE_OUTER = 0.05
+SUN_GLARE_OUTER_WIDTH = 2.5
+"""Brightness of the glare's two parts next to the disc, relative to the disc, and the
+angles over which they fade by a factor of e (degrees)"""
+SUN_DISTANCE = 950.0
+SUN_TEXTURE_SIZE = 512
 EARTH_AZIMUTH = 12.0
 EARTH_ELEVATION = 2.0
 """Low, so that the Earth is in view when looking along the table"""
@@ -104,13 +137,20 @@ EARTH_AXIS_TILT = 20.0
 
 SKY_RADIUS = 1000.0
 EARTH_DISTANCE = 900.0
+SKY_MAX_ELEVATION = 20.0
+"""Highest elevation of the full resolution star band (degrees)
+
+The camera never looks up, and its view is 30 degrees tall in a window wider than it
+is tall, so nothing above 15 degrees is seen. A coarser dome covers the sky above, for
+taller windows.
+"""
 SKY_MIN_ELEVATION = -20.0
-"""Lowest elevation of the full resolution star dome (degrees)
+"""Lowest elevation of the full resolution star band (degrees)
 
 Below it, the sky is only seen from high above the ground, and a coarser dome does.
 """
-STARS_BELOW_WIDTH = 2048
-"""Width of the coarse star texture below ``SKY_MIN_ELEVATION``"""
+STARS_COARSE_WIDTH = 2048
+"""Width of the coarse star textures above and below the full resolution band"""
 MILKY_WAY_CORE_AZIMUTH = -70.0
 """Compass bearing of the galactic centre"""
 GALACTIC_CENTER_RA = 266.405
@@ -176,6 +216,7 @@ def direction(azimuth: float, elevation: float) -> Vec:
 
 
 SUN = direction(SUN_AZIMUTH, SUN_ELEVATION)
+SUN_DISC = direction(SUN_AZIMUTH, SUN_DISC_ELEVATION)
 EARTH_DIRECTION = direction(EARTH_AZIMUTH, EARTH_ELEVATION)
 
 
@@ -270,17 +311,31 @@ def surface(
     return points, normals
 
 
+def ring_segments(s: float) -> int:
+    """Vertices around the ground's ring at distance ``s`` from the table"""
+    return SEGMENTS if s < COARSENING_DISTANCE else SEGMENTS // 2
+
+
+def cell_size(s: float) -> float:
+    """Width of the ground's cells at distance ``s`` from the table, past the plateau"""
+    return 2.0 * np.pi * min(s, MOON_RADIUS) / ring_segments(s)
+
+
 def place_craters(rng: np.random.Generator) -> list[Crater]:
     """Craters at log-uniform distances, sized in proportion to their distance
 
     So the crater field looks alike at every distance, and the ground's grid, which
-    coarsens in the same proportion, resolves every crater.
+    coarsens in the same proportion, resolves every crater. Past
+    ``COARSENING_DISTANCE``, where the grid's cells are twice as wide, the smallest
+    craters are left out: their sizes are spread over the upper part of the range.
     """
     far_side = PLATEAU_RADIUS + np.pi * MOON_RADIUS
     craters = []
     for _ in range(CRATER_COUNT):
         s = np.exp(rng.uniform(np.log(PLATEAU_RADIUS + 2.0), np.log(far_side)))
-        radius = CRATER_SIZE * min(s, MOON_RADIUS) * 4.0 ** (rng.uniform() ** 2)
+        coarsening = SEGMENTS / ring_segments(s)
+        smallest = CRATER_SIZE * min(s, MOON_RADIUS) * coarsening
+        radius = smallest * (CRATER_SPREAD / coarsening) ** (rng.uniform() ** 2)
         radius = min(radius, s - PLATEAU_RADIUS)
         center, _ = surface(np.array(s), np.array(rng.uniform(0.0, 2.0 * np.pi)))
         craters.append(
@@ -348,13 +403,14 @@ def ring_distances() -> NDArray[np.float64]:
 
     Coarse on the plateau, which is flat. Beyond it the rings are spaced as far apart
     as the vertices around them, so the grid's cells are square and grow in proportion
-    to their distance. Past a distance of ``MOON_RADIUS`` the spacing stays constant.
+    to their distance, doubling past ``COARSENING_DISTANCE``. Past a distance of
+    ``MOON_RADIUS`` the spacing stays constant.
     """
     rings = [float(s) for s in range(1, int(PLATEAU_RADIUS) + 1)]
     far_side = PLATEAU_RADIUS + np.pi * MOON_RADIUS
     s = PLATEAU_RADIUS
     while True:
-        s += 2.0 * np.pi * min(s, MOON_RADIUS) / SEGMENTS
+        s += cell_size(s)
         if s >= far_side:
             break
         rings.append(s)
@@ -363,11 +419,21 @@ def ring_distances() -> NDArray[np.float64]:
 
 
 def build_ground(terrain: Terrain) -> Mesh:
+    """The ground: rings of vertices around the table, closed at both poles
+
+    Where a ring has half as many vertices as the one inside it, every other inner
+    vertex lies on the line between two outer ones, and the band between the two rings
+    is closed by three triangles per outer vertex.
+    """
     rings = ring_distances()
-    phi = np.linspace(0.0, 2.0 * np.pi, SEGMENTS, endpoint=False)
-    s_grid, phi_grid = np.meshgrid(rings, phi, indexing="ij")
-    s = np.concatenate([[0.0], s_grid.ravel(), [rings[-1]]])
-    phis = np.concatenate([[0.0], phi_grid.ravel(), [0.0]])
+    counts = np.array([ring_segments(s) for s in rings])
+    starts = 1 + np.concatenate([[0], np.cumsum(counts)[:-1]])
+    s = np.concatenate([[0.0], np.repeat(rings, counts), [rings[-1]]])
+    phis = np.concatenate(
+        [[0.0]]
+        + [np.linspace(0.0, 2.0 * np.pi, n, endpoint=False) for n in counts]
+        + [[0.0]]
+    )
 
     points, normals = surface(s, phis)
     points[-1] = [0.0, 0.0, -2.0 * MOON_RADIUS]
@@ -378,17 +444,27 @@ def build_ground(terrain: Terrain) -> Mesh:
     uvs = unrolled / REGOLITH_TILE
 
     def ring_index(ring: int, segment: NDArray[np.int64]) -> NDArray[np.int64]:
-        return 1 + ring * SEGMENTS + segment % SEGMENTS
+        return starts[ring] + segment % counts[ring]
 
-    j = np.arange(SEGMENTS)
+    j = np.arange(counts[0])
     triangles = [
         np.stack([np.zeros_like(j), ring_index(0, j), ring_index(0, j + 1)], 1)
     ]
     for ring in range(len(rings) - 1):
-        a0, a1 = ring_index(ring, j), ring_index(ring, j + 1)
-        b0, b1 = ring_index(ring + 1, j), ring_index(ring + 1, j + 1)
-        triangles += [np.stack([a0, b0, b1], 1), np.stack([a0, b1, a1], 1)]
+        k = np.arange(counts[ring + 1])
+        b0, b1 = ring_index(ring + 1, k), ring_index(ring + 1, k + 1)
+        if counts[ring + 1] == counts[ring]:
+            a0, a1 = ring_index(ring, k), ring_index(ring, k + 1)
+            triangles += [np.stack([a0, b0, b1], 1), np.stack([a0, b1, a1], 1)]
+        else:
+            a0, a1, a2 = (ring_index(ring, 2 * k + i) for i in range(3))
+            triangles += [
+                np.stack([a0, b0, a1], 1),
+                np.stack([a1, b0, b1], 1),
+                np.stack([a1, b1, a2], 1),
+            ]
     last = len(rings) - 1
+    j = np.arange(counts[last])
     back = np.full_like(j, len(positions) - 1)
     triangles.append(np.stack([ring_index(last, j), back, ring_index(last, j + 1)], 1))
     triangles = np.concatenate(triangles)
@@ -592,6 +668,20 @@ def build_earth() -> Mesh:
     )
 
 
+def build_sun() -> Mesh:
+    """The sun's square, centred on its node and facing the sky's origin"""
+    half = SUN_DISTANCE * np.tan(np.radians(SUN_GLARE_SIZE / 2.0))
+    right = normalize(np.cross(SUN_DISC, np.array([0.0, 0.0, 1.0])))
+    up = np.cross(right, SUN_DISC)
+    corners = np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]])
+    return Mesh(
+        positions=half * (corners[:, :1] * right + corners[:, 1:] * up),
+        normals=np.tile(-SUN_DISC, (4, 1)),
+        uvs=(corners + 1.0) / 2.0,
+        triangles=np.array([[0, 2, 1], [0, 3, 2]]),
+    )
+
+
 def build_dome(top: float, bottom: float, rings: int) -> Mesh:
     """The star sphere from elevation ``top`` down to ``bottom`` (degrees)
 
@@ -700,25 +790,53 @@ def bake_regolith() -> bytes:
     return _jpeg(_srgb_image(baked))
 
 
-def bake_stars() -> tuple[bytes, bytes]:
-    """The star map, turned to put the south celestial pole at the zenith, split in two
+def _coarse_stars(image: Image.Image) -> bytes:
+    scale = STARS_COARSE_WIDTH / image.width
+    size = (STARS_COARSE_WIDTH, round(image.height * scale))
+    return _jpeg(image.resize(size, Image.Resampling.LANCZOS))
+
+
+def bake_stars() -> tuple[bytes, bytes, bytes]:
+    """The star map, turned to put the south celestial pole at the zenith, cut in three
 
     Turning the map 180 degrees about the direction of right ascension 0h keeps the sky
     unmirrored and brings the Milky Way's bright centre, at declination -29 degrees,
-    up into view. The rows above ``SKY_MIN_ELEVATION`` are kept at full resolution and
-    those below are shrunk to ``STARS_BELOW_WIDTH``.
+    up into view. The rows between ``SKY_MAX_ELEVATION`` and ``SKY_MIN_ELEVATION`` are
+    kept at full resolution, and those above and below are shrunk to
+    ``STARS_COARSE_WIDTH``.
     """
     stars = read_exr(fetch(STARS))[::-1, ::-1]
-    rows = round(stars.shape[0] * (90.0 - SKY_MIN_ELEVATION) / 180.0)
-    above, below = (
+    top = round(stars.shape[0] * (90.0 - SKY_MAX_ELEVATION) / 180.0)
+    bottom = round(stars.shape[0] * (90.0 - SKY_MIN_ELEVATION) / 180.0)
+    above, band, below = (
         _srgb_image(np.clip(part * STAR_EXPOSURE - STAR_BLACK_LEVEL, 0.0, 1.0))
-        for part in (stars[:rows], stars[rows:])
+        for part in (stars[:top], stars[top:bottom], stars[bottom:])
     )
-    scale = STARS_BELOW_WIDTH / below.width
-    below = below.resize(
-        (STARS_BELOW_WIDTH, round(below.height * scale)), Image.Resampling.LANCZOS
+    return (
+        _coarse_stars(above),
+        _jpeg(band, STARS_JPEG_QUALITY),
+        _coarse_stars(below),
     )
-    return _jpeg(above, STARS_JPEG_QUALITY), _jpeg(below)
+
+
+def bake_sun() -> bytes:
+    """The sun's disc amid its glare, as brightness, fading to black before the edges
+
+    Its pixels span ``SUN_GLARE_SIZE`` degrees, and the disc is anti-aliased over one
+    pixel. It is grey RGB rather than greyscale, which Panda3D would read as linear
+    instead of sRGB.
+    """
+    coords = (np.arange(SUN_TEXTURE_SIZE) + 0.5) / SUN_TEXTURE_SIZE - 0.5
+    angle = np.hypot(coords[None, :], coords[:, None]) * SUN_GLARE_SIZE
+    radius = SUN_ANGULAR_DIAMETER / 2.0
+    pixel = SUN_GLARE_SIZE / SUN_TEXTURE_SIZE
+    disc = np.clip((radius - angle) / pixel + 0.5, 0.0, 1.0)
+    outside = np.clip(angle - radius, 0.0, None)
+    glare = SUN_GLARE_INNER * np.exp(-outside / SUN_GLARE_INNER_WIDTH)
+    glare += SUN_GLARE_OUTER * np.exp(-outside / SUN_GLARE_OUTER_WIDTH)
+    glare *= 1.0 - smoothstep(0.3 * SUN_GLARE_SIZE, 0.5 * SUN_GLARE_SIZE, angle)
+    brightness = np.clip(disc + glare, 0.0, 1.0)
+    return _png(_srgb_image(np.repeat(brightness[..., None], 3, axis=-1)))
 
 
 def bake_earth() -> bytes:
@@ -936,16 +1054,26 @@ def main() -> None:
     terrain = Terrain.generate(rng)
 
     regolith = Material("regolith", bake_regolith(), "image/jpeg")
-    stars_above, stars_below = bake_stars()
+    stars_above, stars_band, stars_below = bake_stars()
     stars = Material(
-        "stars", stars_above, "image/jpeg", wrap=(REPEAT, CLAMP), double_sided=True
+        "stars", stars_band, "image/jpeg", wrap=(REPEAT, CLAMP), double_sided=True
     )
-    coarse_stars = Material(
+    coarse_stars_above = Material(
+        "stars_above",
+        stars_above,
+        "image/jpeg",
+        wrap=(REPEAT, CLAMP),
+        double_sided=True,
+    )
+    coarse_stars_below = Material(
         "stars_below",
         stars_below,
         "image/jpeg",
         wrap=(REPEAT, CLAMP),
         double_sided=True,
+    )
+    sun = Material(
+        "sun", bake_sun(), "image/png", wrap=(CLAMP, CLAMP), double_sided=True
     )
     earth = Material(
         "earth", bake_earth(), "image/jpeg", wrap=(REPEAT, CLAMP), roughness=0.7
@@ -963,9 +1091,19 @@ def main() -> None:
         "sky",
         children=[
             writer.node(
+                "stars_above",
+                mesh=writer.mesh(
+                    "stars_above",
+                    build_dome(90.0, SKY_MAX_ELEVATION, 18),
+                    coarse_stars_above,
+                ),
+            ),
+            writer.node(
                 "stars",
                 mesh=writer.mesh(
-                    "stars", build_dome(90.0, SKY_MIN_ELEVATION, 30), stars
+                    "stars",
+                    build_dome(SKY_MAX_ELEVATION, SKY_MIN_ELEVATION, 12),
+                    stars,
                 ),
             ),
             writer.node(
@@ -973,15 +1111,20 @@ def main() -> None:
                 mesh=writer.mesh(
                     "stars_below",
                     build_dome(SKY_MIN_ELEVATION, -90.0, 18),
-                    coarse_stars,
+                    coarse_stars_below,
                 ),
+            ),
+            writer.node(
+                "sun",
+                translation=SUN_DISC * SUN_DISTANCE,
+                mesh=writer.mesh("sun", build_sun(), sun),
             ),
             writer.node(
                 "earth",
                 translation=EARTH_DIRECTION * EARTH_DISTANCE,
                 mesh=writer.mesh("earth", build_earth(), earth),
             ),
-            writer.node("sun", translation=SUN),
+            writer.node("sunlight", translation=SUN),
         ],
     )
     for node in (
