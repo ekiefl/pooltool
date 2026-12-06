@@ -1,4 +1,4 @@
-#! /usr/bin/env python
+from typing import ClassVar
 
 import numpy as np
 from direct.interval.IntervalGlobal import Parallel
@@ -14,7 +14,7 @@ from pooltool.ani.constants import ball_highlight
 from pooltool.ani.globals import Global
 from pooltool.ani.modes.datatypes import BaseMode, Mode
 from pooltool.ani.mouse import MouseMode, mouse
-from pooltool.ani.scene import visual
+from pooltool.ani.scene import SceneController
 from pooltool.ruleset.datatypes import BallInHandOptions
 from pooltool.utils import panda_path
 
@@ -23,14 +23,14 @@ FONT_OPACITY = 0.95
 
 class BallInHandMode(BaseMode):
     name = Mode.ball_in_hand
-    keymap = {
+    default_keymap: ClassVar[dict[Action, bool]] = {
         Action.quit: False,
         Action.ball_in_hand: True,
         Action.next: False,
     }
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, scene: SceneController):
+        super().__init__(scene)
 
         self.trans_ball = None
         self.grab_ball_node = None
@@ -72,7 +72,9 @@ class BallInHandMode(BaseMode):
             )
             self.instruction_message.show()
         elif len(Global.game.shot_constraints.movable) == 1:
-            self.grabbed_ball = visual.balls[Global.game.shot_constraints.movable[0]]
+            self.grabbed_ball = self.scene.balls[
+                Global.game.shot_constraints.movable[0]
+            ]
             self.grab_ball_node = self.grabbed_ball.get_node("pos")
             self.grab_ball_shadow_node = self.grabbed_ball.get_node("shadow")
             self.picking = "placement"
@@ -113,9 +115,12 @@ class BallInHandMode(BaseMode):
         if self.picking == "ball":
             self.remove_grab_selection_highlight()
 
-        if self.picking == "placement" and not success:
-            if self.grabbed_ball is not None:
-                self.grabbed_ball.set_render_state_as_object_state()
+        if (
+            self.picking == "placement"
+            and not success
+            and self.grabbed_ball is not None
+        ):
+            self.grabbed_ball.set_render_state_as_object_state()
 
         # Clean up instruction message if it exists
         if self.instruction_message is not None:
@@ -129,7 +134,7 @@ class BallInHandMode(BaseMode):
         if not self.keymap[Action.ball_in_hand]:
             Global.mode_mgr.change_mode(
                 Global.mode_mgr.last_mode,
-                enter_kwargs=dict(load_prev_cam=False),
+                enter_kwargs={"load_prev_cam": False},
             )
             return task.done
 
@@ -181,8 +186,8 @@ class BallInHandMode(BaseMode):
                         movable_count = len(
                             [
                                 b
-                                for b in visual.balls.values()
-                                if b._ball.state.s != c.pocketed
+                                for b in self.scene.balls.values()
+                                if b._ball.state.s in c.on_table
                             ]
                         )
                     else:
@@ -248,7 +253,7 @@ class BallInHandMode(BaseMode):
             np.array(self.grab_ball_node.getPos()),
         )
 
-        for ball in visual.balls.values():
+        for ball in self.scene.balls.values():
             if ball == self.grabbed_ball:
                 continue
             if ptmath.norm3d(ball._ball.state.rvw[0] - pos) <= (
@@ -276,8 +281,15 @@ class BallInHandMode(BaseMode):
             self.grabbed_ball.set_render_state_as_object_state()
             tasks.remove("grab_selection_highlight_animation")
 
+            tasks.add(
+                self.grabbed_ball._shadow_update_task,
+                self.grabbed_ball._shadow_task_name(),
+            )
+
     def add_grab_selection_highlight(self):
         if self.grabbed_ball is not None:
+            tasks.remove(self.grabbed_ball._shadow_task_name())
+
             tasks.add(
                 self.grab_selection_highlight_animation,
                 "grab_selection_highlight_animation",
@@ -325,9 +337,9 @@ class BallInHandMode(BaseMode):
         closest = None
         movable = Global.game.shot_constraints.movable
 
-        for ball_id, ball in visual.balls.items():
-            # Skip pocketed balls
-            if ball._ball.state.s == c.pocketed:
+        for ball_id, ball in self.scene.balls.items():
+            # Skip pocketed and off-table balls
+            if ball._ball.state.s not in c.on_table:
                 continue
 
             # If there is a list of movable balls, skip balls not in that list

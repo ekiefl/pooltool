@@ -1,9 +1,7 @@
 from collections.abc import Callable
 from math import sqrt
-from typing import Any
 
 import numpy as np
-import quaternion
 import scipy.spatial.transform as sp_tf
 from numba import jit
 from numpy.typing import NDArray
@@ -179,8 +177,11 @@ def unit_vector(
     return vector / norm
 
 
+_X_AXIS = np.array([1, 0])
+
+
 @jit(nopython=True, cache=const.use_numba_cache)
-def angle(v2: NDArray[np.float64], v1: NDArray[np.float64] = np.array([1, 0])) -> float:
+def angle(v2: NDArray[np.float64], v1: NDArray[np.float64] = _X_AXIS) -> float:
     """Returns counter-clockwise angle of projections of v1 and v2 onto the x-y plane
 
     (just-in-time compiled)
@@ -215,21 +216,101 @@ def rotation_from_vector_to_vector(
     return sp_tf.Rotation.from_rotvec(axis * angle)
 
 
-def quaternion_from_vector_to_vector(
+@jit(nopython=True, cache=const.use_numba_cache)
+def rotation_matrix_from_vector_to_vector(
     a: NDArray[np.float64], b: NDArray[np.float64]
-) -> Any:
-    """Compute the quaternion representing the rotation from vector a to vector b
+) -> NDArray[np.float64]:
+    """Compute the rotation matrix that rotates vector a onto vector b
+
+    (just-in-time compiled)
+
+    Uses Rodrigues' formula with the sine and cosine of the rotation angle taken
+    directly from the cross and dot products, which stays accurate for arbitrarily
+    small angles where an arccos-based angle loses precision.
+
+    The inverse rotation is the transpose of the returned matrix. Antiparallel
+    vectors yield a 180 degree rotation about an axis perpendicular to a.
 
     Args:
         a: Initial 3D vector
         b: Target 3D vector
 
     Returns:
-        A quaternion representing the rotation from a to b.
+        A 3x3 rotation matrix such that ``m @ a`` is parallel to ``b``.
     """
-    angle = angle_between_vectors(a, b)
-    axis = unit_vector(cross(a, b), True)
-    return quaternion.from_rotation_vector(axis * angle)
+    norm_product = norm3d(a) * norm3d(b)
+    v = cross(a, b)
+    v_norm = norm3d(v)
+    c = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / norm_product
+    if v_norm == 0.0:
+        if c > 0.0:
+            return np.eye(3)
+        k = _perpendicular_vector(a)
+        k = k / norm3d(k)
+        s = 0.0
+        c = -1.0
+    else:
+        k = v / v_norm
+        s = v_norm / norm_product
+    t = 1.0 - c
+    m = np.empty((3, 3))
+    m[0, 0] = c + t * k[0] * k[0]
+    m[0, 1] = t * k[0] * k[1] - s * k[2]
+    m[0, 2] = t * k[0] * k[2] + s * k[1]
+    m[1, 0] = t * k[0] * k[1] + s * k[2]
+    m[1, 1] = c + t * k[1] * k[1]
+    m[1, 2] = t * k[1] * k[2] - s * k[0]
+    m[2, 0] = t * k[0] * k[2] - s * k[1]
+    m[2, 1] = t * k[1] * k[2] + s * k[0]
+    m[2, 2] = c + t * k[2] * k[2]
+    return m
+
+
+@jit(nopython=True, cache=const.use_numba_cache)
+def _perpendicular_vector(v: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Return a nonzero vector perpendicular to v
+
+    (just-in-time compiled)
+
+    Crosses v with the coordinate axis it is least aligned with.
+    """
+    i = np.argmin(np.abs(v))
+    e = np.zeros(3)
+    e[i] = 1.0
+    return cross(v, e)
+
+
+@jit(nopython=True, cache=const.use_numba_cache)
+def rotate_vector(
+    m: NDArray[np.float64], v: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Apply rotation matrix m to a single 3D vector
+
+    (just-in-time compiled)
+    """
+    out = np.empty(3)
+    for r in range(3):
+        out[r] = m[r, 0] * v[0] + m[r, 1] * v[1] + m[r, 2] * v[2]
+    return out
+
+
+@jit(nopython=True, cache=const.use_numba_cache)
+def rotate_vectors(
+    m: NDArray[np.float64], vectors: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Apply rotation matrix m to each row of an (N, 3) array of vectors
+
+    (just-in-time compiled)
+    """
+    out = np.empty_like(vectors)
+    for i in range(vectors.shape[0]):
+        for r in range(3):
+            out[i, r] = (
+                m[r, 0] * vectors[i, 0]
+                + m[r, 1] * vectors[i, 1]
+                + m[r, 2] * vectors[i, 2]
+            )
+    return out
 
 
 @jit(nopython=True, cache=const.use_numba_cache)
@@ -324,90 +405,6 @@ def norm2d(vec: NDArray[np.float64]) -> float:
     return sqrt(squared_norm2d(vec))
 
 
-@jit(nopython=True, cache=const.use_numba_cache)
-def surface_velocity(
-    rvw: NDArray[np.float64], d: NDArray[np.float64], R: float
-) -> NDArray[np.float64]:
-    """Compute velocity of a point on ball's surface (specified by unit direction vector)"""
-    _, v, w = rvw
-    return v + cross(w, R * d)
-
-
-@jit(nopython=True, cache=const.use_numba_cache)
-def tangent_surface_velocity(
-    rvw: NDArray[np.float64], d: NDArray[np.float64], R: float
-) -> NDArray[np.float64]:
-    """Compute velocity tangent to surface at a point on ball's surface (specified by unit direction vector)"""
-    _, v, w = rvw
-    v_t = v - np.sum(v * d) * d
-    return v_t + cross(w, R * d)
-
-
-@jit(nopython=True, cache=const.use_numba_cache)
-def rel_velocity(rvw: NDArray[np.float64], R: float) -> NDArray[np.float64]:
-    """Compute velocity of ball's point of contact with the cloth relative to the cloth
-
-    This vector is non-zero whenever the ball is sliding
-    """
-    return surface_velocity(rvw, np.array([0.0, 0.0, -1.0], dtype=np.float64), R)
-
-
-@jit(nopython=True, cache=const.use_numba_cache)
-def get_u_vec(
-    rvw: NDArray[np.float64], phi: float, R: float, s: int
-) -> NDArray[np.float64]:
-    if s == const.rolling:
-        return np.array([1.0, 0.0, 0.0])
-
-    rel_vel = rel_velocity(rvw, R)
-
-    if (rel_vel == 0.0).all():
-        return np.array([1.0, 0.0, 0.0])
-
-    return coordinate_rotation(unit_vector(rel_vel), -phi)
-
-
-@jit(nopython=True, cache=const.use_numba_cache)
-def get_slide_time(rvw: NDArray[np.float64], R: float, u_s: float, g: float) -> float:
-    if u_s == 0.0:
-        return np.inf
-
-    return 2 * norm3d(rel_velocity(rvw, R)) / (7 * u_s * g)
-
-
-@jit(nopython=True, cache=const.use_numba_cache)
-def get_roll_time(rvw: NDArray[np.float64], u_r: float, g: float) -> float:
-    if u_r == 0.0:
-        return np.inf
-
-    _, v, _ = rvw
-    return norm3d(v) / (u_r * g)
-
-
-@jit(nopython=True, cache=const.use_numba_cache)
-def get_spin_time(rvw: NDArray[np.float64], R: float, u_sp: float, g: float) -> float:
-    if u_sp == 0.0:
-        return np.inf
-
-    _, _, w = rvw
-    return np.abs(w[2]) * 2 / 5 * R / u_sp / g
-
-
-def get_ball_energy(rvw: NDArray[np.float64], R: float, m: float) -> float:
-    """Get the energy of a ball
-
-    Currently calculating linear and rotational kinetic energy. Need to add potential
-    energy if z-axis is freed
-    """
-    # Linear
-    LKE = m * norm3d(rvw[1]) ** 2 / 2
-
-    # Rotational
-    RKE = (2 / 5 * m * R**2) * norm3d(rvw[2]) ** 2 / 2
-
-    return LKE + RKE
-
-
 def is_overlapping(
     rvw1: NDArray[np.float64],
     rvw2: NDArray[np.float64],
@@ -419,61 +416,14 @@ def is_overlapping(
 
 
 @jit(nopython=True, cache=const.use_numba_cache)
-def tip_contact_offset(
-    cue_center_offset: NDArray[np.float64], tip_radius: float, ball_radius: float
-) -> NDArray[np.float64]:
-    """Calculate the ball contact point offset from the cue tip center offset.
+def is_approaching(rvw1: NDArray[np.float64], rvw2: NDArray[np.float64]) -> bool:
+    """Whether two ball centers are moving toward each other.
 
-    This function converts the offset of the cue tip's center (relative to the ball's center,
-    and normalized by the ball's radius) into the offset of the contact point on the ball's surface.
-
-    The conversion is based on the geometry of two circles in contact. Since the distance from the
-    ball's center to the cue tip's center is (ball_radius + tip_radius) while the ball's surface is
-    at a distance ball_radius, the contact point lies along the same line scaled by the factor
-
-        1 / (1 + tip_radius/ball_radius).
-
-    In other words, if (a, b) represent the cue tip center offset, then the ball is struck at
-
-        (a, b) / (1 + tip_radius/ball_radius).
-
-    Args:
-        cue_center_offset:
-            A 2D vector (e.g., [a, b]) representing the offset of the cue tip center
-            relative to the ball center (normalized by the ball's radius).
-        tip_radius: The radius of the cue tip.
-        ball_radius: The radius of the ball.
-
-    Returns:
-        NDArray[np.float64]:
-            A 2D vector representing the offset of the contact point on the ball's
-            surface, normalized by the ball's radius.
+    True when the relative velocity has a component against the separation vector.
+    Together with :func:`is_overlapping` this distinguishes a contact that is a
+    collision from one whose collision has already been resolved.
     """
-    return cue_center_offset / (1 + tip_radius / ball_radius)
-
-
-@jit(nopython=True, cache=const.use_numba_cache)
-def tip_center_offset(
-    tip_center_offset: NDArray[np.float64], tip_radius: float, ball_radius: float
-) -> NDArray[np.float64]:
-    """Calculate the cue tip center offset from a given contact point offset on the ball.
-
-    This function performs the inverse transformation of `tip_contact_offset`. Given a 2D contact point
-    offset on the ball’s surface (normalized by the ball's radius), it computes the corresponding cue tip
-    center offset. Since the cue tip’s center is located an extra tip_radius beyond the ball’s surface,
-    the transformation scales the contact offset by
-
-        1 + tip_radius/ball_radius.
-
-    Args:
-        cue_center_offset:
-            A 2D vector (e.g., [a, b]) representing the offset of the cue tip center
-            relative to the ball center (normalized by the ball's radius).
-        tip_radius: The radius of the cue tip.
-        ball_radius: The radius of the ball.
-
-    Returns:
-        NDArray[np.float64]: A 2D vector representing the offset of the cue tip's center relative to the
-            ball's center (normalized by the ball's radius).
-    """
-    return tip_center_offset * (1 + tip_radius / ball_radius)
+    closing = 0.0
+    for k in range(3):
+        closing += (rvw2[0, k] - rvw1[0, k]) * (rvw2[1, k] - rvw1[1, k])
+    return closing < 0.0

@@ -1,5 +1,4 @@
-#! /usr/bin/env python
-
+from typing import ClassVar
 
 import numpy as np
 from direct.interval.IntervalGlobal import LerpFunc, Parallel
@@ -15,10 +14,9 @@ from pooltool.ani.constants import ball_highlight
 from pooltool.ani.globals import Global
 from pooltool.ani.modes.datatypes import BaseMode, Mode
 from pooltool.ani.mouse import MouseMode, mouse
-from pooltool.ani.scene import visual
+from pooltool.ani.scene import SceneController
 from pooltool.objects.ball.render import BallRender
 from pooltool.objects.table.components import Pocket
-from pooltool.system.datatypes import multisystem
 from pooltool.utils import panda_path
 
 FONT_OPACITY = 0.95
@@ -26,14 +24,14 @@ FONT_OPACITY = 0.95
 
 class CallShotMode(BaseMode):
     name = Mode.call_shot
-    keymap = {
+    default_keymap: ClassVar[dict[Action, bool]] = {
         Action.quit: False,
         Action.call_shot: True,
         Action.next: False,
     }
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, scene: SceneController):
+        super().__init__(scene)
 
         self.head_raise = 0
 
@@ -217,7 +215,7 @@ class CallShotMode(BaseMode):
         fixation_pos = cam.fixation.getPos()
         d_min = np.inf
         closest = None
-        for pocket in multisystem.active.table.pockets.values():
+        for pocket in self.scene.multisystem.active.table.pockets.values():
             d = ptmath.norm3d(pocket.center - fixation_pos)
             if d < d_min:
                 d_min, closest = d, pocket
@@ -233,10 +231,18 @@ class CallShotMode(BaseMode):
             self.closest_ball.set_render_state_as_object_state()
             tasks.remove("call_shot_ball_highlight_animation")
 
+            tasks.add(
+                self.closest_ball._shadow_update_task,
+                self.closest_ball._shadow_task_name(),
+            )
+
     def add_ball_highlight(self):
         if self.closest_ball is not None:
             self.add_transparent_ball()
             self.trans_ball.hide()
+
+            tasks.remove(self.closest_ball._shadow_task_name())
+
             tasks.add(
                 self.call_shot_ball_highlight_animation,
                 "call_shot_ball_highlight_animation",
@@ -283,10 +289,10 @@ class CallShotMode(BaseMode):
 
         closest = None
 
-        for ball_id, ball in visual.balls.items():
+        for ball_id, ball in self.scene.balls.items():
             if ball_id not in Global.game.shot_constraints.hittable:
                 continue
-            if ball._ball.state.s == c.pocketed:
+            if ball._ball.state.s not in c.on_table:
                 continue
             d = ptmath.norm3d(ball._ball.state.rvw[0] - fixation_pos)
             if d < d_min:

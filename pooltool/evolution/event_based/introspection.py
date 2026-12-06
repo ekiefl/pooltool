@@ -1,4 +1,3 @@
-#! /usr/bin/env python
 """Event-based simulation introspection tools.
 
 This module provides utilities for capturing and analyzing simulation state at each
@@ -30,16 +29,18 @@ from pooltool.events import (
     ball_ball_collision,
     ball_circular_cushion_collision,
     ball_linear_cushion_collision,
+    ball_off_table_collision,
     ball_pocket_collision,
+    ball_table_collision,
     stick_ball_collision,
 )
+from pooltool.evolution.engine import SimulationEngine
 from pooltool.evolution.event_based.cache import CollisionCache, TransitionCache
 from pooltool.evolution.event_based.config import INCLUDED_EVENTS
 from pooltool.evolution.event_based.simulate import (
     DEFAULT_ENGINE,
     _SimulationState,
 )
-from pooltool.physics.engine import PhysicsEngine
 from pooltool.serialize import conversion
 from pooltool.serialize.serializers import Pathish
 from pooltool.system.datatypes import System
@@ -104,6 +105,24 @@ def _get_collision_events_from_cache(
                 )
             )
 
+    if EventType.BALL_TABLE in cache.times:
+        for (ball_id,), time in cache.times[EventType.BALL_TABLE].items():
+            events.append(
+                ball_table_collision(
+                    ball=system.balls[ball_id],
+                    time=time,
+                )
+            )
+
+    if EventType.BALL_OFF_TABLE in cache.times:
+        for (ball_id,), time in cache.times[EventType.BALL_OFF_TABLE].items():
+            events.append(
+                ball_off_table_collision(
+                    ball=system.balls[ball_id],
+                    time=time,
+                )
+            )
+
     return events
 
 
@@ -114,7 +133,7 @@ class SimulationSnapshot:
     next_event: Event
     collision_cache: CollisionCache
     transition_cache: TransitionCache
-    engine: PhysicsEngine
+    engine: SimulationEngine
 
     def get_prospective_events(self) -> list[Event]:
         """Get all prospective events.
@@ -166,7 +185,7 @@ class SimulationSnapshot:
 @attrs.define
 class SimulationSnapshotSequence:
     steps: list[SimulationSnapshot] = attrs.field(factory=list)
-    engine: PhysicsEngine = attrs.field(factory=PhysicsEngine)
+    engine: SimulationEngine = attrs.field(factory=SimulationEngine)
 
     def add(self, snapshot: SimulationSnapshot) -> None:
         self.steps.append(snapshot)
@@ -190,7 +209,7 @@ class SimulationSnapshotSequence:
 def simulate_with_snapshots(
     shot: System,
     output_path: Path | None = None,
-    engine: PhysicsEngine | None = None,
+    engine: SimulationEngine | None = None,
     t_final: float | None = None,
     include: set[EventType] = INCLUDED_EVENTS,
     max_events: int = 0,

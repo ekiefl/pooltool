@@ -1,10 +1,8 @@
-#! /usr/bin/env python
-
 from __future__ import annotations
 
 from pathlib import Path
 
-import pooltool as pt
+import pooltool
 from pooltool.utils import panda_path
 
 menu_text_scale = 0.07
@@ -30,6 +28,14 @@ max_elevate = 89.9
 # number of seconds that camera rotation is disabled when shot is being calculated
 rotate_downtime = 0.3
 
+shadow_tag = "shadow"
+"""Key of the tag that keeps a node from casting shadows, given the value ``no_shadow``
+
+Shadow casting lights honour it with a tag state. Balls carry it, since they draw
+their own shadows.
+"""
+no_shadow = "none"
+
 ball_highlight = {
     "ball_offset": 0.12,
     "ball_amplitude": 0.03,
@@ -41,9 +47,10 @@ ball_highlight = {
     "shadow_scale_amplitude": 0.4,
 }
 
-model_dir: Path = Path(pt.__file__).parent / "models"
+model_dir: Path = Path(pooltool.__file__).parent / "models"
+sound_dir: Path = Path(pooltool.__file__).parent / "sounds"
 
-logo_dir = Path(pt.__file__).parent / "logo"
+logo_dir = Path(pooltool.__file__).parent / "logo"
 logo_paths = {
     "default": panda_path(logo_dir / "logo.png"),
     "small": panda_path(logo_dir / "logo_small.png"),

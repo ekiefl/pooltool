@@ -4,6 +4,8 @@ Pooltool is available on Linux, Mac, and Windows for the following Python versio
 
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/pooltool-billiards)
 
+On Intel (x86_64) Macs, Python 3.13 is the newest supported version: the numba and llvmlite releases that support Python 3.14 no longer publish x86_64 macOS wheels.
+
 ## Using pip
 
 Pooltool is hosted on the [Python Package Index (PyPI)](https://pypi.org/project/pooltool-billiards/) and can be installed with pip.

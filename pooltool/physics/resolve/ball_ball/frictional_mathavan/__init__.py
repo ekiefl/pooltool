@@ -6,12 +6,14 @@ from numpy.typing import NDArray
 
 import pooltool.constants as const
 from pooltool.objects.ball.datatypes import Ball, BallState
+from pooltool.physics.dimensionality import Dim
 from pooltool.physics.resolve.ball_ball.core import CoreBallBallCollision
 from pooltool.physics.resolve.ball_ball.friction import (
     AlciatoreBallBallFriction,
     BallBallFrictionStrategy,
 )
 from pooltool.physics.resolve.models import BallBallModel
+from pooltool.physics.utils import final_ball_motion_state
 
 INF = float("inf")
 Z_LOC = array([0, 0, 1], dtype=np.float64)
@@ -234,12 +236,13 @@ class FrictionalMathavan(CoreBallBallCollision):
         https://billiards.colostate.edu/physics_articles/Mathavan_Sports_2014.pdf
     """
 
-    friction: BallBallFrictionStrategy = AlciatoreBallBallFriction()
+    friction: BallBallFrictionStrategy = attrs.field(factory=AlciatoreBallBallFriction)
     num_iterations: int = 1000
 
     model: BallBallModel = attrs.field(
         default=BallBallModel.FRICTIONAL_MATHAVAN, init=False, repr=False
     )
+    dim: Dim = attrs.field(default=Dim.TWO, init=False, repr=False)
 
     def solve(self, ball1: Ball, ball2: Ball) -> tuple[Ball, Ball]:
         """Resolve ball-ball collision via Mathavan et al. (2014).
@@ -271,7 +274,7 @@ class FrictionalMathavan(CoreBallBallCollision):
             N=self.num_iterations,
         )
 
-        ball1.state = BallState(rvw1, const.sliding)
-        ball2.state = BallState(rvw2, const.sliding)
+        ball1.state = BallState(rvw1, final_ball_motion_state(rvw1, ball1.params.R))
+        ball2.state = BallState(rvw2, final_ball_motion_state(rvw2, ball2.params.R))
 
         return ball1, ball2

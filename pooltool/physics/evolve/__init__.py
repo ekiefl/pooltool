@@ -6,7 +6,7 @@ i.e. the equations of motion presented in
 
 https://ekiefl.github.io/2020/04/24/pooltool-theory/#3-ball-with-arbitrary-spin
 
-The code should be configurable and passed to `PhysicsEngine` in `physics/engine.py`,
+The code should be configurable and passed to `SimulationEngine` in `evolution/engine.py`,
 just like the `Resolver` class in `physics/resolve/resolver.py`
 """
 
@@ -16,6 +16,12 @@ from numpy.typing import NDArray
 
 import pooltool.constants as const
 import pooltool.ptmath as ptmath
+from pooltool.physics.utils import (
+    get_roll_time,
+    get_slide_time,
+    get_spin_time,
+    rel_velocity,
+)
 
 
 @jit(nopython=True, cache=const.use_numba_cache)
@@ -38,11 +44,14 @@ def evolve_ball_motion(
     """
     rvw = rvw.copy()
 
-    if state == const.stationary or state == const.pocketed:
+    if state == const.stationary or state == const.pocketed or state == const.off_table:
         return rvw, state
 
+    if state == const.airborne:
+        return _evolve_airborne_state(rvw, g, t), const.airborne
+
     if state == const.sliding:
-        dtau_E_slide = ptmath.get_slide_time(rvw, R, u_s, g)
+        dtau_E_slide = get_slide_time(rvw, R, u_s, g)
 
         if t >= dtau_E_slide:
             rvw = _evolve_slide_state(rvw, R, m, u_s, u_sp, g, dtau_E_slide)
@@ -52,7 +61,7 @@ def evolve_ball_motion(
             return _evolve_slide_state(rvw, R, m, u_s, u_sp, g, t), const.sliding
 
     if state == const.rolling:
-        dtau_E_roll = ptmath.get_roll_time(rvw, u_r, g)
+        dtau_E_roll = get_roll_time(rvw, u_r, g)
 
         if t >= dtau_E_roll:
             rvw = _evolve_roll_state(rvw, R, u_r, u_sp, g, dtau_E_roll)
@@ -62,7 +71,7 @@ def evolve_ball_motion(
             return _evolve_roll_state(rvw, R, u_r, u_sp, g, t), const.rolling
 
     if state == const.spinning:
-        dtau_E_spin = ptmath.get_spin_time(rvw, R, u_sp, g)
+        dtau_E_spin = get_spin_time(rvw, R, u_sp, g)
 
         if t >= dtau_E_spin:
             return (
@@ -94,9 +103,7 @@ def _evolve_slide_state(
     rvw_B0 = ptmath.coordinate_rotation(rvw.T, -phi).T
 
     # Relative velocity unit vector in ball frame
-    u_0 = ptmath.coordinate_rotation(
-        ptmath.unit_vector(ptmath.rel_velocity(rvw, R)), -phi
-    )
+    u_0 = ptmath.coordinate_rotation(ptmath.unit_vector(rel_velocity(rvw, R)), -phi)
 
     # Calculate quantities according to the ball frame. NOTE w_B in this code block
     # is only accurate of the x and y evolution of angular velocity. z evolution of
@@ -129,7 +136,7 @@ def _evolve_roll_state(
     if t == 0:
         return rvw
 
-    r_0, v_0, w_0 = rvw
+    r_0, v_0, _w_0 = rvw
 
     v_0_hat = ptmath.unit_vector(v_0)
 
@@ -162,9 +169,8 @@ def _evolve_perpendicular_spin_component(
 
     alpha = 5 * u_sp * g / (2 * R)
 
-    if t > np.abs(wz) / alpha:
-        # You can't decay past 0 angular velocity
-        t = np.abs(wz) / alpha
+    # You can't decay past 0 angular velocity
+    t = min(t, np.abs(wz) / alpha)
 
     # Always decay towards 0, whether spin is +ve or -ve
     sign = 1 if wz > 0 else -1
@@ -179,3 +185,26 @@ def _evolve_perpendicular_spin_state(
 ) -> NDArray[np.float64]:
     rvw[2, 2] = _evolve_perpendicular_spin_component(rvw[2, 2], R, u_sp, g, t)
     return rvw
+
+
+@jit(nopython=True, cache=const.use_numba_cache)
+def _evolve_airborne_state(
+    rvw: NDArray[np.float64], g: float, t: float
+) -> NDArray[np.float64]:
+    """Parabolic evolution under gravity. Angular velocity is conserved."""
+    if t == 0:
+        return rvw
+
+    r_0, v_0, w_0 = rvw
+
+    g_vec = np.array([0.0, 0.0, g], dtype=np.float64)
+
+    r = r_0 + v_0 * t - 0.5 * g_vec * t**2
+    v = v_0 - g_vec * t
+
+    new_rvw = np.empty((3, 3), dtype=np.float64)
+    new_rvw[0, :] = r
+    new_rvw[1, :] = v
+    new_rvw[2, :] = w_0
+
+    return new_rvw

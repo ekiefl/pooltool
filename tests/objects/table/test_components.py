@@ -16,6 +16,7 @@ def lin_seg():
         "lt",
         p1=np.array([0, 0, 0]),
         p2=np.array([1, 1, 0]),
+        nose_radius=0.005,
     )
 
 
@@ -25,6 +26,9 @@ def circ_seg():
         "circ",
         center=np.array([0, 0, 0]),
         radius=1,
+        nose_radius=0.05,
+        arc_start=0.0,
+        arc_span=2 * np.pi,
     )
 
 
@@ -44,6 +48,7 @@ def test_linear_segment_creation():
             "lt",
             p1=np.array([0, 0, 0]),
             p2=np.array([0, 0, 1]),
+            nose_radius=0.005,
         )
 
 
@@ -73,6 +78,36 @@ def test_linear_segment_copy(lin_seg):
     assert lin_seg is copy
 
 
+@pytest.mark.parametrize(
+    "p1, p2",
+    [
+        ([0, 0, 0], [0, 1, 0]),
+        ([0, 0, 0], [1, 0, 0]),
+        ([0, 0, 0], [1, 1, 0]),
+        ([1, 1, 0], [0, 0, 0]),
+        ([2, -1, 0], [-3, 4, 0]),
+    ],
+)
+@pytest.mark.parametrize("side", [+1, -1])
+def test_linear_segment_get_normal_xy_points_toward_xyz(p1, p2, side):
+    seg = LinearCushionSegment(
+        "lt",
+        p1=np.array(p1, dtype=np.float64),
+        p2=np.array(p2, dtype=np.float64),
+        nose_radius=0.005,
+    )
+    axis = seg.p2 - seg.p1
+    perpendicular = np.array([-axis[1], axis[0], 0.0])
+    xyz = (seg.p1 + seg.p2) / 2 + side * 0.3 * perpendicular + np.array([0, 0, 0.5])
+
+    normal = seg.get_normal_xy(xyz)
+
+    assert normal[2] == 0
+    assert np.linalg.norm(normal) == pytest.approx(1)
+    assert np.dot(normal, axis) == pytest.approx(0)
+    assert np.dot(normal, side * perpendicular) > 0
+
+
 def test_circular_segment_creation():
     # center array is length three
     with pytest.raises(AssertionError):
@@ -80,6 +115,9 @@ def test_circular_segment_creation():
             "circ",
             center=np.array([0, 0]),
             radius=1,
+            nose_radius=0.05,
+            arc_start=0.0,
+            arc_span=2 * np.pi,
         )
 
 
@@ -161,7 +199,7 @@ def test_pocket_copy(pocket):
     assert pocket == copy
 
     # center is read only, so its safe that they share the same reference
-    pocket.center is copy.center  # type: ignore
+    assert pocket.center is copy.center
 
     # contains is mutable, so separate objects is necessary
     assert pocket.contains == copy.contains
@@ -201,3 +239,26 @@ def test_cushion_segments_id_clash(lin_seg, circ_seg):
         CushionSegments(linear={lin_seg.id: lin_seg}, circular={"wrong": circ_seg})
     with pytest.raises(AssertionError):
         CushionSegments(linear={":(": lin_seg}, circular={"wrong": circ_seg})
+
+
+def test_circular_segment_nearest_nose_point(circ_seg):
+    xyz = np.array([3.0, 4.0, 2.0])
+    assert circ_seg.nearest_nose_point(xyz) == pytest.approx([0.6, 0.8, 0.0])
+
+
+def test_circular_segment_normal_points_from_nearest_nose_point(circ_seg):
+    xyz = np.array([3.0, 4.0, 2.0])
+    expected = np.array([2.4, 3.2, 2.0]) / np.linalg.norm([2.4, 3.2, 2.0])
+    assert circ_seg.get_normal_3d(xyz) == pytest.approx(expected)
+
+
+def test_circular_segment_normal_tilts_down_for_center_below_nose_circle(circ_seg):
+    normal = circ_seg.get_normal_3d(np.array([1.5, 0.0, -0.3]))
+    assert normal == pytest.approx(np.array([0.5, 0.0, -0.3]) / np.hypot(0.5, 0.3))
+
+
+def test_circular_segment_normal_on_axis_is_vertical(circ_seg):
+    assert circ_seg.get_normal_3d(np.array([0.0, 0.0, 0.5])) == pytest.approx([0, 0, 1])
+    assert circ_seg.get_normal_3d(np.array([0.0, 0.0, -0.5])) == pytest.approx(
+        [0, 0, -1]
+    )

@@ -14,14 +14,19 @@ class BallBallModel(StrEnum):
                 - This physics of this model is blogged about at
                   https://ekiefl.github.io/2020/04/24/pooltool-theory/#1-elastic-instantaneous-frictionless
 
-        FRICTIONAL_INELASTIC:
+        FRICTIONAL_INELASTIC_3D:
             A simple ball-ball collision model including ball-ball friction, and
-            coefficient of restitution for equal-mass balls.
+            coefficient of restitution for equal-mass balls. Suitable for 3D simulation.
 
             Largely inspired by Dr. David Alciatore's technical proofs
             (https://billiards.colostate.edu/technical_proofs), in particular, TP_A-5, TP_A-6,
             and TP_A-14. These ideas have been extended to include motion of both balls, and a
             more complete analysis of velocity and angular velocity in their vector forms.
+
+        FRICTIONAL_INELASTIC_3D:
+            Same 3D collision math as ``IMPULSE_FRICTIONAL_INELASTIC_3D``, followed by a
+            clamp that zeros the vertical velocity component of the ball. Suitable for
+            2D simulation.
 
         FRICTIONAL_MATHAVAN:
             Ball-ball collision resolver for the Mathavan et al. (2014) collision model.
@@ -44,7 +49,8 @@ class BallBallModel(StrEnum):
     """
 
     FRICTIONLESS_ELASTIC = auto()
-    FRICTIONAL_INELASTIC = auto()
+    FRICTIONAL_INELASTIC_2D = auto()
+    FRICTIONAL_INELASTIC_3D = auto()
     FRICTIONAL_MATHAVAN = auto()
 
 
@@ -59,9 +65,16 @@ class BallLCushionModel(StrEnum):
             An unrealistic model in which balls are perfectly reflected. Spin is left
             untouched by the interaction.
 
-        IMPULSE_FRICTIONAL_INELASTIC:
-            An instantaneous/non-smooth, impulse-based collision model.  This model includes effects of
-            tangential friction and normal coefficient of restitution.
+        IMPULSE_FRICTIONAL_INELASTIC_3D:
+            An instantaneous/non-smooth, impulse-based collision model. This model includes
+            effects of tangential friction and normal coefficient of restitution. The full
+            3D collision result is applied to the ball, including any vertical velocity
+            produced by the tilted contact normal. Suitable for 3D simulation.
+
+        IMPULSE_FRICTIONAL_INELASTIC_2D:
+            Same 3D collision math as ``IMPULSE_FRICTIONAL_INELASTIC_3D``, followed by a
+            clamp that zeros the vertical velocity component of the ball. Suitable for
+            2D simulation.
 
         MATHAVAN_2010:
             Ball-cushion collision resolver for the Mathavan et al. (2010) collision model.
@@ -80,11 +93,13 @@ class BallLCushionModel(StrEnum):
                 Available at
                 https://drdavepoolinfo.com//physics_articles/Mathavan_IMechE_2010.pdf
 
-        STRONGE_COMPLIANT:
+        STRONGE_COMPLIANT_3D:
             An instantaneous/non-smooth, collision model that accounts for tangential compliance.
             This model includes effects of tangential friction, tangential compliance, and normal
             coefficient of restitution. Accounting for tangential compliance allows for reversal
             of the slip direction at the contact point.
+
+            The full 3D collision result is applied to the ball.
 
             This model assumes the colliding bodies (ball and rail) are rigid bodies, one of which
             is connected at the contact point to a massless particle via two independent springs.
@@ -100,12 +115,19 @@ class BallLCushionModel(StrEnum):
                 W. J. Stronge, “Tangential Compliance in Planar Impact of Rough Bodies,” in Impact Mechanics,
                 Cambridge: Cambridge University Press, 2018, pp. 89–115
                 doi:10.1017/9781139050227
+
+        STRONGE_COMPLIANT_2D:
+            Same 3D collision math as ``STRONGE_COMPLIANT_3D``, followed by a clamp that
+            zeros the vertical velocity component of the ball. Suitable for 2D
+            simulation.
     """
 
     MATHAVAN_2010 = auto()
     HAN_2005 = auto()
-    IMPULSE_FRICTIONAL_INELASTIC = auto()
-    STRONGE_COMPLIANT = auto()
+    IMPULSE_FRICTIONAL_INELASTIC_2D = auto()
+    IMPULSE_FRICTIONAL_INELASTIC_3D = auto()
+    STRONGE_COMPLIANT_2D = auto()
+    STRONGE_COMPLIANT_3D = auto()
     UNREALISTIC = auto()
 
 
@@ -115,15 +137,20 @@ class BallCCushionModel(StrEnum):
     Attributes:
         HAN_2005: See :class:`BallLCushionModel`.
         UNREALISTIC: See :class:`BallLCushionModel`.
-        IMPULSE_FRICTIONAL_INELASTIC: See :class:`BallLCushionModel`.
+        IMPULSE_FRICTIONAL_INELASTIC_2D: See :class:`BallLCushionModel`.
+        IMPULSE_FRICTIONAL_INELASTIC_3D: See :class:`BallLCushionModel`.
+        STRONGE_COMPLIANT_3D: See :class:`BallLCushionModel`.
+        STRONGE_COMPLIANT_2D: See :class:`BallLCushionModel`.
         MATHAVAN_2010: See :class:`BallLCushionModel`.
         STRONGE_COMPLIANT: See :class:`BallLCushionModel`.
     """
 
     MATHAVAN_2010 = auto()
     HAN_2005 = auto()
-    IMPULSE_FRICTIONAL_INELASTIC = auto()
-    STRONGE_COMPLIANT = auto()
+    IMPULSE_FRICTIONAL_INELASTIC_2D = auto()
+    IMPULSE_FRICTIONAL_INELASTIC_3D = auto()
+    STRONGE_COMPLIANT_2D = auto()
+    STRONGE_COMPLIANT_3D = auto()
     UNREALISTIC = auto()
 
 
@@ -141,21 +168,58 @@ class BallPocketModel(StrEnum):
 class StickBallModel(StrEnum):
     """An Enum for different stick-ball collision models
 
+    The underlying math (see :func:`cue_strike`) is fully 3D: it produces a
+    ball velocity with a vertical component proportional to ``sin(theta)``,
+    the cue elevation. The two members below differ only in what they do with
+    that vertical component.
+
     Attributes:
-        INSTANTANEOUS_POINT:
-            Instantaneous and point-like stick-ball interaction.
+        INSTANTANEOUS_POINT_3D:
+            Instantaneous and point-like stick-ball interaction. The full 3D
+            cue-strike result is applied to the ball, including any vertical
+            velocity produced by cue elevation. Suitable for 3D simulation.
 
-            This collision assumes the stick-ball interaction is instantaneous and point-like.
+            A derivation can be found in Dr. Dave Billiard's technical proof
+            A-30 (https://billiards.colostate.edu/technical_proofs/new/TP_A-30.pdf).
+            A deflection (squirt) angle is calculated via
+            :mod:`pooltool.physics.resolve.stick_ball.squirt`.
 
-            Note:
-                - A derivation of this model can be found in Dr. Dave Billiard's technical proof
-                  A-30 (https://billiards.colostate.edu/technical_proofs/new/TP_A-30.pdf)
-
-            Additionally, a deflection (squirt) angle is calculated via
-            :mod:`pooltool.physics.resolve.stick_ball.squirt`).
+        INSTANTANEOUS_POINT_2D:
+            Same 3D cue-strike math as ``INSTANTANEOUS_POINT_3D``, followed by
+            a clamp that zeros the vertical velocity component of the ball.
+            Suitable for 2D simulation: the ball never leaves the table
+            surface regardless of cue elevation.
     """
 
-    INSTANTANEOUS_POINT = auto()
+    INSTANTANEOUS_POINT_2D = auto()
+    INSTANTANEOUS_POINT_3D = auto()
+
+
+class BallTableModel(StrEnum):
+    """An Enum for different ball-table collision models
+
+    Attributes:
+        FRICTIONLESS_INELASTIC:
+            Frictionless, instantaneous, inelastic collision.
+        FRICTIONAL_INELASTIC:
+            Frictional, inelastic
+            (https://billiards.colostate.edu/technical_proofs/new/TP_A-14.pdf).
+    """
+
+    FRICTIONLESS_INELASTIC = auto()
+    FRICTIONAL_INELASTIC = auto()
+
+
+class BallOffTableModel(StrEnum):
+    """An Enum for different ball-off-table collision models
+
+    Attributes:
+        FREEZE:
+            Freezes the ball where it left the table: the position is kept, all
+            momentum is discarded, and the motion state becomes off-table.
+    """
+
+    FREEZE = auto()
 
 
 class BallTransitionModel(StrEnum):

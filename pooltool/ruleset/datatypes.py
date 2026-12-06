@@ -1,4 +1,3 @@
-#! /usr/bin/env python
 from __future__ import annotations
 
 import copy
@@ -120,29 +119,33 @@ class ShotConstraints:
     ball_call: str | None = attrs.field(default=None)
     pocket_call: str | None = attrs.field(default=None)
 
-    def cueball(self, balls: dict[str, Any]) -> str:
-        if self.cueable is None:
-            assert len(balls)
+    def cueball(self, balls: dict[str, Any], current: str) -> str:
+        """The ball to cue this shot
 
-            for cue in ("cue", "white", "yellow"):
-                if cue in balls:
-                    return cue
+        Restricted rules dictate it. Unrestricted rules keep ``current``, the ball cued
+        last shot, so a player's pick carries over; a ``current`` that isn't among
+        ``balls`` falls back to the conventional cue ball name.
+        """
+        if self.cueable is not None:
+            return self.cueable[0]
 
-            return list(balls.keys())[0]
+        if current in balls:
+            return current
 
-        return self.cueable[0]
+        assert len(balls)
+        for cue in ("cue", "white", "yellow"):
+            if cue in balls:
+                return cue
+
+        return next(iter(balls))
 
     def can_shoot(self) -> bool:
-        if (
+        return bool(
             self.call_shot
             and self.ball_call is not None
             and self.pocket_call is not None
-        ):
-            return True
-        elif not self.call_shot:
-            return True
-        else:
-            return False
+            or not self.call_shot
+        )
 
 
 @attrs.define(frozen=True)
@@ -166,6 +169,9 @@ class ShotInfo:
         score:
             The total game score (tallied after the shot). Keys are player names and
             values are points.
+        rerack:
+            Whether the balls are re-racked before the next shot, as after an illegal
+            break in some games.
     """
 
     player: Player
@@ -175,6 +181,7 @@ class ShotInfo:
     game_over: bool
     winner: Player | None
     score: Counter[str]
+    rerack: bool = attrs.field(default=False)
 
 
 class Ruleset(ABC):
@@ -258,7 +265,9 @@ class Ruleset(ABC):
         self.shot_number += 1
 
         self.shot_constraints = self.next_shot_constraints(shot)
-        shot.cue.cue_ball_id = self.shot_constraints.cueball(shot.balls)
+        shot.cue.cue_ball_id = self.shot_constraints.cueball(
+            shot.balls, shot.cue.cue_ball_id
+        )
         self.set_next_player()
 
     def process_and_advance(self, shot: System) -> None:
@@ -324,4 +333,3 @@ class Ruleset(ABC):
             def copy(self):
                 return self
         """
-        pass

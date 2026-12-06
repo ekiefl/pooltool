@@ -422,8 +422,8 @@ def _get_sum_to_three_rack(
 
 snooker_color_locs: dict[str, BallPos] = {
     "white": BallPos([], (7 / 12, 0.2045), {"white"}),
-    "yellow": BallPos([], (0.333, 0.2045), {"yellow"}),
-    "green": BallPos([], (0.666, 0.2045), {"green"}),
+    "yellow": BallPos([], (0.666, 0.2045), {"yellow"}),
+    "green": BallPos([], (0.333, 0.2045), {"green"}),
     "brown": BallPos([], (0.5, 0.2045), {"brown"}),
     "blue": BallPos([], (0.5, 0.5), {"blue"}),
     "black": BallPos([], (0.5, 10 / 11), {"black"}),
@@ -444,7 +444,7 @@ def _get_snooker_rack(
     if ballset is None:
         ballset = DEFAULT_SNOOKER_BALLSET
 
-    red_ids = set([f"red_{i:02d}" for i in range(1, 16)])
+    red_ids = {f"red_{i:02d}" for i in range(1, 16)}
 
     first_red_y = 0.75 + (2 * (spacing_factor + 1) * ball_params.R / table.l)
 
@@ -548,14 +548,14 @@ def get_rack(
 
 
 __all__ = [
-    "DEFAULT_STANDARD_BALLSET",
     "DEFAULT_SNOOKER_BALLSET",
-    "DEFAULT_THREECUSH_BALLSET",
+    "DEFAULT_STANDARD_BALLSET",
     "DEFAULT_SUMTOTHREE_BALLSET",
+    "DEFAULT_THREECUSH_BALLSET",
+    "BallPos",
     "Dir",
     "Jump",
     "Pos",
-    "BallPos",
     "Translation",
     "ball_cluster_blueprint",
     "generate_layout",

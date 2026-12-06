@@ -1,4 +1,15 @@
-#! /usr/bin/env python
+"""Snooker under the WPBSA Official Rules of the Games of Snooker and English Billiards
+
+The rules follow the World Professional Billiards and Snooker Association's rulebook,
+2024-25 edition (https://wpbsa.com/rules/). Rule numbers in this package refer to
+Section 3, Snooker, unless another section is named.
+
+Decisions the rules leave to the players or the referee have no counterpart in the
+simulation: the non-offender's option to make the offender play again after a foul
+(Rule 10(h)), free balls after a foul (Rule 12), a foul and a miss (Rule 14), and
+concessions. A foul on the final black ends the frame and a tie is declared a tie,
+where the rules would re-spot the black.
+"""
 
 from __future__ import annotations
 
@@ -21,17 +32,21 @@ from pooltool.ruleset.snooker.utils import (
     get_foul_points,
     get_lowest_pottable,
     get_next_player_ball_group,
+    is_cue_ball_out_of_play,
     is_off_ball_hit_first,
     is_off_ball_pocketed,
     on_final_black,
+    spot_colours,
+    spot_cue_ball,
 )
 from pooltool.ruleset.utils import (
     get_ball_ids_on_table,
     get_id_of_first_ball_hit,
+    get_off_table_ball_ids_during_shot,
     get_pocketed_ball_ids_during_shot,
     is_ball_hit,
+    is_ball_off_table,
     is_ball_pocketed,
-    respot,
 )
 from pooltool.system.datatypes import System
 
@@ -39,28 +54,31 @@ from pooltool.system.datatypes import System
 def is_legal(shot: System, constraints: ShotConstraints) -> tuple[bool, Reason]:
     """Was it a legal shot?
 
-    Implemented:
-        (1) Failing to hit another ball
-        (2) Hitting off-ball first
-        (3) Pocketing the cue ball
-        (4) Pocketing an off-ball
+    The fouls of Rule 11 that a simulation can judge: the cue ball pocketed or forced
+    off the table (11(a)(vii), 11(b)(x)), no object ball contacted (11(a)(vi)), a ball
+    not on hit first (11(b)(iv)), a ball not on pocketed (11(b)(iii)) and a ball forced
+    off the table (11(b)(x)). The penalty is settled separately from the balls involved
+    (Rule 10(g)), so only the first foul found is named here.
 
     Not Implemented:
         (1) Cueing a ball that isn't the cue
-        (2) Making ball land off table
-        (3) Touching cue ball with anything other than tip of cue
-        (4) Playing a push shot (contacting ball moves when cue ball is struck)
-        (5) Playing a jump shot
-        (6) Playing a shot with both feet off the ground
+        (2) Touching cue ball with anything other than tip of cue
+        (3) Playing a push shot (contacting ball moves when cue ball is struck)
+        (4) Playing a jump shot
+        (5) Playing a shot with both feet off the ground
     """
     if is_ball_pocketed(shot, "white"):
         return False, Reason.CUE_POCKETED
+    elif is_ball_off_table(shot, "white"):
+        return False, Reason.CUE_OFF_TABLE
     elif not is_ball_hit(shot):
         return False, Reason.NO_BALL_HIT
     elif is_off_ball_hit_first(shot, constraints):
         return False, Reason.OFF_BALL_HIT_FIRST
     elif is_off_ball_pocketed(shot, constraints):
         return False, Reason.OFF_BALL_POCKETED
+    elif len(get_off_table_ball_ids_during_shot(shot)):
+        return False, Reason.BALL_OFF_TABLE
 
     return True, Reason.NONE
 
@@ -117,10 +135,7 @@ def is_game_over(shot: System, legal: bool) -> bool:
         # Foul on black at this stage is an end of frame
         return True
 
-    if "black" in get_pocketed_ball_ids_during_shot(shot, exclude={"white"}):
-        return True
-
-    return False
+    return "black" in get_pocketed_ball_ids_during_shot(shot, exclude={"white"})
 
 
 def decide_winner(
@@ -182,7 +197,7 @@ class _Snooker(Ruleset):
     def next_shot_constraints(self, shot: System) -> ShotConstraints:
         self.phase = game_phase(shot, self.shot_info.legal)
 
-        gets_ball_in_hand = "white" in get_pocketed_ball_ids_during_shot(shot)
+        gets_ball_in_hand = is_cue_ball_out_of_play(shot)
 
         if self.shot_info.turn_over:
             ball_group = get_next_player_ball_group(shot)
@@ -191,7 +206,7 @@ class _Snooker(Ruleset):
 
         if self.phase is GamePhase.ALTERNATING:
             hittable = ball_group.balls
-            call_shot = True if ball_group is BallGroup.COLORS else False
+            call_shot = ball_group is BallGroup.COLORS
             ball_call = None
         else:
             lowest = get_lowest_pottable(shot)
@@ -219,30 +234,27 @@ class _Snooker(Ruleset):
         )
 
     def respot_balls(self, shot: System):
-        check: list[str] = ["white"]
+        """Spot the colours that left the table, and the cue ball if it did
 
+        Colours still in the game are spotted under Rule 7, whether potted, pocketed on
+        a foul or forced off the table. Reds are never replaced (Rule 3(i)). The cue
+        ball is placed in the D for the player in-hand to position.
+        """
         if self.phase is GamePhase.ALTERNATING:
-            check.extend(list(BallGroup.COLORS.balls))
+            colours: list[str] = list(BallGroup.COLORS.balls)
         else:
-            assert (ball_call := self.shot_constraints.ball_call) is not None
-            check.extend(
-                get_color_balls_to_be_potted(
-                    shot,
-                    self.shot_info.legal,
-                    ball_call,
-                )
+            ball_call = self.shot_constraints.ball_call
+            assert ball_call is not None
+            colours = get_color_balls_to_be_potted(
+                shot,
+                self.shot_info.legal,
+                ball_call,
             )
 
         on_table = get_ball_ids_on_table(shot, at_start=False)
-        for ball_id in check:
-            if ball_id not in on_table:
-                ideal_relative_coords = ball_info(ball_id).respot
-                assert ideal_relative_coords is not None
-
-                ideal_x = ideal_relative_coords[0] * shot.table.w
-                ideal_y = ideal_relative_coords[1] * shot.table.l
-
-                respot(shot, ball_id, ideal_x, ideal_y)
+        spot_colours(shot, [c for c in colours if c not in on_table])
+        if "white" not in on_table:
+            spot_cue_ball(shot)
 
     def get_score(self, shot: System, turn_over: bool, legal: bool) -> Counter:
         if legal and turn_over:
@@ -262,6 +274,7 @@ class _Snooker(Ruleset):
                 self.score[self.active_player.name] += ball_info(ball_id).points
         else:
             offending_balls = set(get_pocketed_ball_ids_during_shot(shot))
+            offending_balls.update(get_off_table_ball_ids_during_shot(shot))
             offending_balls.add("white")
             if (first_hit := get_id_of_first_ball_hit(shot, cue="white")) is not None:
                 offending_balls.add(first_hit)

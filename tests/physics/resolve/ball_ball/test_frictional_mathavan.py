@@ -1,8 +1,9 @@
 import numpy as np
 import pytest
 
-import pooltool as pt
 from pooltool.physics.resolve.ball_ball.frictional_mathavan import _collide_balls
+from pooltool.physics.utils import get_slide_time, rel_velocity
+from pooltool.ptmath.utils import norm2d
 
 DEG2RAD = np.pi / 180
 RAD2DEG = 180 / np.pi
@@ -10,22 +11,24 @@ RAD2DEG = 180 / np.pi
 
 @pytest.mark.parametrize(
     "initial_conditions,expected",
-    zip(
-        [
-            (1.539, 58.63, 33.83),
-            (1.032, 39.31, 26.36),
-            (1.364, 51.96, 40.52),
-            (1.731, 65.94, 46.5),
-            (0.942, 35.89, 18.05),
-        ],
-        [
-            # Table 1       # Table 2
-            (0.914, 0.831, 31.93, 32.20),
-            (0.520, 0.599, 32.45, 25.07),
-            (0.917, 0.676, 29.91, 38.62),
-            (1.28, 0.780, 27.32, 44.38),
-            (0.383, 0.579, 29.47, 17.15),
-        ],
+    list(
+        zip(
+            [
+                (1.539, 58.63, 33.83),
+                (1.032, 39.31, 26.36),
+                (1.364, 51.96, 40.52),
+                (1.731, 65.94, 46.5),
+                (0.942, 35.89, 18.05),
+            ],
+            [
+                # Table 1       # Table 2
+                (0.914, 0.831, 31.93, 32.20),
+                (0.520, 0.599, 32.45, 25.07),
+                (0.917, 0.676, 29.91, 38.62),
+                (1.28, 0.780, 27.32, 44.38),
+                (0.383, 0.579, 29.47, 17.15),
+            ],
+        )
     ),
 )
 def test_collide_balls(initial_conditions, expected):
@@ -56,14 +59,14 @@ def test_collide_balls(initial_conditions, expected):
     def calc_rolling_velocity(v, w):
         rvw = np.zeros((3, 3), dtype=np.float64)
         rvw[1], rvw[2] = v, w
-        u = pt.ptmath.rel_velocity(rvw, R)
+        u = rel_velocity(rvw, R)
         a = -mu_s * g * u / np.linalg.norm(u)
-        return v + a * pt.ptmath.get_slide_time(rvw, R, mu_s, g)
+        return v + a * get_slide_time(rvw, R, mu_s, g)
 
     v_iS = calc_rolling_velocity(v_i1, w_i1)
     v_jS = calc_rolling_velocity(v_j1, w_j1)
-    v_iS_mag = pt.ptmath.norm2d(v_iS)
-    v_jS_mag = pt.ptmath.norm2d(v_jS)
+    v_iS_mag = norm2d(v_iS)
+    v_jS_mag = norm2d(v_jS)
     assert abs(v_iS_mag - v_iS_mag_ex) / abs(v_iS_mag_ex) < 1e-2
     assert abs(v_jS_mag - v_jS_mag_ex) / abs(v_jS_mag_ex) < 1e-2
 

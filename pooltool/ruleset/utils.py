@@ -1,4 +1,7 @@
+import numpy as np
+
 import pooltool.constants as const
+import pooltool.ptmath as ptmath
 from pooltool.events.datatypes import EventType
 from pooltool.events.filter import by_ball, by_type, filter_events, filter_type
 from pooltool.objects.ball.datatypes import Ball, BallState
@@ -32,6 +35,31 @@ def get_pocketed_ball_ids(shot: System) -> list[str]:
     return [ball.id for ball in shot.balls.values() if ball.state.s == const.pocketed]
 
 
+def get_off_table_ball_ids_during_shot(
+    shot: System, exclude: set[str] | None = None
+) -> list[str]:
+    """Get list of ball IDs that left the table during the shot
+
+    A ball leaves the table by flying over the cushions, which only happens in 3D
+    simulations.
+    """
+    if exclude is None:
+        exclude = set()
+
+    return [
+        event.agents[0].id
+        for event in filter_type(shot.events, EventType.BALL_OFF_TABLE)
+        if event.agents[0].id not in exclude
+    ]
+
+
+def get_out_of_play_ball_ids(shot: System) -> list[str]:
+    """Get list of ball IDs that are pocketed or off the table (by end of shot)"""
+    return [
+        ball.id for ball in shot.balls.values() if ball.state.s in const.out_of_play
+    ]
+
+
 def get_id_of_first_ball_hit(shot: System, cue: str = "cue") -> str | None:
     cue_collisions = filter_events(
         shot.events,
@@ -48,8 +76,15 @@ def get_id_of_first_ball_hit(shot: System, cue: str = "cue") -> str | None:
 
 def is_ball_pocketed(shot: System, ball_id: str) -> bool:
     return any(
-        ball_id in event.agents[0].id
+        ball_id == event.agents[0].id
         for event in filter_type(shot.events, EventType.BALL_POCKET)
+    )
+
+
+def is_ball_off_table(shot: System, ball_id: str) -> bool:
+    return any(
+        ball_id == event.agents[0].id
+        for event in filter_type(shot.events, EventType.BALL_OFF_TABLE)
     )
 
 
@@ -70,15 +105,14 @@ def is_target_group_hit_first(
 def respot(
     shot: System, ball_id: str, x: float, y: float, z: float | None = None
 ) -> None:
-    """Respot a ball
+    """Place a ball at rest at the given position
+
+    The position is not checked against the other balls; see :func:`spot_ball` for a
+    placement that avoids them.
 
     Args:
         z:
             If not provided, z is set to the ball's radius
-
-    Notes
-    =====
-    - FIXME check if respot position overlaps with ball
     """
     R = shot.balls[ball_id].params.R
 
@@ -86,6 +120,7 @@ def respot(
         z = R
 
     if z > R:
+        # TODO(Evan)
         raise NotImplementedError("No airborne state exists")
         #  state = "airborne"
     else:
@@ -95,16 +130,102 @@ def respot(
     shot.balls[ball_id].state.s = state
 
 
+def head_string(shot: System) -> float:
+    """The y-coordinate of the head string
+
+    The head string runs across the table a quarter of its length from the head rail,
+    which is the rail the cue ball is racked nearest. The area between them is the
+    kitchen.
+    """
+    return shot.table.l / 4
+
+
+def is_beyond_head_string_at_start(shot: System, ball_id: str) -> bool:
+    """Whether the ball began the shot on or beyond the head string
+
+    A ball resting on the head string counts as beyond it.
+    """
+    return shot.balls[ball_id].history[0].rvw[0, 1] >= head_string(shot)
+
+
+def foot_spot(shot: System) -> tuple[float, float]:
+    """The foot spot, where the rack's apex ball sits"""
+    return shot.table.w / 2, shot.table.l * 3 / 4
+
+
+def head_spot(shot: System) -> tuple[float, float]:
+    """The head spot, the centre of the head string"""
+    return shot.table.w / 2, shot.table.l / 4
+
+
+def center_spot(shot: System) -> tuple[float, float]:
+    """The centre spot, in the middle of the table"""
+    return shot.table.w / 2, shot.table.l / 2
+
+
+def is_ball_occupying(shot: System, ball_id: str, x: float, y: float) -> str | None:
+    """The id of the ball in play that ``ball_id`` would overlap if placed at ``(x, y)``
+
+    None if the position is free.
+    """
+    R = shot.balls[ball_id].params.R
+    candidate = np.array([[x, y, R]])
+    for ball in shot.balls.values():
+        if ball.id == ball_id or ball.state.s in const.out_of_play:
+            continue
+        if ptmath.is_overlapping(candidate, ball.state.rvw, R, ball.params.R):
+            return ball.id
+
+    return None
+
+
+def spot_ball(
+    shot: System, ball_id: str, spot: tuple[float, float], toward_foot_rail: bool
+) -> None:
+    """Spot a ball on ``spot``, or as close to it as the other balls allow
+
+    The search runs along the long string, from the spot toward the foot rail when
+    ``toward_foot_rail`` is true and otherwise toward the head rail, and turns around
+    if that whole stretch is blocked. With the foot spot and ``toward_foot_rail`` this
+    is the procedure of WPA Rules of Play 1.5.
+    """
+    R = shot.balls[ball_id].params.R
+    x, y_spot = spot
+    others = [
+        ball
+        for ball in shot.balls.values()
+        if ball.id != ball_id and ball.state.s not in const.out_of_play
+    ]
+
+    def is_free(y: float) -> bool:
+        candidate = np.array([[x, y, R]])
+        return not any(
+            ptmath.is_overlapping(candidate, other.state.rvw, R, other.params.R)
+            for other in others
+        )
+
+    step = 1e-3
+    up = np.arange(y_spot, shot.table.l - R, step).tolist()
+    down = np.arange(y_spot, R, -step).tolist()
+    first, second = (up, down) if toward_foot_rail else (down, up)
+    for y in (*first, *second):
+        if is_free(y):
+            respot(shot, ball_id, x, y)
+            return
+
+    raise ValueError(f"No room on the long string to spot ball '{ball_id}'")
+
+
 def get_ball_ids_on_table(
     shot: System, at_start: bool, exclude: set[str] | None = None
 ) -> set[str]:
     history_idx = 0 if at_start else -1
-    return set(
+    return {
         ball.id
         for ball in shot.balls.values()
         if ball.history[history_idx].s in const.on_table
         and (exclude is None or ball.id not in exclude)
-    )
+    }
 
 
 class StateProbe(StrEnum):
@@ -140,7 +261,7 @@ def get_lowest_ball(shot: System, when: StateProbe) -> Ball:
     for ball in shot.balls.values():
         if ball.id == "cue":
             continue
-        if _probe_ball_state(ball, when, shot.simulated).s == const.pocketed:
+        if _probe_ball_state(ball, when, shot.simulated).s not in const.on_table:
             continue
         if int(ball.id) < int(lowest.id):
             lowest = ball
@@ -166,7 +287,7 @@ def get_highest_ball(shot: System, at_start: bool) -> Ball:
     for ball in shot.balls.values():
         if ball.id == "cue":
             continue
-        if ball.history[history_idx].s == const.pocketed:
+        if ball.history[history_idx].s not in const.on_table:
             continue
         if int(ball.id) > int(highest.id):
             highest = ball
@@ -197,7 +318,7 @@ def balls_that_hit_cushion(shot: System, exclude: set[str] | None = None) -> set
         by_ball(numbered_ball_ids),
     )
 
-    return set(event.agents[0].id for event in cushion_events)
+    return {event.agents[0].id for event in cushion_events}
 
 
 def is_ball_hit(shot: System) -> bool:
@@ -212,7 +333,6 @@ def is_shot_called_if_required(shot_constraints: ShotConstraints) -> bool:
     if not shot_constraints.call_shot:
         return True
 
-    if shot_constraints.ball_call is None or shot_constraints.pocket_call is None:
-        return False
-
-    return True
+    return not (
+        shot_constraints.ball_call is None or shot_constraints.pocket_call is None
+    )

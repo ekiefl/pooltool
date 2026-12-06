@@ -36,7 +36,7 @@ class CushionDirection:
 
     Note:
         This used to inherit from ``Enum``, but accessing the cushion direction in
-        ``get_next_ball_linear_cushion_collision`` took up 20% of the function's
+        ball-vs-linear-cushion-segment detection took up 20% of the function's
         runtime, so it was removed.
     """
 
@@ -47,7 +47,7 @@ class CushionDirection:
 
 @define(eq=False, frozen=True, slots=False)
 class LinearCushionSegment:
-    """A linear cushion segment defined by the line between points :math:`p_1` and :math:`p_2`.
+    """A linear cushion segment defined by a skinny cylinder between points :math:`p_1` and :math:`p_2`.
 
     Attributes:
         id:
@@ -62,6 +62,9 @@ class LinearCushionSegment:
 
             Note:
                 - ``p1`` and ``p2`` must share the same height (``p1[2] == p2[2]``).
+        nose_radius:
+            The radius of the cylinder defined between points ``p1`` and ``p2``. This is
+            referred to as the cushion nose radius.
         direction:
             The cushion direction (*default* =
             :attr:`pooltool.objects.CushionDirection.BOTH`).
@@ -72,6 +75,7 @@ class LinearCushionSegment:
     id: str
     p1: NDArray[np.float64]
     p2: NDArray[np.float64]
+    nose_radius: float
     direction: int = field(default=CushionDirection.BOTH)
 
     def __attrs_post_init__(self):
@@ -139,28 +143,13 @@ class LinearCushionSegment:
         axis = self.p2 - self.p1
         return axis / ptmath.norm3d(axis)
 
-    @cached_property
-    def normal(self) -> NDArray[np.float64]:
-        """The line's normal vector, with the z-component zeroed prior to normalization.
-
-        Warning:
-            The returned normal vector is arbitrarily directed, meaning it may point
-            away from the table surface, rather than towards it. This nonideality is
-            properly handled in downstream simulation logic, however if you're using
-            this method for custom purposes, you may want to reverse the direction of
-            this vector by negating it.
-        """
-        return ptmath.unit_vector(np.array([self.lx, self.ly, 0]))
-
     def get_normal_xy(self, xyz: NDArray[np.float64]) -> NDArray[np.float64]:
         """Calculates the normal vector for a ball contacting the cushion.
 
-        Warning:
-            The returned normal vector is arbitrarily directed, meaning it may point
-            away from the table surface, rather than towards it. This nonideality is
-            properly handled in downstream simulation logic, however if you're using
-            this method for custom purposes, you may want to reverse the direction of
-            this vector by negating it.
+        The normal is directed from the cushion's line toward ``xyz``, so for a ball
+        on the playing surface it points away from the cushion and into the table.
+        Which side ``xyz`` lies on is determined by the sign of the general form line
+        equation (see :meth:`lx`) evaluated at ``xyz``.
 
         Args:
             xyz:
@@ -171,13 +160,10 @@ class LinearCushionSegment:
         Returns:
             NDArray[np.float64]:
                 The line's normal vector, with the z-component zeroed prior to normalization.
-
-        Note:
-            - This method only exists for call signature parity with
-              :meth:`pooltool.objects.CircularCushionSegment.get_normal_xy`. Consider using
-              :meth:`normal` instead.
         """
-        return self.normal
+        x, y, _ = xyz
+        normal = ptmath.unit_vector(np.array([self.lx, self.ly, 0]))
+        return normal if self.lx * x + self.ly * y + self.l0 >= 0 else -normal
 
     def get_normal_3d(self, xyz: NDArray[np.float64]) -> NDArray[np.float64]:
         """Calculates the 3D normal vector for a point contacting the cushion.
@@ -188,13 +174,6 @@ class LinearCushionSegment:
         projection of the position vector onto the cushion's axis from the position
         vector itself, yielding the perpendicular component which defines the normal
         direction.
-
-        Warning:
-            The returned normal vector is arbitrarily directed, meaning it may point
-            away from the table surface, rather than towards it. This nonideality is
-            properly handled in downstream simulation logic, however if you're using
-            this method for custom purposes, you may want to reverse the direction of
-            this vector by negating it.
 
         Args:
             xyz:
@@ -217,7 +196,10 @@ class LinearCushionSegment:
     @staticmethod
     def dummy() -> LinearCushionSegment:
         return LinearCushionSegment(
-            id="dummy", p1=np.array([0, 0, 1]), p2=np.array([1, 1, 1])
+            id="dummy",
+            p1=np.array([0, 0, 1]),
+            p2=np.array([1, 1, 1]),
+            nose_radius=0.005,
         )
 
 
@@ -235,12 +217,28 @@ class CircularCushionSegment:
             z-coordinates of the cushion's center. The circle is assumed to be parallel to
             the XY plane, which makes ``center[2]`` is the height of the cushion.
         radius:
-            The radius of the cushion segment.
+            The radius of the nose circle, the horizontal circle the cushion nose
+            runs along.
+        nose_radius:
+            The radius of the cushion nose, the tube wrapped around the nose circle.
+            A ball of radius ``R`` touches it when its center is ``R + nose_radius``
+            from the nose circle.
+        arc_start:
+            The azimuth, in radians counterclockwise from the +x axis about ``center``,
+            at which the physical part of the nose circle begins.
+        arc_span:
+            The counterclockwise angular extent, in radians, of the physical part of
+            the nose circle. A pocket jaw spans the arc between the points where its two
+            neighboring linear segments meet the nose circle, and the rest of the ring
+            lies inside the rail. ``2 * np.pi`` makes the whole ring cushion.
     """
 
     id: str
     center: NDArray[np.float64]
     radius: float
+    nose_radius: float
+    arc_start: float
+    arc_span: float
 
     def __eq__(self, other):
         return are_dataclasses_equal(self, other)
@@ -284,8 +282,24 @@ class CircularCushionSegment:
         normal[2] = 0  # remove z-component
         return ptmath.unit_vector(normal)
 
+    def nearest_nose_point(self, xyz: NDArray[np.float64]) -> NDArray[np.float64]:
+        """The point on the nose circle closest to ``xyz``.
+
+        A point on the axis is equidistant from the whole circle; the nose point in
+        the +x direction is returned.
+        """
+        radial = np.array([xyz[0] - self.center[0], xyz[1] - self.center[1], 0.0])
+        norm = ptmath.norm3d(radial)
+        direction = radial / norm if norm > 0 else np.array([1.0, 0.0, 0.0])
+        return self.center + self.radius * direction
+
     def get_normal_3d(self, xyz: NDArray[np.float64]) -> NDArray[np.float64]:
         """Calculates the 3D normal vector for a point contacting the cushion.
+
+        The cushion nose is a tube around the nose circle, so the normal points
+        from the nearest nose point toward ``xyz``. For a ball resting on the table
+        this tilts downward, like the nose cylinder of a linear segment. A point on
+        the axis gets a vertical normal, since every nose point is equally near.
 
         Args:
             xyz:
@@ -295,7 +309,9 @@ class CircularCushionSegment:
             NDArray[np.float64]:
                 The 3D normal vector pointing outward from the cushion surface.
         """
-        return ptmath.unit_vector(xyz - self.center)
+        if xyz[0] == self.center[0] and xyz[1] == self.center[1]:
+            return np.array([0.0, 0.0, 1.0 if xyz[2] >= self.center[2] else -1.0])
+        return ptmath.unit_vector(xyz - self.nearest_nose_point(xyz))
 
     def copy(self) -> CircularCushionSegment:
         """Create a copy"""
@@ -307,7 +323,12 @@ class CircularCushionSegment:
     @staticmethod
     def dummy() -> CircularCushionSegment:
         return CircularCushionSegment(
-            id="dummy", center=np.array([0, 0, 0], dtype=np.float64), radius=10.0
+            id="dummy",
+            center=np.array([0, 0, 0], dtype=np.float64),
+            radius=10.0,
+            nose_radius=0.005,
+            arc_start=0.0,
+            arc_span=2 * np.pi,
         )
 
 

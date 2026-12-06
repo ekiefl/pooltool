@@ -1,4 +1,4 @@
-#! /usr/bin/env python
+from typing import ClassVar
 
 import pooltool.ani.tasks as tasks
 import pooltool.ani.utils as autils
@@ -8,13 +8,16 @@ from pooltool.ani.constants import rotate_downtime
 from pooltool.ani.globals import Global
 from pooltool.ani.modes.datatypes import BaseMode, Mode
 from pooltool.ani.mouse import MouseMode, mouse
+from pooltool.config import settings
 from pooltool.evolution import simulate
-from pooltool.system.datatypes import System, multisystem
+from pooltool.evolution.engine import SimulationEngine
+from pooltool.physics.resolve import Resolver
+from pooltool.system.datatypes import System
 
 
 class CalculateMode(BaseMode):
     name = Mode.calculate
-    keymap = {
+    default_keymap: ClassVar[dict[Action, bool]] = {
         Action.move: False,
         Action.quit: False,
         Action.zoom: False,
@@ -33,7 +36,7 @@ class CalculateMode(BaseMode):
         tasks.add(
             self.run_simulation,
             "run_simulation",
-            extraArgs=[multisystem.active],
+            extraArgs=[self.scene.multisystem.active],
             taskChain="simulation",
             appendTask=True,
         )
@@ -59,7 +62,7 @@ class CalculateMode(BaseMode):
         if not tasks.has("run_simulation"):
             # simulation calculation is finished
             Global.mode_mgr.change_mode(
-                Mode.shot, enter_kwargs=dict(build_animations=True)
+                Mode.shot, enter_kwargs={"build_animations": True}
             )
         elif self.keymap[Action.zoom]:
             cam.zoom_via_mouse()
@@ -83,11 +86,9 @@ class CalculateMode(BaseMode):
     def run_simulation(self, system: System, task):
         """Run a pool simulation"""
 
-        simulate(
-            system,
-            continuous=True,
-            inplace=True,
-        )
+        is_3d = settings.gameplay.three_dimensional
+        engine = SimulationEngine(is_3d=is_3d, resolver=Resolver.default(is_3d=is_3d))
+        simulate(system, engine=engine, inplace=True)
 
         tasks.remove("run_simulation")
 

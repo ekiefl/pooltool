@@ -1,5 +1,5 @@
 [build-system]
-requires = ["uv_build>=0.10.9,<0.11"]
+requires = ["uv_build>=0.10.9,<0.14"]
 build-backend = "uv_build"
 
 # The package name is "pooltool". The PyPI project name is "pooltool-billiards"
@@ -12,7 +12,7 @@ maintainers = [{name = "Evan Kiefl", email = "kiefl.evan@gmail.com"}]
 license = "Apache-2.0"
 license-files = ["LICENSE.txt"]
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.10,<3.15"
 keywords = ["simulation", "physics", "pool", "billiards", "panda3d", "snooker", "eight-ball"]
 classifiers = [
     "Topic :: Scientific/Engineering :: Visualization",
@@ -21,12 +21,14 @@ classifiers = [
 ]
 dependencies = [
     "panda3d>=1.10.13,<1.11 ; sys_platform == 'darwin'",
-    "panda3d==1.11.0.dev3702 ; sys_platform != 'darwin'",
+    "panda3d==1.11.0.dev4085+shaderpipeline.388; sys_platform != 'darwin'",
     "panda3d-gltf>=1.2.0",
     "panda3d-simplepbr>=0.12.0",
     "numpy>=1.26.0",  # Lower bound for 3.12 (https://github.com/numpy/numpy/releases/tag/v1.26.0)
-    "numba>=0.59.0",  # # Lower bound for 3.12 (https://numba.readthedocs.io/en/latest/user/installing.html#version-support-information)
-    "llvmlite>=0.44.0,<0.46",  # Lower bound for 3.13, requires >=3.10. Upper bound: 0.46.0 lacks wheels for some platforms
+    "numba>=0.59.0,<0.63 ; sys_platform == 'darwin' and platform_machine == 'x86_64'",  # Lower bound for 3.12 (https://numba.readthedocs.io/en/latest/user/installing.html#version-support-information). Upper bound: numba 0.63 drops x86_64 macOS wheels (coupled to llvmlite below), so Intel Macs are capped at 3.13
+    "numba>=0.63 ; sys_platform != 'darwin' or platform_machine != 'x86_64'",  # Lower bound for 3.14 wheels
+    "llvmlite>=0.44.0,<0.46 ; sys_platform == 'darwin' and platform_machine == 'x86_64'",  # Lower bound for 3.13, requires >=3.10. Upper bound: llvmlite 0.46 drops x86_64 macOS wheels, forcing a from-source build that fails on Intel Macs
+    "llvmlite>=0.46 ; sys_platform != 'darwin' or platform_machine != 'x86_64'",  # Lower bound for 3.14 wheels
     "scipy>=1.12.0",  # Required for numba. Lower bound for 3.12 is officially 1.11, but in practice seems to be 1.12 on MacOS
     "attrs>=21.3.0",
     "cattrs>=22.1.0",
@@ -38,7 +40,6 @@ dependencies = [
     "h5py>=3.10",
     "h11>=0.16.0",  # Avoids security vulnerability
     "rich>=14.0.0,<15.0.0",  # 13.8.1 added support for Python 3.13
-    "numpy-quaternion>=2024.0.12",
 ]
 
 [project.scripts]
@@ -77,6 +78,8 @@ source-exclude = [
     "**/*.exr",
     "**/*.pptx",
     "**/*.jpg",
+    # Scripts that build models (the carom tables)
+    "pooltool/models/**/*.py",
     # Exclude JPEGs outside of models/menu/ (where they're needed as package data)
     "pooltool/models/room/**/*.jpeg",
     # To save package size, models with physical based rendering (PBR) are excluded
@@ -102,7 +105,7 @@ dev = [
     "pytest-cov>=5.0.0",
     "pre-commit>=3.7.1",
     "pyright>=1.1.373",
-    "ruff>=0.5.5",
+    "ruff>0.16,<0.18",
     # Diagnostics
     "psutil>=6.0.0",
     "ipython>=8.18.1",
@@ -136,6 +139,7 @@ target-version = "py310"  # Minimum supported version
 line-length = 88
 exclude = [
     "docs",
+    "pooltool/utils/strenum.py",  # Vendored StrEnum backport, kept byte-faithful to upstream
 ]
 
 [tool.ruff.lint]
@@ -145,6 +149,7 @@ extend-select = [
 ]
 ignore = [
     "E741",  # Ambiguous variable name
+    "PLR0402",  # The architecture relies on `import pooltool.x as x` submodule aliasing
 ]
 
 [tool.pytest.ini_options]
@@ -152,6 +157,9 @@ addopts = [
     "--import-mode=importlib",
 ]
 testpaths = [
+    "tests",
+]
+pythonpath = [
     "tests",
 ]
 

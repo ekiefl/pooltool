@@ -1,5 +1,3 @@
-#! /usr/bin/env python
-
 from __future__ import annotations
 
 from collections import Counter
@@ -11,7 +9,11 @@ from pooltool.ruleset.datatypes import (
     ShotConstraints,
     ShotInfo,
 )
-from pooltool.ruleset.utils import get_pocketed_ball_ids_during_shot, respot
+from pooltool.ruleset.utils import (
+    get_pocketed_ball_ids_during_shot,
+    head_spot,
+    spot_ball,
+)
 from pooltool.system.datatypes import System
 
 
@@ -32,7 +34,7 @@ class _RulelessMode(Ruleset):
             ball_in_hand=BallInHandOptions.ANYWHERE,
             movable=None,
             cueable=None,
-            hittable=tuple(),
+            hittable=(),
             call_shot=False,
         )
 
@@ -40,15 +42,10 @@ class _RulelessMode(Ruleset):
         return self.initial_shot_constraints()
 
     def respot_balls(self, shot: System):
-        """No balls respotted in this variant of 8-ball"""
-        for ball_id, ball in shot.balls.items():
-            if ball_id == shot.cue.cue_ball_id and ball.state.s == const.pocketed:
-                respot(
-                    shot,
-                    ball_id,
-                    shot.table.w / 2,
-                    shot.table.l * 1 / 4,
-                )
+        """Return the cued ball to the head spot if it left play; nothing else moves"""
+        cue_ball = shot.balls[shot.cue.cue_ball_id]
+        if cue_ball.state.s in const.out_of_play:
+            spot_ball(shot, cue_ball.id, head_spot(shot), False)
 
     def process_shot(self, shot: System):
         """Override process_shot to add log messages"""

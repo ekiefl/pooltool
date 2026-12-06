@@ -1,12 +1,9 @@
-#! /usr/bin/env python
-
 from __future__ import annotations
 
 import attrs
 import numpy as np
 
 import pooltool.constants as const
-import pooltool.ptmath as ptmath
 from pooltool.events import (
     AgentType,
     Event,
@@ -19,6 +16,7 @@ from pooltool.events import (
 )
 from pooltool.events.utils import event_type_to_ball_indices
 from pooltool.objects.ball.datatypes import Ball
+from pooltool.physics.utils import get_roll_time, get_slide_time, get_spin_time
 from pooltool.serialize import SerializeFormat, conversion
 from pooltool.system.datatypes import System
 
@@ -60,7 +58,8 @@ class TransitionCache:
         """Update transition cache for all balls in Event"""
         for agent in event.agents:
             if agent.agent_type == AgentType.BALL:
-                assert isinstance(ball := agent.final, Ball)
+                ball = agent.final
+                assert isinstance(ball, Ball)
                 self.transitions[agent.id] = _next_transition(ball)
 
     @classmethod
@@ -71,22 +70,27 @@ class TransitionCache:
 
 
 def _next_transition(ball: Ball) -> Event:
-    if ball.state.s == const.stationary or ball.state.s == const.pocketed:
+    if ball.state.s in {
+        const.stationary,
+        const.pocketed,
+        const.airborne,
+        const.off_table,
+    }:
+        # Stationary and airborne states can only be changed via collisions, and
+        # pocketed and off-table states can never be changed.
         return null_event(time=np.inf)
 
     elif ball.state.s == const.spinning:
-        dtau_E = ptmath.get_spin_time(
+        dtau_E = get_spin_time(
             ball.state.rvw, ball.params.R, ball.params.u_sp, ball.params.g
         )
         return spinning_stationary_transition(ball, ball.state.t + dtau_E)
 
     elif ball.state.s == const.rolling:
-        dtau_E_spin = ptmath.get_spin_time(
+        dtau_E_spin = get_spin_time(
             ball.state.rvw, ball.params.R, ball.params.u_sp, ball.params.g
         )
-        dtau_E_roll = ptmath.get_roll_time(
-            ball.state.rvw, ball.params.u_r, ball.params.g
-        )
+        dtau_E_roll = get_roll_time(ball.state.rvw, ball.params.u_r, ball.params.g)
 
         if dtau_E_spin > dtau_E_roll:
             return rolling_spinning_transition(ball, ball.state.t + dtau_E_roll)
@@ -94,7 +98,7 @@ def _next_transition(ball: Ball) -> Event:
             return rolling_stationary_transition(ball, ball.state.t + dtau_E_roll)
 
     elif ball.state.s == const.sliding:
-        dtau_E = ptmath.get_slide_time(
+        dtau_E = get_slide_time(
             ball.state.rvw, ball.params.R, ball.params.u_s, ball.params.g
         )
         return sliding_rolling_transition(ball, ball.state.t + dtau_E)
@@ -133,7 +137,7 @@ class CollisionCache:
           event caching, see :class:`TransitionCache`.
     """
 
-    times: dict[EventType, dict[tuple[str, str], float]] = attrs.field(factory=dict)
+    times: dict[EventType, dict[tuple[str, ...], float]] = attrs.field(factory=dict)
 
     @property
     def size(self) -> int:
@@ -152,15 +156,27 @@ class CollisionCache:
         invalid_ball_ids = self._get_invalid_ball_ids(event)
 
         for event_type, event_times in self.times.items():
-            keys_to_delete = []
-
-            for key in event_times:
-                # Identify which indices in the key should be checked based on the event type
-                ball_indices = event_type_to_ball_indices.get(event_type, [])
-
-                # Check if any of the relevant ball IDs in the key match the invalid IDs
-                if any(key[idx] in invalid_ball_ids for idx in ball_indices):
-                    keys_to_delete.append(key)
+            ball_indices = event_type_to_ball_indices.get(event_type)
+            if not ball_indices:
+                continue
+            if len(ball_indices) == 1:
+                (ball_index,) = ball_indices
+                keys_to_delete = [
+                    key for key in event_times if key[ball_index] in invalid_ball_ids
+                ]
+            elif len(ball_indices) == 2:
+                first, second = ball_indices
+                keys_to_delete = [
+                    key
+                    for key in event_times
+                    if key[first] in invalid_ball_ids or key[second] in invalid_ball_ids
+                ]
+            else:
+                keys_to_delete = [
+                    key
+                    for key in event_times
+                    if any(key[idx] in invalid_ball_ids for idx in ball_indices)
+                ]
 
             for key in keys_to_delete:
                 del event_times[key]

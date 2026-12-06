@@ -24,6 +24,7 @@ class SettingsCategory(StrEnum):
     # Members must match the `Settings` attribute names
     GRAPHICS = "graphics"
     GAMEPLAY = "gameplay"
+    AUDIO = "audio"
     SYSTEM = "system"
 
 
@@ -34,6 +35,21 @@ class DisplayType(StrEnum):
     INTEGER = auto()
     FLOAT = auto()
     STRING = auto()
+
+
+class EnvironmentName(StrEnum):
+    """An Enum specifying the scenery the table is rendered in.
+
+    Attributes:
+        ROOM:
+            A pool hall, with a bar along two of its walls.
+        MOON:
+            A small moon under a starry sky, with the Earth above the horizon. Its
+            gravity is about a sixth of the Earth's.
+    """
+
+    ROOM = "Room"
+    MOON = "Moon"
 
 
 @attrs.define(kw_only=True, frozen=True)
@@ -81,11 +97,20 @@ class SystemConfig:
 
 @attrs.define(kw_only=True)
 class GraphicsConfig:
+    environment: EnvironmentName = settings_field(  # noqa: RUF009
+        default=EnvironmentName.ROOM,
+        metadata=SettingsMetadata(
+            display_name="Scene",
+            description="The scenery the table is rendered in. A new game's balls fall with its gravity.",
+            category=SettingsCategory.GRAPHICS,
+            display_type=DisplayType.DROPDOWN,
+        ),
+    )
     room: bool = settings_field(
         default=True,
         metadata=SettingsMetadata(
             display_name="Room",
-            description="Whether to render the room or not.",
+            description="Whether to render the room or not, in the room scene.",
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -94,7 +119,7 @@ class GraphicsConfig:
         default=True,
         metadata=SettingsMetadata(
             display_name="Floor",
-            description="Whether to render the floor or not.",
+            description="Whether to render the floor or not, in the room scene.",
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -144,7 +169,7 @@ class GraphicsConfig:
         ),
     )
     max_lights: int = settings_field(
-        default=13,
+        default=11,
         metadata=SettingsMetadata(
             display_name="Maximum Lights",
             description=(
@@ -170,7 +195,7 @@ class GraphicsConfig:
         metadata=SettingsMetadata(
             display_name="Debug Visualizations",
             description=(
-                "Show collision shapes and debug wireframes for balls, table, and cue."
+                "Show collision shapes and debug wireframes for the table and cue."
             ),
             category=SettingsCategory.GRAPHICS,
             display_type=DisplayType.CHECKBOX,
@@ -215,7 +240,7 @@ class GraphicsConfig:
 
 @attrs.define(kw_only=True)
 class GameplayConfig:
-    game_type: GameType = settings_field(
+    game_type: GameType = settings_field(  # noqa: RUF009
         default=GameType.NINEBALL,
         metadata=SettingsMetadata(
             display_name="Game Type",
@@ -224,7 +249,7 @@ class GameplayConfig:
             display_type=DisplayType.DROPDOWN,
         ),
     )
-    table_name: TableName = settings_field(
+    table_name: TableName = settings_field(  # noqa: RUF009
         default=TableName.SEVEN_FOOT_SHOWOOD,
         metadata=SettingsMetadata(
             display_name="Table",
@@ -238,6 +263,19 @@ class GameplayConfig:
         metadata=SettingsMetadata(
             display_name="Enforce Rules",
             description="Whether to enforce game rules or allow free play.",
+            category=SettingsCategory.GAMEPLAY,
+            display_type=DisplayType.CHECKBOX,
+        ),
+    )
+    three_dimensional: bool = settings_field(
+        default=False,
+        metadata=SettingsMetadata(
+            display_name="3D Physics",
+            description=(
+                "Simulate balls in three dimensions: elevated strikes launch the ball, "
+                "airborne balls bounce off the table, and cushion contacts respect the "
+                "nose height. Uses the resolver_3d.yaml physics file."
+            ),
             category=SettingsCategory.GAMEPLAY,
             display_type=DisplayType.CHECKBOX,
         ),
@@ -257,10 +295,35 @@ class GameplayConfig:
     )
 
 
+@attrs.define(kw_only=True)
+class AudioConfig:
+    sound_effects: bool = settings_field(
+        default=True,
+        metadata=SettingsMetadata(
+            display_name="Sound Effects",
+            description="Whether to play the sounds of a shot: the cue strike, "
+            "collisions, landings, and pocketed balls.",
+            category=SettingsCategory.AUDIO,
+            display_type=DisplayType.CHECKBOX,
+        ),
+    )
+    volume: float = settings_field(
+        default=1.0,
+        validator=[attrs.validators.ge(0.0), attrs.validators.le(1.0)],
+        metadata=SettingsMetadata(
+            display_name="Volume",
+            description="The volume of the sound effects, from 0 to 1.",
+            category=SettingsCategory.AUDIO,
+            display_type=DisplayType.FLOAT,
+        ),
+    )
+
+
 @attrs.define
 class Settings:
     graphics: GraphicsConfig
     gameplay: GameplayConfig
+    audio: AudioConfig
     system: SystemConfig
 
     def save(self, path: Path) -> None:
@@ -275,6 +338,7 @@ class Settings:
         return cls(
             GraphicsConfig(),
             GameplayConfig(),
+            AudioConfig(),
             SystemConfig(),
         )
 
@@ -284,7 +348,7 @@ class Settings:
 
     @staticmethod
     def _attrs() -> set[str]:
-        return set([attr.name for attr in attrs.fields_dict(Settings).values()])
+        return {attr.name for attr in attrs.fields_dict(Settings).values()}
 
 
 # Inherits from Settings so the LSP recognizes Settings attributes. Yet truthfully these
@@ -341,7 +405,7 @@ class SettingsProxy(Settings):
         if self.path.exists():
             try:
                 cfg = Settings.load(self.path)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 full_traceback = traceback.format_exc()
                 dump_path = self.path.parent / f".{self.path.name}"
                 run.info(

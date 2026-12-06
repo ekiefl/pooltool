@@ -1,9 +1,11 @@
-#! /usr/bin/env python
-"""A mode to for picking which ball to cue"""
+"""A mode for picking which ball to cue"""
+
+from typing import ClassVar
 
 import numpy as np
 
 import pooltool.ani.tasks as tasks
+import pooltool.ani.utils as autils
 import pooltool.constants as c
 import pooltool.ptmath as ptmath
 from pooltool.ani.action import Action
@@ -12,13 +14,29 @@ from pooltool.ani.constants import ball_highlight
 from pooltool.ani.globals import Global
 from pooltool.ani.modes.datatypes import BaseMode, Mode
 from pooltool.ani.mouse import MouseMode, mouse
-from pooltool.ani.scene import visual
-from pooltool.system.datatypes import multisystem
+from pooltool.ani.scene import SceneController
+from pooltool.objects.ball.render import BallRender
+
+FONT_OPACITY = 0.95
+
+
+def cueable_balls(scene: SceneController) -> list[BallRender]:
+    """The on-table balls the current shot's rules allow to be cued
+
+    A cueable list of None means the rules place no restriction, so every ball on the
+    table can be cued.
+    """
+    cueable = Global.game.shot_constraints.cueable
+    return [
+        ball
+        for ball_id, ball in scene.balls.items()
+        if ball._ball.state.s in c.on_table and (cueable is None or ball_id in cueable)
+    ]
 
 
 class PickBallMode(BaseMode):
     name = Mode.pick_ball
-    keymap = {
+    default_keymap: ClassVar[dict[Action, bool]] = {
         Action.quit: False,
         Action.pick_ball: True,
         Action.done: False,
@@ -34,20 +52,36 @@ class PickBallMode(BaseMode):
         self.register_keymap_event("q-up", Action.pick_ball, False)
         self.register_keymap_event("mouse1-up", "done", True)
 
+        self.has_choice = len(cueable_balls(self.scene)) > 1
+        if self.has_choice:
+            title = 'Select a ball to cue. Click to confirm while holding "q".'
+        else:
+            title = "Only one ball can be cued this shot."
+        self.instruction_message = autils.TextOverlay(
+            title=title,
+            frame_color=(0, 0, 0, 0.0),
+            title_pos=(0, 0, 0.6),
+            text_fg=(1, 1, 1, FONT_OPACITY),
+            text_scale=0.05,
+        )
+        self.instruction_message.show()
+
         tasks.add(self.pick_ball_task, "pick_ball_task")
         tasks.add(self.shared_task, "shared_task")
 
     def exit(self):
         self.remove_ball_highlight()
+        self.instruction_message.hide()
         tasks.remove("shared_task")
         tasks.remove("pick_ball_task")
 
     def pick_ball_task(self, task):
-        raise NotImplementedError("Woops, this is in a broken state, don't press that")
-
         if not self.keymap[Action.pick_ball]:
-            Global.mode_mgr.change_mode(Mode.aim)
+            Global.mode_mgr.change_mode(Global.mode_mgr.last_mode)
             return task.done
+
+        if not self.has_choice:
+            return task.cont
 
         cam.move_fixation_via_mouse()
 
@@ -62,10 +96,10 @@ class PickBallMode(BaseMode):
             self.remove_ball_highlight()
             ball_id = self.closest_ball._ball.id
             if ball_id is not None:
-                multisystem.active.cue.cue_ball_id = ball_id
-                visual.cue.init_focus(visual.balls[ball_id])
+                self.scene.multisystem.active.cue.cue_ball_id = ball_id
+                self.scene.cue.init_focus(self.scene.balls[ball_id])
                 Global.game.log.add_msg(
-                    f"Now cueing the {multisystem.active.cue.cue_ball_id} ball",
+                    f"Now cueing the {self.scene.multisystem.active.cue.cue_ball_id} ball",
                     sentiment="neutral",
                 )
             Global.mode_mgr.change_mode(Mode.aim)
@@ -109,17 +143,9 @@ class PickBallMode(BaseMode):
 
         return task.cont
 
-    def find_closest_ball(self):
+    def find_closest_ball(self) -> BallRender:
         cam_fixation = cam.fixation.getPos()
-        d_min = np.inf
-        closest = None
-        for ball_id, ball in visual.balls.items():
-            if ball_id not in Global.game.active_player.can_cue:
-                continue
-            if ball._ball.state.s == c.pocketed:
-                continue
-            d = ptmath.norm3d(ball._ball.state.rvw[0] - cam_fixation)
-            if d < d_min:
-                d_min, closest = d, ball
-
-        return closest
+        return min(
+            cueable_balls(self.scene),
+            key=lambda ball: ptmath.norm3d(ball._ball.state.rvw[0] - cam_fixation),
+        )

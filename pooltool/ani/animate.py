@@ -1,11 +1,9 @@
-#! /usr/bin/env python
-
 import gc
 import sys
 from collections.abc import Generator
 
 import simplepbr
-from attrs import define
+from attrs import define, evolve
 from direct.showbase.ShowBase import ShowBase
 from panda3d.core import (
     ClockObject,
@@ -15,20 +13,21 @@ from panda3d.core import (
     WindowProperties,
 )
 
+import pooltool.ani.classic_shading as classic_shading
 import pooltool.ani.tasks as tasks
 import pooltool.ani.utils as autils
 from pooltool.ani.camera import CameraState, cam
 from pooltool.ani.collision import cue_avoid
 from pooltool.ani.constants import menu_text_scale
+from pooltool.ani.environment.moon import MOON_GRAVITY
 from pooltool.ani.globals import Global, require_showbase
 from pooltool.ani.hud import HUDElement, hud
 from pooltool.ani.menu import MenuRegistry
 from pooltool.ani.modes import Mode, ModeManager, all_modes
 from pooltool.ani.mouse import mouse
-from pooltool.ani.scene import PlaybackMode, visual
-from pooltool.config import settings
+from pooltool.ani.scene import visual
+from pooltool.config import EnvironmentName, settings
 from pooltool.evolution import simulate
-from pooltool.evolution.continuous import continuize
 from pooltool.layouts import get_rack
 from pooltool.objects.cue.datatypes import Cue
 from pooltool.objects.table.collection import prebuilt_specs
@@ -115,10 +114,23 @@ def _resize_offscreen_window(size: tuple[int, int]):
 
 
 def _init_simplepbr() -> simplepbr.Pipeline:
-    return simplepbr.init(
+    pipeline = simplepbr.init(
         enable_shadows=settings.graphics.shadows,
         max_lights=settings.graphics.max_lights,
     )
+    if settings.graphics.shader:
+        try:
+            pipeline.verify_shaders()
+        except AssertionError as error:
+            raise RuntimeError(
+                "The advanced shader failed to compile on this graphics driver with "
+                f"shadows={settings.graphics.shadows} and "
+                f"max_lights={settings.graphics.max_lights}. With shadows on, every "
+                "light costs a shadow-map sampler and drivers cap the total, so lower "
+                "'Maximum Lights' or turn off shadows in the graphics settings."
+            ) from error
+    classic_shading.apply(pipeline, settings.graphics.shader, settings.graphics.lights)
+    return pipeline
 
 
 class Interface(ShowBase):
@@ -141,13 +153,10 @@ class Interface(ShowBase):
 
         cam.init()
 
-        if not settings.graphics.shader:
-            Global.render.set_shader_off()
-
         Global.clock.setMode(ClockObject.MLimited)
         Global.clock.setFrameRate(settings.graphics.fps)
 
-        Global.register_mode_mgr(ModeManager(all_modes))
+        Global.register_mode_mgr(ModeManager(all_modes, visual))
         assert Global.mode_mgr is not None
         Global.mode_mgr.init_modes()
 
@@ -171,6 +180,7 @@ class Interface(ShowBase):
             visual.exit_parallel_mode()
 
         visual.teardown()
+        visual.strokes.clear()
 
         scene_node = Global.render.find("scene")
         if not scene_node.isEmpty():
@@ -190,7 +200,7 @@ class Interface(ShowBase):
         """Create a scene from multisystem"""
         Global.render.attachNewNode("scene")
 
-        visual.attach_system(multisystem.active)
+        visual.attach_system(multisystem.active_index)
         visual.buildup()
 
         R = max([ball.params.R for ball in multisystem.active.balls.values()])
@@ -262,7 +272,8 @@ class FrameStepper(Interface):
         size: tuple[int, int] = (int(1.6 * 720), 720),
         fps: float = 30.0,
     ) -> Generator:
-        continuize(system, dt=1 / fps, inplace=True)
+        if not Global.render.find("scene").isEmpty():
+            self.close_scene()
 
         multisystem.reset()
         multisystem.append(system)
@@ -271,26 +282,21 @@ class FrameStepper(Interface):
 
         self.create_scene()
 
-        # We don't want the cue in this
-        visual.cue.hide_nodes()
-
-        # Or the camera fixation point object
+        # We don't want the camera fixation point object in this
         if cam.fixation_object is not None:
             cam.fixation_object.removeNode()
 
-        # Set quaternions for each ball
-        for ball in visual.balls.values():
-            ball.set_quats(ball._ball.history_cts)
+        # Nor the cue, so the playback starts at the strike
+        visual.build_shot_animation(animate_stroke=False)
+        playback = visual.playback
+        assert playback is not None
 
-        frames = int(system.events[-1].time * fps) + 1
+        frames = int(playback.duration * fps) + 1
 
         yield frames
 
         for frame in range(frames):
-            for ball in visual.balls.values():
-                ball.set_render_state_from_history(ball._ball.history_cts, frame)
-                ball._ball.state = ball._ball.history_cts[frame]
-
+            playback.seek(frame / fps)
             Global.task_mgr.step()
 
             yield frame
@@ -298,18 +304,19 @@ class FrameStepper(Interface):
     def iterator(self, *args, **kwargs) -> tuple[Generator, int]:
         """Iterate through each frame
 
+        The scene of the previous call, if any, is closed first.
+
         Args:
             shot:
-                The shot you would like to iterate through. It should already by
-                simulated. It is OK if you have continuized the shot (you can check with
-                shot.continuized), but the continuization will be overwritten to match
-                the `fps` chosen in this method.
+                The shot you would like to iterate through. It should already be
+                simulated. It is not modified; it is sampled at `fps` for rendering.
             size:
                 The number of pixels in x and y. If x:y != 1.6, the aspect ratio will
                 look distorted.
             fps:
                 This is the rate (in frames per second) that the shot is iterated
-                through.
+                through. The animation is sampled at `RENDER_DT` and interpolated
+                between samples.
 
         Returns:
             iterator:
@@ -339,7 +346,8 @@ class ShotViewer(Interface):
     For usage, see :meth:`show`.
     """
 
-    def __init__(self, config=ShowBaseConfig.default()):
+    def __init__(self, config=None):
+        config = ShowBaseConfig.default() if config is None else config
         Interface.__init__(self, config=config)
         self._create_title("")
 
@@ -425,10 +433,10 @@ class ShotViewer(Interface):
         if settings.graphics.hud:
             hud.init(hide=[HUDElement.help_text])
 
-        params = dict(
-            build_animations=True,
-            playback_mode=PlaybackMode.LOOP,
-        )
+        params = {
+            "build_animations": True,
+            "loop": True,
+        }
         Global.mode_mgr.update_event_baseline()
         Global.mode_mgr.change_mode(Mode.shot, enter_kwargs=params)
         Global.task_mgr.run()
@@ -469,7 +477,8 @@ class ShotViewer(Interface):
 class Game(Interface):
     """This class runs the pooltool application"""
 
-    def __init__(self, config=ShowBaseConfig.default()):
+    def __init__(self, config=None):
+        config = ShowBaseConfig.default() if config is None else config
         Interface.__init__(self, config=config)
 
         # This task chain allows simulations to be run in parallel to the game processes
@@ -487,7 +496,7 @@ class Game(Interface):
 
         MenuRegistry.hide_all()
         self.create_scene()
-        visual.cue.hide_nodes()
+        visual.cue.hide()
         cue_avoid.init_collisions()
 
         if settings.graphics.hud:
@@ -506,7 +515,10 @@ class Game(Interface):
         Global.mode_mgr.change_mode(Mode.aim)
 
     def _create_system(self):
-        """Create the multisystem and game objects"""
+        """Create the multisystem and game objects
+
+        On the moon, the balls fall with the Moon's gravity.
+        """
         game_type = settings.gameplay.game_type
         game = get_ruleset(game_type, enforce_rules=settings.gameplay.enforce_rules)()
         game.players = [
@@ -522,8 +534,11 @@ class Game(Interface):
             ballset=None,
             spacing_factor=1e-3,
         )
+        if settings.graphics.environment is EnvironmentName.MOON:
+            for ball in balls.values():
+                ball.params = evolve(ball.params, g=MOON_GRAVITY)
         cue = Cue.from_game_type(game_type)
-        cue.cue_ball_id = game.shot_constraints.cueball(balls)
+        cue.cue_ball_id = game.shot_constraints.cueball(balls, cue.cue_ball_id)
         shot = System(table=table, balls=balls, cue=cue)
 
         self.attach_system(shot)
@@ -541,7 +556,7 @@ class Game(Interface):
 
 
 __all__ = [
+    "FrameStepper",
     "Game",
     "ShotViewer",
-    "FrameStepper",
 ]

@@ -12,11 +12,13 @@ from pooltool.objects.table.components import (
     Cushion,
     LinearCushionSegment,
 )
+from pooltool.physics.dimensionality import Dim
 from pooltool.physics.resolve.ball_cushion.core import (
     CoreBallCCushionCollision,
     CoreBallLCushionCollision,
 )
 from pooltool.physics.resolve.models import BallCCushionModel, BallLCushionModel
+from pooltool.physics.utils import final_ball_motion_state
 
 
 @jit(nopython=True, cache=const.use_numba_cache)
@@ -632,10 +634,9 @@ def solve_mathavan(
 
     rvw = ball.state.rvw
 
-    # Ensure the normal is pointing in the same direction as the ball's velocity.
-    normal = cushion.get_normal_xy(ball.xyz)
-    if np.dot(normal, rvw[1]) <= 0:
-        normal = -normal
+    # get_normal_xy points from the cushion toward the ball. Here the normal must point
+    # from the ball into the cushion, hence the negation.
+    normal = -cushion.get_normal_xy(ball.xyz)
 
     # Rotate the ball's state into the cushion frame.
     psi = ptmath.angle(normal)
@@ -672,7 +673,7 @@ def solve_mathavan(
 
     rvw_final = ptmath.coordinate_rotation(rvw_R.T, -angle_to_rotate).T
 
-    ball.state = BallState(rvw_final, const.sliding)
+    ball.state = BallState(rvw_final, final_ball_motion_state(rvw_final, ball.params.R))
     return ball, cushion
 
 
@@ -700,6 +701,7 @@ class Mathavan2010Linear(CoreBallLCushionCollision):
     model: BallLCushionModel = attrs.field(
         default=BallLCushionModel.MATHAVAN_2010, init=False, repr=False
     )
+    dim: Dim = attrs.field(default=Dim.TWO, init=False, repr=False)
 
     def solve(
         self, ball: Ball, cushion: LinearCushionSegment
@@ -752,6 +754,7 @@ class Mathavan2010Circular(CoreBallCCushionCollision):
     model: BallCCushionModel = attrs.field(
         default=BallCCushionModel.MATHAVAN_2010, init=False, repr=False
     )
+    dim: Dim = attrs.field(default=Dim.TWO, init=False, repr=False)
 
     def solve(
         self, ball: Ball, cushion: CircularCushionSegment

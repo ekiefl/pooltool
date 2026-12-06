@@ -1,7 +1,6 @@
 import attrs
 import numpy as np
 
-import pooltool.constants as const
 import pooltool.ptmath as ptmath
 from pooltool.objects.ball.datatypes import Ball, BallState
 from pooltool.objects.table.components import (
@@ -9,6 +8,7 @@ from pooltool.objects.table.components import (
     Cushion,
     LinearCushionSegment,
 )
+from pooltool.physics.dimensionality import Dim
 from pooltool.physics.resolve.ball_cushion.core import (
     CoreBallCCushionCollision,
     CoreBallLCushionCollision,
@@ -18,6 +18,7 @@ from pooltool.physics.resolve.ball_cushion.han_2005.properties import (
     get_ball_cushion_restitution,
 )
 from pooltool.physics.resolve.models import BallCCushionModel, BallLCushionModel
+from pooltool.physics.utils import final_ball_motion_state
 
 
 def han2005(rvw, xy_normal, R, m, h, e_c, f_c):
@@ -89,8 +90,7 @@ def han2005(rvw, xy_normal, R, m, h, e_c, f_c):
 
 
 def _solve(ball: Ball, cushion: Cushion) -> tuple[Ball, Cushion]:
-    xy_normal = cushion.get_normal_xy(ball.xyz)
-    xy_normal = xy_normal if np.dot(xy_normal, ball.vel) > 0 else -xy_normal
+    xy_normal = -cushion.get_normal_xy(ball.xyz)
     rvw = han2005(
         rvw=ball.state.rvw,
         xy_normal=xy_normal,
@@ -101,7 +101,7 @@ def _solve(ball: Ball, cushion: Cushion) -> tuple[Ball, Cushion]:
         f_c=ball.params.f_c,
     )
 
-    ball.state = BallState(rvw, const.sliding)
+    ball.state = BallState(rvw, final_ball_motion_state(rvw, ball.params.R))
 
     return ball, cushion
 
@@ -111,6 +111,7 @@ class Han2005Linear(CoreBallLCushionCollision):
     model: BallLCushionModel = attrs.field(
         default=BallLCushionModel.HAN_2005, init=False, repr=False
     )
+    dim: Dim = attrs.field(default=Dim.TWO, init=False, repr=False)
 
     def solve(
         self, ball: Ball, cushion: LinearCushionSegment
@@ -123,6 +124,7 @@ class Han2005Circular(CoreBallCCushionCollision):
     model: BallCCushionModel = attrs.field(
         default=BallCCushionModel.HAN_2005, init=False, repr=False
     )
+    dim: Dim = attrs.field(default=Dim.TWO, init=False, repr=False)
 
     def solve(
         self, ball: Ball, cushion: CircularCushionSegment
