@@ -32,13 +32,12 @@ def solve_transcendental(
             The maximum number of iterations to perform.
 
     Returns:
-        The approximate root of f within the interval [a, b].
+        The approximate root of f within the interval [a, b]. If max_iter is reached
+        before the tolerance is met, the latest midpoint is returned.
 
     Raises:
         ValueError:
             If f(a) and f(b) have the same sign, indicating no root within the interval.
-        RuntimeError:
-            If the maximum number of iterations is reached without convergence.
     """
     if f(a) * f(b) >= 0:
         raise ValueError("Function must have opposite signs at the interval endpoints")
@@ -107,9 +106,11 @@ def find_intersection_2D(
         l20: The constant term in the second line equation.
 
     Returns:
-        A tuple (x, y) representing the intersection point if the lines intersect at a
-        single point. Returns None if the lines are parallel or coincident (no unique
-        intersection).
+        A tuple (x, y) representing the intersection point.
+
+    Raises:
+        ValueError:
+            If the lines are parallel or coincident (no unique intersection).
     """
     if (determinant := l1x * l2y - l2x * l1y) == 0:
         raise ValueError("Lines are parallel or coincident, no unique intersection")
@@ -315,7 +316,7 @@ def rotate_vectors(
 
 @jit(nopython=True, cache=const.use_numba_cache)
 def coordinate_rotation(v: NDArray[np.float64], phi: float) -> NDArray[np.float64]:
-    """Rotate vector/matrix from one frame of reference to another (3D FIXME)
+    """Rotate a vector (or matrix of column vectors) about the z-axis by phi radians
 
     (just-in-time compiled)
     """

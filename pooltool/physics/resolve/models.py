@@ -6,7 +6,8 @@ class BallBallModel(StrEnum):
 
     Attributes:
         FRICTIONLESS_ELASTIC:
-            A frictionless, instantaneous, elastic, equal mass collision resolver.
+            A frictionless, instantaneous, elastic collision resolver. Handles balls of
+            different mass and radius.
 
             This is as simple as it gets.
 
@@ -16,15 +17,16 @@ class BallBallModel(StrEnum):
 
         FRICTIONAL_INELASTIC_3D:
             A simple ball-ball collision model including ball-ball friction, and
-            coefficient of restitution for equal-mass balls. Suitable for 3D simulation.
+            coefficient of restitution. Handles balls of different mass and radius.
+            Suitable for 3D simulation.
 
             Largely inspired by Dr. David Alciatore's technical proofs
             (https://billiards.colostate.edu/technical_proofs), in particular, TP_A-5, TP_A-6,
             and TP_A-14. These ideas have been extended to include motion of both balls, and a
             more complete analysis of velocity and angular velocity in their vector forms.
 
-        FRICTIONAL_INELASTIC_3D:
-            Same 3D collision math as ``IMPULSE_FRICTIONAL_INELASTIC_3D``, followed by a
+        FRICTIONAL_INELASTIC_2D:
+            Same 3D collision math as ``FRICTIONAL_INELASTIC_3D``, followed by a
             clamp that zeros the vertical velocity component of the ball. Suitable for
             2D simulation.
 
@@ -142,7 +144,6 @@ class BallCCushionModel(StrEnum):
         STRONGE_COMPLIANT_3D: See :class:`BallLCushionModel`.
         STRONGE_COMPLIANT_2D: See :class:`BallLCushionModel`.
         MATHAVAN_2010: See :class:`BallLCushionModel`.
-        STRONGE_COMPLIANT: See :class:`BallLCushionModel`.
     """
 
     MATHAVAN_2010 = auto()
@@ -168,7 +169,8 @@ class BallPocketModel(StrEnum):
 class StickBallModel(StrEnum):
     """An Enum for different stick-ball collision models
 
-    The underlying math (see :func:`cue_strike`) is fully 3D: it produces a
+    The underlying math (see
+    :func:`pooltool.physics.resolve.stick_ball.instantaneous_point.cue_strike`) is fully 3D: it produces a
     ball velocity with a vertical component proportional to ``sin(theta)``,
     the cue elevation. The two members below differ only in what they do with
     that vertical component.

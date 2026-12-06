@@ -125,7 +125,7 @@ def simulate(
         engine:
             The engine holds all of the physics. You can instantiate your very own
             :class:`pooltool.evolution.SimulationEngine` object, or you can modify
-            ``~/.config/pooltool/physics/resolver.json`` to change the default engine.
+            ``~/.config/pooltool/physics/resolver.yaml`` to change the default engine.
         inplace:
             By default, a copy of the passed system is simulated and returned. This
             leaves the passed system unmodified. If inplace is set to True, the passed

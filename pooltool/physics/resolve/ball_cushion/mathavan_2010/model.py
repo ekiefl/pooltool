@@ -617,7 +617,7 @@ def solve_mathavan(
     This version rotates the ball state into the cushion frame using the same coordinate
     transformation functions as Han2005. However, because the Mathavan simulation expects
     the collision approach to be along the positive y-axis, we rotate the state so that the
-    cushion's normal (obtained via cushion.get_normal) maps to (0,1).
+    cushion's normal (obtained via cushion.get_normal_xy, negated to point into the cushion) maps to (0,1).
 
     Args:
         ball: The ball involved in the collision

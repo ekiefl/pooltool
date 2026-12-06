@@ -39,6 +39,8 @@ def continuize(system: System, dt: float = 0.01, inplace: bool = False) -> Syste
     occurs less than ``dt`` after the second last timepoint).
 
     Args:
+        system:
+            The simulated system to continuize.
         dt:
             This is the spacing between each timepoint. 0.01 looks visually accurate at
             60fps at a playback speed of 1. Function runtime is inversely proportional
@@ -58,15 +60,15 @@ def continuize(system: System, dt: float = 0.01, inplace: bool = False) -> Syste
         The system has been simulated, so their ``history`` attributes are populated:
 
         >>> len(system.balls["cue"].history)
-        14
+        19
         >>> system.balls["cue"].history[0]
         BallState(rvw=array([[0.4953  , 0.9906  , 0.028575],
                [0.      , 0.      , 0.      ],
                [0.      , 0.      , 0.      ]]), s=0, t=0.0)
         >>> system.balls["cue"].history[-1]
-        BallState(rvw=array([[0.7464286761774921, 1.247940272192023 , 0.028575          ],
-               [0.                , 0.                , 0.                ],
-               [0.                , 0.                , 0.                ]]), s=0, t=5.193035203405666)
+        BallState(rvw=array([[-0.029486352775479 ,  2.0106863527754792, -0.08              ],
+               [ 0.                ,  0.                ,  0.                ],
+               [ 0.                ,  0.                ,  0.                ]]), s=4, t=2.296372952373184)
 
         However, the system has not been continuized, so their ``history_cts`` attributes are empty:
 
@@ -79,7 +81,7 @@ def continuize(system: System, dt: float = 0.01, inplace: bool = False) -> Syste
         >>> continuized_system.continuized
         True
         >>> len(continuized_system.balls["cue"].history_cts)
-        523
+        231
 
         You can also modify the system in place:
 
@@ -225,7 +227,8 @@ def interpolate_ball_states(
 
     Raises:
         ValueError:
-            If history is empty or if timestamps are out of range and extrapolate is False.
+            If history is empty, if timestamps are not in ascending order, or if
+            timestamps are out of range and extrapolate is False.
 
     Examples:
         >>> import pooltool as pt

@@ -308,7 +308,7 @@ def ball_vertical_cylinder_collision_time(
 def get_next_ball_linear_cushion_event(
     shot: System, collision_cache: CollisionCache, *, is_3d: bool
 ) -> Event:
-    """Detect the next ball-vs-linear-cushion collision in 2D mode."""
+    """Detect the next ball-vs-linear-cushion collision."""
     if not shot.table.has_linear_cushions:
         return null_event(np.inf)
 

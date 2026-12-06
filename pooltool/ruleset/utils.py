@@ -247,13 +247,13 @@ def _probe_ball_state(ball: Ball, when: StateProbe, simulated: bool) -> BallStat
 
 
 def get_lowest_ball(shot: System, when: StateProbe) -> Ball:
-    """Get the lowest ball on the table at start or end of shot
+    """Get the lowest ball on the table at a chosen point of the shot
 
     Args:
-        at_start:
-            If True, the lowest ball on the table at t=0 is calculated. If False,
-            the lowest ball at the end of the shot (t=inf) is calculated. The latter
-            returns a different result if the lowest ball on the table was pocketed
+        when:
+            Which state to probe: the ball's current state, its state at the start of
+            the shot (t=0), or its state at the end of the shot. The end-of-shot result
+            differs from the start if the lowest ball on the table was pocketed.
     """
     _dummy = "10000"
     lowest = Ball.dummy(id=_dummy)

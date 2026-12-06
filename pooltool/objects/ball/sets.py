@@ -153,7 +153,7 @@ def get_ballset(name: str) -> BallSet:
             :func:`pooltool.objects.get_ballset_names`.
 
     Raises:
-        ValueError: If Ball ID doesn't match to the ballset.
+        AssertionError: If no ballset has the given name.
 
     Returns:
         BallSet: A ballset.

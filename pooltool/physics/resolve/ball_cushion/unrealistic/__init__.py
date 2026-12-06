@@ -25,8 +25,8 @@ def _solve(
 
     Args:
         restitution:
-            By default, the ball's momentum is reflected without loss. Set this to true
-            if the ball's restitution coefficient should dampen the outgoing velocity.
+            If True, the ball's restitution coefficient dampens the outgoing velocity.
+            If False, the ball's momentum is reflected without loss.
     """
     rvw = ball.state.rvw
 

@@ -21,8 +21,8 @@ class _BaseStrategy(Protocol):
 class BallTableCollisionStrategy(_BaseStrategy, Protocol):
     """Ball-table collision models must satisfy this protocol.
 
-    Unlike the other resolver-strategy protocols, this one does not declare a
-    ``dim`` attribute.
+    Like the ball-off-table protocol, and unlike the other resolver-strategy
+    protocols, this one does not declare a ``dim`` attribute.
     """
 
     def solve(self, ball: Ball) -> Ball:

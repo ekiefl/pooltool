@@ -138,17 +138,14 @@ class SimulationSnapshot:
     def get_prospective_events(self) -> list[Event]:
         """Get all prospective events.
 
-        Returns all cached collision and transition events that were possible at the
-        given step, sorted by time. These events are "prospective" - they have been
+        Returns all cached collision and transition events that were possible at
+        this snapshot's step, sorted by time. These events are "prospective" - they have been
         detected but not yet resolved, so their agents' initial and final states are
         None.
 
         A prospective event becomes resolved when it is selected as the next event to
         occur and the physics engine processes it via resolver.resolve(), which sets
         the initial and final states of the agents involved.
-
-        Args:
-            step: The simulation step index
 
         Returns:
             A list of prospective events sorted by time

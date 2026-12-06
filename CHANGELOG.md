@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sound effects are heard from where they happen on the table, with the camera as the listener: an impact far from the camera is quieter than a near one and is heard from the side it is on ([#439]).
 - Python 3.14 support. Intel Macs remain limited to Python 3.13, since the numba and llvmlite releases that support 3.14 ship no x86_64 macOS wheels ([#425]).
 - A moon scene, picked with the new "Scene" graphics setting: a small cratered moon under the stars and the Milky Way, with the sun low in the sky and the Earth just above the horizon. Balls in a moon game fall with lunar gravity (1.62 m/s²), so they roll about six times farther. The model is built by `pooltool/models/moon/moon.py` from NASA star and Earth maps and a Poly Haven regolith scan.
+- A "Jump Shots" example in the documentation gallery, and 3D coverage in the getting-started pages, the interface guide, and the table specification and modular physics resources.
 
 ### Changed
 
@@ -23,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The 30 Degree Rule example reports carom angles in degrees. It printed and plotted radians labelled as degrees, so the comparison with theory was off by a factor of about 57.
+- Documentation review for 1.0.0: stale docstring examples and outputs, wrong parameter names and defaults, broken cross-references, and the outdated Modular Physics walkthrough are corrected.
 - The CI test matrix now runs each job on its declared Python version. Previously every job ran on the pinned development version ([#425]).
 - Overlapping balls that are moving apart are no longer scheduled as an immediate collision. The resolver reversed them and a second, spurious collision followed to undo it.
 - Undoing a shot in which a ball left the table no longer leaves that ball invisible in aim mode.

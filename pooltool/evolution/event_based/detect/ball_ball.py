@@ -136,7 +136,7 @@ def ball_ball_collision_time_2d(
         - TODO(Evan) This is a legacy function used for detecting ball-ball collisions
           under the assumption of 2D (on-table) trajectories. It's behavior is in theory
           superseded by :func:`ball_ball_collision_time`, however remains in production
-          until it can be proven that :func:`ball_ball_collision` treats 2D trajectories
+          until it can be proven that :func:`ball_ball_collision_time` treats 2D trajectories
           identically.
     """
     c1x, c1y = rvw1[0, 0], rvw1[0, 1]

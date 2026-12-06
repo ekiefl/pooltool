@@ -324,7 +324,9 @@ class Event:
             A tuple containing one or two agents involved in the event.
 
             Events that are collisions (:meth:`pooltool.events.EventType.is_collision`)
-            have two agents, while events that are transitions
+            have two agents, except :attr:`pooltool.events.EventType.BALL_TABLE` and
+            :attr:`pooltool.events.EventType.BALL_OFF_TABLE`, which have only the ball.
+            Events that are transitions
             (:meth:`pooltool.events.EventType.is_transition`), or events with event type
             :attr:`pooltool.events.EventType.NONE`, have one agent.
 

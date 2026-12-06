@@ -120,7 +120,7 @@ def get_real_positive_smallest_roots(
     rtol: float,
     atol: float,
 ) -> NDArray[np.float64]:
-    """Returns the smallest postive and real root for each set of roots.
+    """Returns the smallest positive and real root for each set of roots.
 
     Args:
         roots:

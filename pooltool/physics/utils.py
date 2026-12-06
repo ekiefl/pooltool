@@ -296,9 +296,9 @@ def tip_center_offset(
         1 + tip_radius/ball_radius.
 
     Args:
-        cue_center_offset:
-            A 2D vector (e.g., [a, b]) representing the offset of the cue tip center
-            relative to the ball center (normalized by the ball's radius).
+        tip_center_offset:
+            A 2D vector (e.g., [a, b]) representing the offset of the contact point on
+            the ball's surface (normalized by the ball's radius).
         tip_radius: The radius of the cue tip.
         ball_radius: The radius of the ball.
 

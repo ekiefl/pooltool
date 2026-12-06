@@ -89,12 +89,12 @@ class System:
         >>> system.simulated
         True
         >>> len(system.events)
-        14
+        19
         >>> system.cue
         <Cue object at 0x7fb838080190>
          ├── V0    : 1.5
-         ├── phi   : 95.07668213305062
-         ├── a     : 0.0
+         ├── phi   : 94.0
+         ├── a     : -0.3
          ├── b     : -0.3
          └── theta : 0.0
 
@@ -178,11 +178,6 @@ class System:
 
         Args:
             ballset: The ballset to be assigned to each ball.
-
-        Raises:
-            ValueError:
-                If any ball's ID does not correspond to a model name associated with the
-                ball set.
 
         See Also:
             - See :class:`pooltool.objects.BallSet` for details about ball sets.
@@ -268,9 +263,9 @@ class System:
             >>> system.simulated
             True
             >>> len(system.events)
-            14
+            19
             >>> system.t
-            5.193035203405666
+            2.296372952373184
         """
         for ball in self.balls.values():
             if not ball.history.empty:
@@ -300,7 +295,7 @@ class System:
         This is an alias for :meth:`pooltool.objects.Cue.set_state`
 
         Args:
-            kwargs: **kwargs
+            **kwargs:
                 Cue stick parameters.
 
         See Also:
@@ -387,7 +382,7 @@ class System:
         Example:
             >>> import pooltool as pt
             >>> system = pt.System.example()
-            >>> system_copy = pt.System.example()
+            >>> system_copy = system.copy()
             >>> pt.simulate(system, inplace=True)
             >>> system.simulated
             True
@@ -548,7 +543,8 @@ class System:
         """A simple example system
 
         This system features 2 balls (IDs "1" and "cue") on a pocket table. The cue
-        stick parameters are set to pocket the "1" ball in the top-left pocket.
+        stick parameters are set to pocket the "1" ball in the top-right pocket, after
+        which the cue ball scratches in the top-left pocket.
 
         Example:
 
@@ -563,8 +559,8 @@ class System:
             >>> system.cue
             <Cue object at 0x7f7a2641ce40>
              ├── V0    : 1.5
-             ├── phi   : 95.07668213305062
-             ├── a     : 0.0
+             ├── phi   : 94.0
+             ├── a     : -0.3
              ├── b     : -0.3
              └── theta : 0.0
 
@@ -630,13 +626,13 @@ class MultiSystem:
         supports basic indexing,
 
         >>> multisystem[0].t
-        6.017032496778012
+        4.927223980867164
 
         and can be iterated through:
 
         >>> for shot in multisystem: print(len(shot.events))
-        15
-        10
+        14
+        8
 
         Now visualize the multisystem:
 

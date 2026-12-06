@@ -4,8 +4,8 @@ from pooltool.utils.strenum import StrEnum, auto
 class Dim(StrEnum):
     """Dimensionality capability declaration for physics strategies.
 
-    Each Resolver and EventDetector strategy declares one of these as a class-level
-    attribute. :class:`pooltool.evolution.SimulationEngine` reads these once at
+    Each Resolver strategy, other than those named in ``SKIP_DIMENSION``, declares one
+    of these as a class-level attribute. :class:`pooltool.evolution.SimulationEngine` reads these once at
     construction to validate that the bundled strategies are compatible with its
     ``is_3d`` setting.
 
@@ -29,7 +29,7 @@ class Dim(StrEnum):
 
 
 SKIP_DIMENSION: frozenset[str] = frozenset({"ball_table", "ball_off_table"})
-"""Resolver/EventDetector field names whose strategies don't carry a ``dim``
+"""Resolver field names whose strategies don't carry a ``dim``
 attribute. ``SimulationEngine._validate_dimensionality`` skips these fields
 entirely (in either mode). Used for slots whose events have no meaning in 2D
 (``ball_table`` and ``ball_off_table``: airborne balls only exist in 3D)."""

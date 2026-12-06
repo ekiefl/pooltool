@@ -126,8 +126,9 @@ def _get_event_priority(event: Event, shot: System) -> tuple[int, float]:
 class EventDetector:
     """Orchestrates per-event-type detection.
 
-    The 2D-vs-3D branching for forked event types happens here, in ``get_next_event``.
-    The per-event-type ``get_next_*_event`` functions are each mode-pure.
+    ``get_next_event`` adds the 3D-only detectors (ball-table and ball-off-table) and
+    passes ``is_3d`` to the detectors that have separate 2D and 3D variants (ball-ball
+    and ball-linear-cushion).
 
     Attributes:
         is_3d:

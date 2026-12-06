@@ -36,7 +36,7 @@ class Table:
     """A table.
 
     While a table can be constructed by passing all of the following initialization
-    parameters, there are many easier ways, all of which are detailed in the `Table
+    parameters, there are many easier ways, all of which are detailed in the :doc:`Table
     Specification </resources/table_specs>` resource.
 
     Attributes:
@@ -46,6 +46,10 @@ class Table:
             The table's pockets.
         table_type:
             An Enum specifying the type of table.
+        model_descr:
+            The table model specifier.
+
+            This is just used for visualization.
         height:
             The height of the playing surface (measured from the ground).
 
@@ -95,7 +99,7 @@ class Table:
         Warning:
             This assumes the table follows the layout similar to `this diagram
             <https://ekiefl.github.io/images/pooltool/pooltool-alg/cushion_count.jpg>`_.
-            Specifically, it must have the linear cushion segments with IDs ``"3"``` and
+            Specifically, it must have the linear cushion segments with IDs ``"3"`` and
             ``"12"``.
         """
 
@@ -112,7 +116,7 @@ class Table:
         Warning:
             This assumes the table follows the layout similar to `this diagram
             <https://ekiefl.github.io/images/pooltool/pooltool-alg/cushion_count.jpg>`_.
-            Specifically, it must have the linear cushion segments with IDs ``"9"``` and
+            Specifically, it must have the linear cushion segments with IDs ``"9"`` and
             ``"18"``.
         """
         assert "9" in self.cushion_segments.linear
@@ -234,7 +238,7 @@ class Table:
 
     @classmethod
     def from_game_type(cls, game_type: GameType) -> Table:
-        """Create a default table based on table type
+        """Create a default table based on game type
 
         A default table is associated with each game type.
 

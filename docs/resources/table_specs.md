@@ -23,8 +23,6 @@ From the API docs:
 
 ## Using default and prebuilt tables
 
-There are several ways to build a table. This document will describe 
-
 For pocket table specifications I have created a parametrization for table dimensions and cushion geometries involving several parameters. The point of this document is to make clear what each of these parameters does.
 
 The class that holds the table specs is {py:class}`PocketTableSpecs <pooltool.objects.PocketTableSpecs>`:
@@ -52,7 +50,9 @@ What do each of these parameters do? Let's go through it in detail
 
 <img width="300" alt="image" src="https://github.com/ekiefl/pooltool/assets/8688665/fba39af2-c375-46b0-9ca0-ec73093bff6a">
 
-**`cushion_height`** is the vertical distance between the cushion tip and the playing surface. It is supposed to be around 64% of a ball radius.
+**`cushion_height`** is the vertical distance between the cushion tip (the nose) and the playing surface. It is supposed to be around 64% of a ball diameter, which puts the nose above the ball's center. In 3D simulations this is the height at which balls contact the cushion, so it determines how much a cushion presses a ball into the cloth, and an airborne ball that is high enough passes over the cushion and leaves the table.
+
+**`cushion_nose_radius`** is the radius of the rounded cushion nose. In 3D simulations, an airborne ball collides with this rounded edge rather than with an infinitely tall wall.
 
 ## Corner pockets
 

@@ -48,7 +48,7 @@ class BallLCushionCollisionStrategy(_BaseLinearStrategy, Protocol):
     def solve(
         self, ball: Ball, cushion: LinearCushionSegment
     ) -> tuple[Ball, LinearCushionSegment]:
-        """This method resolves a ball-circular cushion collision"""
+        """This method resolves a ball-linear cushion collision"""
         ...
 
 
