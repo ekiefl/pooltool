@@ -376,14 +376,14 @@ class BallRender(Render):
         # looping playback comes back at full opacity instead of where the fade ended
         fade_sequence = Sequence(
             LerpFunc(
-                self._set_fade,
+                self.set_fade,
                 fromData=0.0,
                 toData=0.0,
                 duration=hold
                 + (self.left_table_at + FADE_START - ts[0]) / playback_speed,
             ),
             LerpFunc(
-                self._set_fade,
+                self.set_fade,
                 fromData=0.0,
                 toData=1.0,
                 duration=(TAIL_DURATION - FADE_START) / playback_speed,
@@ -398,7 +398,7 @@ class BallRender(Render):
         self.get_node("pos").setAlphaScale(alpha)
         self.get_node("shadow").setAlphaScale(alpha)
 
-    def _set_fade(self, fraction: float) -> None:
+    def set_fade(self, fraction: float) -> None:
         """Fade the ball out by ``fraction`` of its opacity
 
         The shadow follows the ball's opacity through its update task.

@@ -95,12 +95,20 @@ class SceneController:
         self.strokes[self.multisystem.active_index] = stroke
 
     def reset_animation(self) -> None:
-        """Set objects to initial states and remove the animation"""
+        """Set objects to initial states and remove the animation
+
+        Stopping the animation doesn't undo its fades, so a ball that faded out after
+        leaving the table is drawn at full opacity again here.
+        """
         if self.playback is None:
             return
 
         self.playback.destroy()
         self.playback = None
+        for system_render in self.systems.values():
+            for ball in system_render.balls.values():
+                if ball.left_table_at is not None:
+                    ball.set_fade(0.0)
 
     def render_table(self) -> None:
         self.system.table.render()
