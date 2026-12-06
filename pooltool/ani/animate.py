@@ -3,7 +3,7 @@ import sys
 from collections.abc import Generator
 
 import simplepbr
-from attrs import define
+from attrs import define, evolve
 from direct.showbase.ShowBase import ShowBase
 from panda3d.core import (
     ClockObject,
@@ -19,13 +19,14 @@ import pooltool.ani.utils as autils
 from pooltool.ani.camera import CameraState, cam
 from pooltool.ani.collision import cue_avoid
 from pooltool.ani.constants import menu_text_scale
+from pooltool.ani.environment.moon import MOON_GRAVITY
 from pooltool.ani.globals import Global, require_showbase
 from pooltool.ani.hud import HUDElement, hud
 from pooltool.ani.menu import MenuRegistry
 from pooltool.ani.modes import Mode, ModeManager, all_modes
 from pooltool.ani.mouse import mouse
 from pooltool.ani.scene import visual
-from pooltool.config import settings
+from pooltool.config import EnvironmentName, settings
 from pooltool.evolution import simulate
 from pooltool.layouts import get_rack
 from pooltool.objects.cue.datatypes import Cue
@@ -271,6 +272,9 @@ class FrameStepper(Interface):
         size: tuple[int, int] = (int(1.6 * 720), 720),
         fps: float = 30.0,
     ) -> Generator:
+        if not Global.render.find("scene").isEmpty():
+            self.close_scene()
+
         multisystem.reset()
         multisystem.append(system)
 
@@ -299,6 +303,8 @@ class FrameStepper(Interface):
 
     def iterator(self, *args, **kwargs) -> tuple[Generator, int]:
         """Iterate through each frame
+
+        The scene of the previous call, if any, is closed first.
 
         Args:
             shot:
@@ -509,7 +515,10 @@ class Game(Interface):
         Global.mode_mgr.change_mode(Mode.aim)
 
     def _create_system(self):
-        """Create the multisystem and game objects"""
+        """Create the multisystem and game objects
+
+        On the moon, the balls fall with the Moon's gravity.
+        """
         game_type = settings.gameplay.game_type
         game = get_ruleset(game_type, enforce_rules=settings.gameplay.enforce_rules)()
         game.players = [
@@ -525,6 +534,9 @@ class Game(Interface):
             ballset=None,
             spacing_factor=1e-3,
         )
+        if settings.graphics.environment is EnvironmentName.MOON:
+            for ball in balls.values():
+                ball.params = evolve(ball.params, g=MOON_GRAVITY)
         cue = Cue.from_game_type(game_type)
         cue.cue_ball_id = game.shot_constraints.cueball(balls, cue.cue_ball_id)
         shot = System(table=table, balls=balls, cue=cue)
