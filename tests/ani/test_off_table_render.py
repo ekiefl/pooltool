@@ -7,6 +7,7 @@ from ani._helpers import DT
 from pooltool.ani.animate import Interface
 from pooltool.ani.collision import cue_avoid
 from pooltool.ani.globals import Global
+from pooltool.ani.modes.datatypes import Mode
 from pooltool.ani.off_table import FADE_START, TAIL_DURATION
 from pooltool.ani.scene import PARALLEL_INACTIVE_ALPHA, SceneController, visual
 from pooltool.evolution.engine import SimulationEngine
@@ -133,3 +134,22 @@ def test_ball_that_starts_off_the_table_is_hidden(flyaway_scene: SceneController
 
     assert flyaway_scene.balls["cue"].get_node("pos").is_hidden()
     assert flyaway_scene.balls["cue"].get_node("shadow").is_hidden()
+
+
+def test_undone_shot_shows_the_ball_that_left_the_table(
+    flyaway_scene: SceneController,
+):
+    Global.mode_mgr.change_mode(Mode.aim)
+    Global.mode_mgr.mode_stroked_from = Mode.aim
+    Global.mode_mgr.change_mode(Mode.shot, enter_kwargs={"build_animations": True})
+    playback = flyaway_scene.playback
+    assert playback is not None
+    playback.seek(playback.duration)
+    assert _alpha(flyaway_scene) == 0.0
+
+    Global.mode_mgr.change_mode(
+        Mode.aim, exit_kwargs={"key": "reset"}, enter_kwargs={"load_prev_cam": True}
+    )
+
+    assert _alpha(flyaway_scene) == 1.0
+    assert not flyaway_scene.balls["cue"].get_node("pos").is_hidden()
