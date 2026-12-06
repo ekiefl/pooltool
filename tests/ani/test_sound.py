@@ -2,10 +2,13 @@ from collections.abc import Callable
 
 import numpy as np
 import pytest
+from numpy.typing import NDArray
+from panda3d.core import MovieAudio
 
 import pooltool.ani.scene as scene_module
 import pooltool.ani.sound as sound
 import pooltool.constants as const
+from pooltool.ani.animate import Interface
 from pooltool.ani.scene import SceneController
 from pooltool.config import Settings
 from pooltool.events.datatypes import Event
@@ -21,6 +24,7 @@ from pooltool.events.factory import (
 from pooltool.objects.ball.datatypes import Ball
 from pooltool.objects.cue.datatypes import Cue
 from pooltool.objects.table.datatypes import Table
+from pooltool.utils import panda_path
 
 TABLE = Table.default()
 
@@ -223,19 +227,53 @@ def test_sounds_play_at_the_playback_speed(
     assert speeds == {factor}
 
 
-def test_clip_is_pitched_by_the_playback_speed(monkeypatch: pytest.MonkeyPatch):
-    rates: list[float] = []
+def test_clip_is_played_at_the_playback_speed_from_the_event(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    plays: list[tuple[float, float, list[float]]] = []
 
     class Recorder:
-        def play(self, volume: float, play_rate: float) -> None:
-            rates.append(play_rate)
+        def play(
+            self, volume: float, play_rate: float, position: NDArray[np.float64]
+        ) -> None:
+            plays.append((volume, play_rate, position.tolist()))
 
     monkeypatch.setattr(sound, "voices", lambda clip: Recorder())
     monkeypatch.setattr(sound, "PITCH_JITTER", 0.0)
+    event = _landing([0.0, 0.0, -sound.LANDING.full_volume_speed / 2])
 
-    sound.play(_ball_ball([0.0, 1.0, 0.0], [0.0, 0.0, 0.0]), 0.25)
+    sound.play(event, 0.25)
 
-    assert rates == [0.25]
+    R = event.get_ball("1").params.R
+    assert plays == [(0.5, 0.25, [0.5, 0.5, R])]
+
+
+def test_two_balls_are_heard_from_between_them():
+    event = _ball_ball([0.0, 1.0, 0.0], [0.0, 0.0, 0.0])
+    R = event.get_ball("1").params.R
+    assert sound.position(event) == pytest.approx([0.5, 0.5 + R, R])
+
+
+@pytest.mark.parametrize(
+    "event, expected",
+    [
+        (_stick_ball(2.5), [0.5, 0.5]),
+        (_pocket([0.3, 0.4, 0.0]), [0.5, 0.5]),
+        (_landing([2.0, 0.0, -1.2]), [0.5, 0.5]),
+    ],
+)
+def test_other_events_are_heard_from_their_ball(event: Event, expected: list[float]):
+    assert sound.position(event)[:2] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("name", sorted({clip.name for clip in sound.CLIPS.values()}))
+def test_clips_are_mono_so_that_they_are_positioned(name: str):
+    audio = MovieAudio.get(panda_path(sound.sound_dir / f"{name}.ogg")).open()
+    assert audio.audio_channels() == 1
+
+
+def test_the_camera_is_the_listener(interface: Interface):
+    assert sound.listener().listener_target == interface.camera
 
 
 def test_voices_take_turns(scene: SceneController):
@@ -244,4 +282,4 @@ def test_voices_take_turns(scene: SceneController):
 
     for turn in range(sound.BALL.voices + 1):
         assert voices.next == turn % sound.BALL.voices
-        voices.play(1.0, 1.0)
+        voices.play(1.0, 1.0, np.array([0.5, 0.5, 0.0]))

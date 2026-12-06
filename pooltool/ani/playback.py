@@ -7,6 +7,7 @@ place that starts, pauses, or seeks it. Everything else asks it for the state.
 
 from __future__ import annotations
 
+import math
 from bisect import bisect_right
 from collections.abc import Callable, Mapping
 
@@ -153,19 +154,29 @@ class ShotPlayback:
         self._hooks.append((when, hook))
 
     def tick(self) -> None:
-        """Fire hooks for the events passed since the last tick. Call once per frame."""
-        t = self.t
+        """Fire hooks for the events passed since the last tick. Call once per frame.
+
+        A playback that has finished, or wrapped around to loop, has passed every
+        event of the pass it was on. Panda3D rounds the tree's duration to the
+        millisecond, so the tree can end just short of its last events.
+        """
+        t = math.inf if self.finished else self.t
         if t == self._last_t:
             return
         if t < self._last_t:
+            self._fire_through(math.inf)
             self._cursor = 0
+        self._fire_through(t)
+        self._last_t = t
+
+    def _fire_through(self, t: float) -> None:
+        """Fire hooks for the events not yet passed whose time is at or before ``t``."""
         while self._cursor < len(self._events) and self._times[self._cursor] <= t:
             _, event, index = self._events[self._cursor]
             self._cursor += 1
             for when, hook in self._hooks:
                 if when(event):
                     hook(event, index)
-        self._last_t = t
 
     def play(self) -> None:
         """Play from the current time. A finished playback plays again from the start."""

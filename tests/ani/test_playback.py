@@ -308,6 +308,28 @@ def test_hooks_fire_at_the_start_of_a_playback_with_no_stroke(advance):
     assert fired == [(0.0, 0), (0.4, 0), (0.0, 0), (0.4, 0)]
 
 
+@pytest.mark.parametrize("loop", [False, True])
+def test_hooks_fire_for_an_event_the_rounded_duration_falls_short_of(advance, loop):
+    end = 0.9004
+    events = {0: _events(0.4, end)}
+    playback = ShotPlayback(Sequence(Wait(end)), 0.0, 1.0, loop, events)
+    assert playback.duration < end
+    fired = _record(playback)
+    playback.play()
+    _run(playback, advance, 16)
+    passes = [(0.4, 0), (end, 0), (0.4, 0)]
+    assert fired == (passes if loop else passes[:2])
+
+
+def test_seeking_to_the_end_fires_nothing(advance):
+    end = 0.9004
+    playback = ShotPlayback(Sequence(Wait(end)), 0.0, 1.0, False, {0: _events(end)})
+    fired = _record(playback)
+    playback.seek(playback.duration)
+    playback.tick()
+    assert fired == []
+
+
 def test_seek_while_playing_skips_the_passed_events(advance):
     playback = _shot(speed=1.0, events={0: _events(0.0, 0.4, 0.9)})
     fired = _record(playback)
