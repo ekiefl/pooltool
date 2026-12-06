@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterator
 import pytest
 from _helpers import make_engine
 from direct.interval.IntervalGlobal import ivalMgr
-from panda3d.core import ClockObject
+from panda3d.core import ClockObject, loadPrcFileData
 
 from ani._helpers import DT
 from pooltool.ani.animate import DEFAULT_FBF_CONFIG, Interface
@@ -40,10 +40,13 @@ def interface() -> Interface:
     Skips the tests that need it in CI, whose runners have no GPU-backed offscreen
     pipe, and anywhere else the pipe can't be opened. CI skips before Panda3D tries to
     open anything, because a failed attempt hangs the Windows runners at exit.
+
+    The interface has no audio device, so sounds load and play silently.
     """
     if os.environ.get("CI"):
         pytest.skip("No offscreen graphics pipe in CI")
 
+    loadPrcFileData("", "audio-library-name null")
     try:
         interface = Interface(DEFAULT_FBF_CONFIG)
     except Exception as error:
