@@ -295,6 +295,19 @@ def test_hooks_do_not_fire_on_seek_or_step(advance):
     assert fired == [(0.9, 0)]
 
 
+def test_hooks_fire_at_the_start_of_a_playback_with_no_stroke(advance):
+    events = {0: _events(0.0, 0.4)}
+    playback = ShotPlayback(Sequence(Wait(DURATION)), 0.0, 1.0, False, events)
+    fired = _record(playback)
+    playback.play()
+    _run(playback, advance, 20)
+    assert fired == [(0.0, 0), (0.4, 0)]
+
+    playback.play()
+    _run(playback, advance, 20)
+    assert fired == [(0.0, 0), (0.4, 0), (0.0, 0), (0.4, 0)]
+
+
 def test_seek_while_playing_skips_the_passed_events(advance):
     playback = _shot(speed=1.0, events={0: _events(0.0, 0.4, 0.9)})
     fired = _record(playback)

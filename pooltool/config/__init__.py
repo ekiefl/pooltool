@@ -24,6 +24,7 @@ class SettingsCategory(StrEnum):
     # Members must match the `Settings` attribute names
     GRAPHICS = "graphics"
     GAMEPLAY = "gameplay"
+    AUDIO = "audio"
     SYSTEM = "system"
 
 
@@ -294,10 +295,35 @@ class GameplayConfig:
     )
 
 
+@attrs.define(kw_only=True)
+class AudioConfig:
+    sound_effects: bool = settings_field(
+        default=True,
+        metadata=SettingsMetadata(
+            display_name="Sound Effects",
+            description="Whether to play the sounds of a shot: the cue strike, "
+            "collisions, landings, and pocketed balls.",
+            category=SettingsCategory.AUDIO,
+            display_type=DisplayType.CHECKBOX,
+        ),
+    )
+    volume: float = settings_field(
+        default=1.0,
+        validator=[attrs.validators.ge(0.0), attrs.validators.le(1.0)],
+        metadata=SettingsMetadata(
+            display_name="Volume",
+            description="The volume of the sound effects, from 0 to 1.",
+            category=SettingsCategory.AUDIO,
+            display_type=DisplayType.FLOAT,
+        ),
+    )
+
+
 @attrs.define
 class Settings:
     graphics: GraphicsConfig
     gameplay: GameplayConfig
+    audio: AudioConfig
     system: SystemConfig
 
     def save(self, path: Path) -> None:
@@ -312,6 +338,7 @@ class Settings:
         return cls(
             GraphicsConfig(),
             GameplayConfig(),
+            AudioConfig(),
             SystemConfig(),
         )
 

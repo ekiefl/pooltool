@@ -574,11 +574,16 @@ class MenuInput:
         self.direct_entry.set(str(self.initial_value))
 
     def cleanup(self) -> None:
-        """Clean up the DirectLabel, DirectEntry, and optional info button"""
+        """Clean up the DirectLabel, DirectEntry, and optional info button
+
+        The entry is destroyed rather than only removed from the scene graph. A removed
+        entry keeps listening for its focus events, and one that had focus still loses
+        it when another entry is focused, which would hide a message that is gone.
+        """
         tasks.remove(self._task_name)  # Clean up any pending hide task
         self.title.removeNode()
         self.message.removeNode()
-        self.direct_entry.removeNode()
+        self.direct_entry.destroy()
         if self.info_button:
             self.info_button.removeNode()
 

@@ -229,9 +229,16 @@ class ShotPlayback:
         return t / self._speed + self._stroke_seconds
 
     def _mark(self) -> None:
-        """Treat every event up to the current time as already passed."""
+        """Treat every event up to the current time as already passed.
+
+        At the very start of the tree nothing has passed, so that a playback with no
+        stroke, whose start is the strike, still fires the events at the strike.
+        """
         self._last_t = self.t
-        self._cursor = bisect_right(self._times, self._last_t)
+        if self._tree.get_t() == 0.0:
+            self._cursor = 0
+        else:
+            self._cursor = bisect_right(self._times, self._last_t)
 
     def _seek_root(self, root_t: float) -> None:
         """Move the tree to ``root_t`` seconds of playback.

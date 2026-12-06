@@ -3,11 +3,13 @@ from __future__ import annotations
 from direct.interval.IntervalGlobal import Parallel, Sequence, Wait
 from panda3d.direct import HideInterval, ShowInterval
 
+import pooltool.ani.sound as sound
 import pooltool.ani.tasks as tasks
 from pooltool.ani.environment import Environment, make_environment
 from pooltool.ani.hud import hud
 from pooltool.ani.playback import PlaybackState, ShotPlayback
 from pooltool.config import settings
+from pooltool.events.datatypes import Event
 from pooltool.objects.ball.render import BallRender
 from pooltool.objects.cue.render import CueRender, StrokeRecording
 from pooltool.objects.table.render import TableRender
@@ -394,6 +396,15 @@ class SceneController:
             speed=self.playback_speed,
             events={idx: self.multisystem[idx].events for idx in self.systems},
         )
+
+        audio = settings.audio
+        sound.configure(audio.volume, audio.sound_effects)
+        self.playback.add_hook(sound.is_audible, self._play_sound)
+
+    def _play_sound(self, event: Event, index: int) -> None:
+        """Play the sound of an event of the active system, as a playback hook"""
+        if index == self.active:
+            sound.play(event, self.playback_speed)
 
 
 visual = SceneController(multisystem)
