@@ -324,3 +324,101 @@ def test_midair_collision_with_no_relative_velocity_stays_airborne():
 
     assert bottom_f.state.s == const.airborne
     assert top_f.state.s == const.airborne
+
+
+UNEQUAL_BALLS = [
+    (0.17, 0.028575, 0.17, 0.028575),
+    (0.17, 0.028575, 0.34, 0.028575),
+    (0.17, 0.028575, 0.10, 0.022),
+    (0.25, 0.034, 0.12, 0.026),
+]
+
+
+def unequal_ball_collision(
+    m1: float, R1: float, m2: float, R2: float
+) -> tuple[Ball, Ball]:
+    """Two touching balls resting on the table, the second along +x from the first"""
+    cb = Ball.create("cue", xy=(0, 0), m=m1, R=R1)
+    ob = Ball.create("object", xy=(2 * math.sqrt(R1 * R2), 0), m=m2, R=R2)
+    return cb, ob
+
+
+def spin_impulse(ball_i: Ball, ball_f: Ball) -> np.ndarray:
+    """Change in a ball's angular momentum about its center"""
+    moment_of_inertia = 0.4 * ball_i.params.m * ball_i.params.R**2
+    return moment_of_inertia * (ball_f.avel - ball_i.avel)
+
+
+def contact_torque_impulse(
+    ball_i: Ball, ball_f: Ball, to_contact: np.ndarray
+) -> np.ndarray:
+    """Moment about a ball's center of its linear impulse applied at the contact point"""
+    return np.cross(
+        ball_i.params.R * to_contact, ball_i.params.m * (ball_f.vel - ball_i.vel)
+    )
+
+
+@pytest.mark.parametrize("m1, R1, m2, R2", UNEQUAL_BALLS)
+@pytest.mark.parametrize("cut_angle_radians", np.radians([0, 20, 45, 70]))
+@pytest.mark.parametrize("cb_wz_i", [-40.0, 0.0, 5.0, 40.0])
+def test_unequal_balls_conserve_momentum(
+    m1: float, R1: float, m2: float, R2: float, cut_angle_radians: float, cb_wz_i: float
+):
+    """Ensure that balls of different mass and radius conserve momentum.
+
+    The collision impulse acts at the contact point, equally and oppositely on the two
+    balls. The pair's linear momentum is therefore conserved, and each ball's spin
+    changes by the moment of its own linear impulse about its center, which together
+    conserve the pair's angular momentum.
+    """
+    cb_i, ob_i = unequal_ball_collision(m1, R1, m2, R2)
+    cb_i.state.rvw[1] = velocity_from_speed_and_xy_direction(2.0, cut_angle_radians)
+    cb_i.state.rvw[2] = np.array([3.0, 60.0, cb_wz_i])
+    ob_i.state.rvw[1] = np.array([-0.3, 0.2, 0.0])
+
+    cb_f, ob_f = FrictionalInelastic3D().resolve(cb_i, ob_i, inplace=False)
+
+    assert m1 * cb_f.vel + m2 * ob_f.vel == pytest.approx(
+        m1 * cb_i.vel + m2 * ob_i.vel, abs=1e-12
+    )
+
+    unit_normal = ptmath.unit_vector(ob_f.xyz - cb_f.xyz)
+    assert spin_impulse(cb_i, cb_f) == pytest.approx(
+        contact_torque_impulse(cb_i, cb_f, unit_normal), abs=1e-12
+    )
+    assert spin_impulse(ob_i, ob_f) == pytest.approx(
+        contact_torque_impulse(ob_i, ob_f, -unit_normal), abs=1e-12
+    )
+
+
+@pytest.mark.parametrize("m1, m2", [(0.17, 0.17), (0.17, 0.34), (0.3, 0.1)])
+def test_frictionless_head_on_unequal_mass(m1: float, m2: float):
+    """Ensure that a head-on elastic collision matches the textbook result"""
+    R = 0.028575
+    cb_i, ob_i = unequal_ball_collision(m1, R, m2, R)
+    cb_i.state.rvw[1] = np.array([1.0, 0.0, 0.0])
+
+    cb_f, ob_f = FrictionlessElastic().resolve(cb_i, ob_i, inplace=False)
+
+    assert cb_f.vel == pytest.approx([(m1 - m2) / (m1 + m2), 0.0, 0.0], abs=1e-12)
+    assert ob_f.vel == pytest.approx([2 * m1 / (m1 + m2), 0.0, 0.0], abs=1e-12)
+
+
+@pytest.mark.parametrize("m1, m2", [(0.17, 0.17), (0.17, 0.34), (0.3, 0.1)])
+@pytest.mark.parametrize("cut_angle_radians", np.radians([0, 20, 45, 70]))
+def test_frictionless_unequal_mass_conserves_momentum_and_energy(
+    m1: float, m2: float, cut_angle_radians: float
+):
+    R = 0.028575
+    cb_i, ob_i = unequal_ball_collision(m1, R, m2, R)
+    cb_i.state.rvw[1] = velocity_from_speed_and_xy_direction(2.0, cut_angle_radians)
+    ob_i.state.rvw[1] = np.array([-0.3, 0.2, 0.0])
+
+    cb_f, ob_f = FrictionlessElastic().resolve(cb_i, ob_i, inplace=False)
+
+    assert m1 * cb_f.vel + m2 * ob_f.vel == pytest.approx(
+        m1 * cb_i.vel + m2 * ob_i.vel, abs=1e-12
+    )
+    assert m1 * cb_f.vel @ cb_f.vel + m2 * ob_f.vel @ ob_f.vel == pytest.approx(
+        m1 * cb_i.vel @ cb_i.vel + m2 * ob_i.vel @ ob_i.vel
+    )

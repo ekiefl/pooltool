@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The frictional inelastic and frictionless elastic ball-ball models resolve collisions between balls of different mass and radius. Collision detection in 2D and the Mathavan model still assume equal balls ([#290]).
 - Sound effects during shot playback: the cue strike, ball and cushion collisions, landings on the table, and pocketed balls, each as loud as the impact is hard. A new Audio section of the settings menu turns them off or sets their volume.
 - Sound effects are heard from where they happen on the table, with the camera as the listener: an impact far from the camera is quieter than a near one and is heard from the side it is on ([#439]).
 - Python 3.14 support. Intel Macs remain limited to Python 3.13, since the numba and llvmlite releases that support 3.14 ship no x86_64 macOS wheels ([#425]).
@@ -24,12 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Turning the room off in the settings no longer crashes the next game after one played with it on.
 - With shadows on, closing a scene releases the room lights' shadow buffers at once, rather than some frames later.
 - Rendering a second shot with the same `FrameStepper` closes the first shot's scene instead of leaving it in place.
-- The frictional inelastic ball-ball model now scales sliding friction by the normal impulse rather than by the balls' separation speed. Friction was too weak by a factor of `2e / (1 + e)`, where `e` is the coefficient of restitution, so throw and transferred spin for sliding contacts rise by about 2.6% at the default `e_b = 0.95`. Results are unchanged for `e_b = 1` and for contacts that end without slip.
+- The frictional inelastic ball-ball model now scales sliding friction by the normal impulse rather than by the balls' separation speed. Friction was too weak by a factor of `2e / (1 + e)`, where `e` is the coefficient of restitution, so throw and transferred spin for sliding contacts rise by about 2.6% at the default `e_b = 0.95`. Results are unchanged for `e_b = 1` and for contacts that end without slip ([#441]).
 - Holding `q` to cue a different ball works again instead of crashing the program. When the rules allow only one cue ball the key says so; when they allow several, such as with rule enforcement off, the picked ball stays the cue ball for the following shots ([#291]).
 
 [#439]: https://github.com/ekiefl/pooltool/issues/439
+[#290]: https://github.com/ekiefl/pooltool/pull/290
 [#291]: https://github.com/ekiefl/pooltool/issues/291
 [#425]: https://github.com/ekiefl/pooltool/pull/425
+[#441]: https://github.com/ekiefl/pooltool/pull/441
 
 ## [0.6.0] - 2026-03-15
 
