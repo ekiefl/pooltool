@@ -240,7 +240,7 @@ def interpolate_ball_states(
         >>> states = pt.interpolate_ball_states(ball, timestamps)
         >>> # Use the states
         >>> states[0].rvw[0]  # Position at t=0.5
-        array([x, y, z])
+        array([0.37747044, 1.54637033, 0.028575  ])
     """
     history = ball.history
     params = ball.params

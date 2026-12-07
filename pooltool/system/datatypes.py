@@ -543,8 +543,8 @@ class System:
         """A simple example system
 
         This system features 2 balls (IDs "1" and "cue") on a pocket table. The cue
-        stick parameters are set to pocket the "1" ball in the top-right pocket, after
-        which the cue ball scratches in the top-left pocket.
+        stick parameters are set to pocket the "1" ball in the top-right pocket, shortly
+        after the cue ball scratches in the top-left pocket.
 
         Example:
 

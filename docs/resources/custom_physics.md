@@ -9,7 +9,7 @@ Loosely speaking, the physics in pooltool can be simplified into two categories:
 
 ## Evolution
 
-Unfortunately, **evolution** physics are not yet modular. That means the ball trajectories are governed by the equations presented in [this blog](https://ekiefl.github.io/2020/04/24/pooltool-theory/#3-ball-with-arbitrary-spin) and no other equations can be easily substituted in without overwriting these equations in the source code.
+Unfortunately, **evolution** physics are not yet modular. That means the trajectories of balls on the cloth are governed by the equations presented in [this blog](https://ekiefl.github.io/2020/04/24/pooltool-theory/#3-ball-with-arbitrary-spin), airborne balls follow ballistic motion, and no other equations can be easily substituted in without overwriting these equations in the source code.
 
 **The equations can still be modified by changing parameters governing the trajectories**, like ball mass, radius, and coefficients of friction, but no matter how you change these parameters, it's still the same underlying model.
 
@@ -62,7 +62,7 @@ version: 15
 ```
 
 :::{note}
-The resolver configuration file is automatically generated during the initial execution. If you don't have one yet, execute pooltool with the command `run-pooltool`, start a new game, and take a shot--one will be generated.
+The resolver configuration files are generated automatically. `resolver.yaml` is written the first time pooltool is imported, and `resolver_2d.yaml` the first time a 2D engine is built, for example with `pt.SimulationEngine(is_3d=False)`.
 :::
 
 You can modify this file to change the physics. You can view available model names and their associated parameter values by executing the following command:
@@ -171,7 +171,7 @@ class InstantaneousPoint3D(CoreStickBallCollision):
         (...)
 ```
 
-Every model also lists a `dim` value of `two`, `three`, or `both`, which states the dimensionality it supports. Models that come in pairs, like `stronge_compliant_2d` and `stronge_compliant_3d`, share their math: the 2D variant zeros the ball's vertical velocity afterwards so it never leaves the table. A resolver file may only name models that match its dimensionality, so `resolver.yaml` takes `three` and `both` models and `resolver_2d.yaml` takes `two` and `both` models. Pooltool raises an error at startup otherwise.
+Every model except the `ball_table` and `ball_off_table` ones also lists a `dim` value of `two`, `three`, or `both`, which states the dimensionality it supports. Models that come in pairs, like `stronge_compliant_2d` and `stronge_compliant_3d`, share their math: the 2D variant zeros the ball's vertical velocity afterwards so it never leaves the table. A resolver file may only name models that match its dimensionality, so `resolver.yaml` takes `three` and `both` models and `resolver_2d.yaml` takes `two` and `both` models. Otherwise pooltool raises an error when the engine is built, which for `resolver.yaml` is as soon as pooltool is imported.
 
 ### What happens at runtime?
 
@@ -303,7 +303,7 @@ Attributes are defined differently for attrs classes than they are for standard 
 
 ```python
 class UnrealisticLinear(CoreBallLCushionCollision):
-    def __init__(self, restitution: bool = True):
+    def __init__(self, restitution: bool = False):
         self.restitution = restitution
 ```
 
@@ -312,7 +312,7 @@ But since pooltool uses attrs classes for model definitions, you must define the
 ```python
 @attrs.define
 class UnrealisticLinear(CoreBallLCushionCollision):
-    restitution: bool = True
+    restitution: bool = False
 ```
 
 Keep this in mind if you are adding parameters to your model.

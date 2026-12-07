@@ -137,9 +137,9 @@ shot = pt.System.example()
 shot.cue.set_state(V0=3, theta=40)
 pt.simulate(shot, inplace=True)
 
-# An airborne ball produces ball-table events each time it lands
-landings = pt.events.filter_type(shot.events, pt.EventType.BALL_TABLE)
-print(len(landings))
+# Ball-table events mark each time a ball lands on or is pressed into the cloth
+bounces = pt.events.filter_type(shot.events, pt.EventType.BALL_TABLE)
+print(len(bounces))
 
 pt.show(shot)
 ```

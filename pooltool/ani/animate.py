@@ -402,13 +402,9 @@ class ShotViewer(Interface):
 
             >>> pt.simulate(system, inplace=True)
 
-            Create a :class:`ShotViewer` object:
-
-            >>> gui = pt.ShotViewer()
-
             Now visualize the shot:
 
-            >>> gui.show(system)
+            >>> pt.show(system)
 
             (Press *escape* to exit the interface and continue script execution)
         """

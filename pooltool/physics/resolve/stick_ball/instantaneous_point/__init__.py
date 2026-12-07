@@ -41,10 +41,9 @@ def cue_strike(m, M, R, V0, phi, theta, Q):
           to the bottom- most contact and +1 to the topmost).
 
     However, when the cue tip is modeled with a nonzero radius, the cue’s tip center
-    does not coincide with the actual contact point on the ball’s surface. To account
-    for the finite cue tip radius, the effective contact point Q is the (a, b) contact
-    offset completed to a point on the ball's surface and rotated by the cue elevation
-    into the ball frame.
+    does not coincide with the actual contact point on the ball’s surface. The
+    effective contact point Q is the (a, b) contact offset completed to a point on the
+    ball's surface and rotated by the cue elevation into the ball frame.
 
     Args:
         m:

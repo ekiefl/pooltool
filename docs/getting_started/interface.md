@@ -60,7 +60,7 @@ Make sure you play a game or two to get comfortable with the controls.
 
 ## 3D and 2D physics
 
-By default the interface simulates shots in 3D: balls can leave the cloth, bounce, hop over other balls, and fly off the table. If you would rather keep every ball on the playing surface, open [*Settings*] from the main menu and turn off **3D Physics** in the gameplay section. With it off, cue elevation still produces massé, but balls never go airborne.
+By default the interface simulates shots in 3D: balls can leave the cloth, bounce, hop over other balls, and fly off the table. If you would rather keep every ball on the playing surface, untick **3D Physics** under *Game Options* in the [*New Game*] menu. With it off, cue elevation still produces massé, but balls never go airborne.
 
 ## From within python
 
