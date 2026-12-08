@@ -25,14 +25,18 @@ class SimulationEngine:
         resolver:
             Pluggable bundle of event-resolution strategies. Each strategy
             declares a ``Dim`` capability (except ``ball_table`` and
-            ``ball_off_table``).
+            ``ball_off_table``). Defaults to the resolver YAML matching ``is_3d``.
         detector:
             Canonical event detector. Not constructor-passable — built from
             ``is_3d`` automatically.
     """
 
-    is_3d: bool = False
-    resolver: Resolver = attrs.field(factory=Resolver.default)
+    is_3d: bool = True
+    resolver: Resolver = attrs.field(
+        default=attrs.Factory(
+            lambda self: Resolver.default(is_3d=self.is_3d), takes_self=True
+        )
+    )
     detector: EventDetector = attrs.field(init=False)
 
     @detector.default  # type: ignore

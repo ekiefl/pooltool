@@ -11,7 +11,6 @@ from pooltool.ani.mouse import MouseMode, mouse
 from pooltool.config import settings
 from pooltool.evolution import simulate
 from pooltool.evolution.engine import SimulationEngine
-from pooltool.physics.resolve import Resolver
 from pooltool.system.datatypes import System
 
 
@@ -86,8 +85,7 @@ class CalculateMode(BaseMode):
     def run_simulation(self, system: System, task):
         """Run a pool simulation"""
 
-        is_3d = settings.gameplay.three_dimensional
-        engine = SimulationEngine(is_3d=is_3d, resolver=Resolver.default(is_3d=is_3d))
+        engine = SimulationEngine(is_3d=settings.gameplay.three_dimensional)
         simulate(system, engine=engine, inplace=True)
 
         tasks.remove("run_simulation")

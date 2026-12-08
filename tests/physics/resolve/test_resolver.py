@@ -5,12 +5,11 @@ import pooltool.constants as const
 import pooltool.physics.resolve.resolver as resolver_module
 from pooltool.error import SimulateError
 from pooltool.events import ball_linear_cushion_collision
-from pooltool.evolution.engine import SimulationEngine
 from pooltool.objects import Ball, LinearCushionSegment
 from pooltool.physics.resolve.resolver import (
     Resolver,
     default_resolver,
-    default_resolver_3d,
+    default_resolver_2d,
 )
 from pooltool.system.datatypes import System
 
@@ -91,17 +90,32 @@ def test_resolve_allows_pocketed_ball_below_table(shot: System) -> None:
     assert shot.balls["cue"].state.rvw[0, 2] == -0.1
 
 
-def test_default_resolvers_match_their_engine_dimensionality() -> None:
-    SimulationEngine(is_3d=False, resolver=default_resolver())
-    SimulationEngine(is_3d=True, resolver=default_resolver_3d())
+def test_default_resolver_is_written_and_reloaded(tmp_path, monkeypatch) -> None:
+    path = tmp_path / "resolver.yaml"
+    monkeypatch.setattr(resolver_module, "RESOLVER_PATH", path)
 
-
-def test_default_3d_resolver_is_written_and_reloaded(tmp_path, monkeypatch) -> None:
-    path = tmp_path / "resolver_3d.yaml"
-    monkeypatch.setattr(resolver_module, "RESOLVER_3D_PATH", path)
-
-    created = Resolver.default(is_3d=True)
+    created = Resolver.default()
 
     assert path.exists()
-    assert Resolver.default(is_3d=True) == created
-    assert created == default_resolver_3d()
+    assert Resolver.default() == created
+    assert created == default_resolver()
+
+
+def test_default_2d_resolver_is_written_and_reloaded(tmp_path, monkeypatch) -> None:
+    path = tmp_path / "resolver_2d.yaml"
+    monkeypatch.setattr(resolver_module, "RESOLVER_2D_PATH", path)
+
+    created = Resolver.default(is_3d=False)
+
+    assert path.exists()
+    assert Resolver.default(is_3d=False) == created
+    assert created == default_resolver_2d()
+
+
+def test_out_of_date_resolver_is_replaced_with_default(tmp_path, monkeypatch) -> None:
+    path = tmp_path / "resolver.yaml"
+    monkeypatch.setattr(resolver_module, "RESOLVER_PATH", path)
+    attrs.evolve(default_resolver_2d(), version=resolver_module.VERSION - 1).save(path)
+
+    assert Resolver.default() == default_resolver()
+    assert (tmp_path / ".resolver.yaml").exists()

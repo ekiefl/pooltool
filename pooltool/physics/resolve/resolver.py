@@ -64,19 +64,19 @@ from pooltool.system.datatypes import System
 from pooltool.utils import Run
 
 RESOLVER_PATH = pooltool.config.paths.PHYSICS_DIR / "resolver.yaml"
+"""The location of the default (3D) resolver YAML."""
+
+RESOLVER_2D_PATH = pooltool.config.paths.PHYSICS_DIR / "resolver_2d.yaml"
 """The location of the 2D resolver YAML."""
 
-RESOLVER_3D_PATH = pooltool.config.paths.PHYSICS_DIR / "resolver_3d.yaml"
-"""The location of the 3D resolver YAML."""
-
-VERSION: int = 14
+VERSION: int = 15
 
 
 run = Run()
 
 
 def default_resolver() -> Resolver:
-    """The default 2D resolver.
+    """The default resolver, which simulates in 3D.
 
     This default resolver will be used and written to the resolver YAML if:
 
@@ -85,41 +85,6 @@ def default_resolver() -> Resolver:
         3. The resolver YAML version doesn't match `VERSION`
 
     The resolver YAML is found at `RESOLVER_PATH`.
-    """
-    return Resolver(
-        ball_ball=FrictionalInelastic2D(
-            friction=AlciatoreBallBallFriction(
-                a=0.009951,
-                b=0.108,
-                c=1.088,
-            ),
-        ),
-        ball_linear_cushion=StrongeCompliantLinear2D(
-            omega_ratio=1.8,
-        ),
-        ball_circular_cushion=StrongeCompliantCircular2D(
-            omega_ratio=1.8,
-        ),
-        ball_pocket=CanonicalBallPocket(),
-        stick_ball=InstantaneousPoint2D(
-            english_throttle=1.0,
-            squirt_throttle=1.0,
-        ),
-        ball_table=FrictionalInelasticTable(
-            min_bounce_height=0.005,
-        ),
-        ball_off_table=FreezeOffTable(),
-        transition=CanonicalTransition(),
-        version=VERSION,
-    )
-
-
-def default_resolver_3d() -> Resolver:
-    """The default 3D resolver.
-
-    The 3D counterpart of :func:`default_resolver`, with the same parameters but
-    strategies that keep vertical motion. It is written to `RESOLVER_3D_PATH` under
-    the same conditions.
     """
     return Resolver(
         ball_ball=FrictionalInelastic3D(
@@ -137,6 +102,41 @@ def default_resolver_3d() -> Resolver:
         ),
         ball_pocket=CanonicalBallPocket(),
         stick_ball=InstantaneousPoint3D(
+            english_throttle=1.0,
+            squirt_throttle=1.0,
+        ),
+        ball_table=FrictionalInelasticTable(
+            min_bounce_height=0.005,
+        ),
+        ball_off_table=FreezeOffTable(),
+        transition=CanonicalTransition(),
+        version=VERSION,
+    )
+
+
+def default_resolver_2d() -> Resolver:
+    """The default 2D resolver.
+
+    The 2D counterpart of :func:`default_resolver`, with the same parameters but
+    strategies that keep balls on the table surface. It is written to
+    `RESOLVER_2D_PATH` under the same conditions.
+    """
+    return Resolver(
+        ball_ball=FrictionalInelastic2D(
+            friction=AlciatoreBallBallFriction(
+                a=0.009951,
+                b=0.108,
+                c=1.088,
+            ),
+        ),
+        ball_linear_cushion=StrongeCompliantLinear2D(
+            omega_ratio=1.8,
+        ),
+        ball_circular_cushion=StrongeCompliantCircular2D(
+            omega_ratio=1.8,
+        ),
+        ball_pocket=CanonicalBallPocket(),
+        stick_ball=InstantaneousPoint2D(
             english_throttle=1.0,
             squirt_throttle=1.0,
         ),
@@ -231,17 +231,17 @@ class Resolver:
         return conversion.structure_from(path, cls)
 
     @classmethod
-    def default(cls, is_3d: bool = False) -> Resolver:
+    def default(cls, is_3d: bool = True) -> Resolver:
         """Load the resolver YAML for the requested dimensionality, creating it if absent.
 
-        The 2D resolver lives at `RESOLVER_PATH` and the 3D resolver at
-        `RESOLVER_3D_PATH`. A missing, malformed, or out-of-date file is replaced with
+        The 3D resolver lives at `RESOLVER_PATH` and the 2D resolver at
+        `RESOLVER_2D_PATH`. A missing, malformed, or out-of-date file is replaced with
         the corresponding default.
         """
         if is_3d:
-            return cls._load_or_reset(RESOLVER_3D_PATH, default_resolver_3d)
+            return cls._load_or_reset(RESOLVER_PATH, default_resolver)
 
-        return cls._load_or_reset(RESOLVER_PATH, default_resolver)
+        return cls._load_or_reset(RESOLVER_2D_PATH, default_resolver_2d)
 
     @classmethod
     def _load_or_reset(cls, path: Path, factory: Callable[[], Resolver]) -> Resolver:

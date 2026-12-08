@@ -268,13 +268,12 @@ class GameplayConfig:
         ),
     )
     three_dimensional: bool = settings_field(
-        default=False,
+        default=True,
         metadata=SettingsMetadata(
             display_name="3D Physics",
             description=(
                 "Simulate balls in three dimensions: elevated strikes launch the ball, "
-                "airborne balls bounce off the table, and cushion contacts respect the "
-                "nose height. Uses the resolver_3d.yaml physics file."
+                "airborne balls bounce off the table, etc."
             ),
             category=SettingsCategory.GAMEPLAY,
             display_type=DisplayType.CHECKBOX,

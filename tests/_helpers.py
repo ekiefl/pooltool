@@ -7,14 +7,14 @@ discoverable via ``pythonpath = ["tests"]`` in ``pyproject.toml``.
 from __future__ import annotations
 
 from pooltool.evolution.engine import SimulationEngine
-from pooltool.physics.resolve.resolver import default_resolver_3d
+from pooltool.physics.resolve.resolver import default_resolver
 
 
 def make_engine() -> SimulationEngine:
-    """The engine the test suite simulates with: three-dimensional, default 3D resolver.
+    """The engine the test suite simulates with: three-dimensional, default resolver.
 
     Tests take it through the ``engine`` fixture in ``tests/conftest.py``. This
     function exists for session-scoped fixtures, which cannot depend on a
     function-scoped one.
     """
-    return SimulationEngine(is_3d=True, resolver=default_resolver_3d())
+    return SimulationEngine(is_3d=True, resolver=default_resolver())

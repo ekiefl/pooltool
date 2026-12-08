@@ -23,7 +23,7 @@ Below details how you can either **(a)** plug in models that already exist in th
 
 This section guides you on how to switch between existing models within the codebase.
 
-By default, events are resolved according to the default resolver file, which is located at `~/.config/pooltool/physics/resolver.yaml`. When the **3D Physics** gameplay setting is enabled, the interface instead uses `~/.config/pooltool/physics/resolver_3d.yaml`, which holds the 3D counterparts of the same models. Here's an example of what the 2D file looks like:
+By default, events are resolved according to the default resolver file, which is located at `~/.config/pooltool/physics/resolver.yaml`. Pooltool simulates in 3D by default, so this file holds 3D models. When the **3D Physics** gameplay setting is turned off, the interface instead uses `~/.config/pooltool/physics/resolver_2d.yaml`, which holds the 2D counterparts of the same models. From the API, `SimulationEngine()` loads the 3D file and `SimulationEngine(is_3d=False)` loads the 2D file. Here's what the default file looks like:
 
 ```yaml
 ball_ball:
@@ -32,21 +32,33 @@ ball_ball:
     b: 0.108
     c: 1.088
     model: alciatore
-  num_iterations: 1000
-  model: frictional_mathavan
+  model: frictional_inelastic_3d
+  dim: three
 ball_linear_cushion:
-  model: han_2005
+  omega_ratio: 1.8
+  model: stronge_compliant_3d
+  dim: three
 ball_circular_cushion:
-  model: han_2005
+  omega_ratio: 1.8
+  model: stronge_compliant_3d
+  dim: three
 ball_pocket:
   model: canonical
+  dim: both
 stick_ball:
   english_throttle: 1.0
   squirt_throttle: 1.0
-  model: instantaneous_point
+  model: instantaneous_point_3d
+  dim: three
+ball_table:
+  min_bounce_height: 0.005
+  model: frictional_inelastic
+ball_off_table:
+  model: freeze
 transition:
   model: canonical
-version: 6
+  dim: both
+version: 15
 ```
 
 :::{note}

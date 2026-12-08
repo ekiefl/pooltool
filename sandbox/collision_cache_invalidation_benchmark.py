@@ -58,7 +58,7 @@ def main():
     from pooltool.events import ball_ball_collision
     from pooltool.evolution.engine import SimulationEngine
     from pooltool.evolution.event_based import cache
-    from pooltool.physics.resolve.resolver import default_resolver
+    from pooltool.physics.resolve.resolver import default_resolver_2d
     from pooltool.serialize import SerializeFormat, conversion
 
     import_s = perf_counter() - started
@@ -125,7 +125,7 @@ def main():
         ("cluster", cluster, CLUSTER_SHOTS),
         ("light", pt.System.example(), LIGHT_SHOTS),
     ]
-    engine = SimulationEngine(is_3d=False, resolver=default_resolver())
+    engine = SimulationEngine(is_3d=False, resolver=default_resolver_2d())
     setup_s = perf_counter() - started
 
     def simulation_sample(shot, count, verify=True):

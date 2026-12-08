@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Python 3.14 support. Intel Macs remain limited to Python 3.13, since the numba and llvmlite releases that support 3.14 ship no x86_64 macOS wheels ([#425]).
 - A moon scene, picked with the new "Scene" graphics setting: a small cratered moon under the stars and the Milky Way, with the sun low in the sky and the Earth just above the horizon. Balls in a moon game fall with lunar gravity (1.62 m/s²), so they roll about six times farther. The model is built by `pooltool/models/moon/moon.py` from NASA star and Earth maps and a Poly Haven regolith scan.
 
+### Changed
+
+- 3D physics is the default. `SimulationEngine()`, `Resolver.default()`, `simulate()` without an engine, and the "3D Physics" gameplay setting all simulate in 3D: elevated strikes launch the cue ball, airborne balls bounce on the table, and balls can leave it. For 2D, pass `SimulationEngine(is_3d=False)` or turn the setting off ([#431]).
+- `~/.config/pooltool/physics/resolver.yaml` now holds the 3D models and the 2D models live in `resolver_2d.yaml`. `default_resolver()` returns the 3D bundle and `default_resolver_2d()` the 2D one, replacing `default_resolver_3d()`; `RESOLVER_2D_PATH` replaces `RESOLVER_3D_PATH`. An existing `resolver.yaml` is out of date and is replaced with the default, with your copy moved to `.resolver.yaml`; `resolver_3d.yaml` is no longer read ([#431]).
+- `SimulationEngine(is_3d=...)` picks the matching default resolver when none is passed.
+
 ### Fixed
 
 - The CI test matrix now runs each job on its declared Python version. Previously every job ran on the pinned development version ([#425]).
@@ -28,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The frictional inelastic ball-ball model now scales sliding friction by the normal impulse rather than by the balls' separation speed. Friction was too weak by a factor of `2e / (1 + e)`, where `e` is the coefficient of restitution, so throw and transferred spin for sliding contacts rise by about 2.6% at the default `e_b = 0.95`. Results are unchanged for `e_b = 1` and for contacts that end without slip ([#441]).
 - Holding `q` to cue a different ball works again instead of crashing the program. When the rules allow only one cue ball the key says so; when they allow several, such as with rule enforcement off, the picked ball stays the cue ball for the following shots ([#291]).
 
+[#431]: https://github.com/ekiefl/pooltool/issues/431
 [#439]: https://github.com/ekiefl/pooltool/issues/439
 [#290]: https://github.com/ekiefl/pooltool/pull/290
 [#291]: https://github.com/ekiefl/pooltool/issues/291

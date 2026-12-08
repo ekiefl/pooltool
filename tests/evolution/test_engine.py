@@ -3,26 +3,34 @@ import pytest
 
 from pooltool.evolution.engine import SimulationEngine
 from pooltool.physics.dimensionality import Dim
+from pooltool.physics.resolve.resolver import default_resolver, default_resolver_2d
 
 
-def test_default_engine_constructs():
+def test_default_engine_is_3d():
     engine = SimulationEngine()
-    assert engine.is_3d is False
-
-
-def test_3d_engine_constructs(engine: SimulationEngine):
     assert engine.is_3d is True
     assert engine.detector.is_3d is True
 
 
+def test_2d_engine_defaults_to_2d_resolver():
+    engine = SimulationEngine(is_3d=False)
+    assert engine.resolver.ball_ball.dim == Dim.TWO
+    assert engine.detector.is_3d is False
+
+
 def test_3d_engine_with_all_2d_strategies_raises():
     with pytest.raises(ValueError, match="incompatible with is_3d=True"):
-        SimulationEngine(is_3d=True)
+        SimulationEngine(resolver=default_resolver_2d())
+
+
+def test_2d_engine_with_all_3d_strategies_raises():
+    with pytest.raises(ValueError, match="incompatible with is_3d=False"):
+        SimulationEngine(is_3d=False, resolver=default_resolver())
 
 
 def test_validation_error_identifies_offending_strategy():
     with pytest.raises(ValueError, match=r"Resolver\."):
-        SimulationEngine(is_3d=True)
+        SimulationEngine(resolver=default_resolver_2d())
 
 
 def test_strategy_missing_dim_raises():
@@ -46,7 +54,7 @@ def test_3d_engine_rejects_one_dim_two_strategy(engine: SimulationEngine):
 
 
 def test_dim_both_strategy_accepted_in_2d():
-    resolver = SimulationEngine().resolver
+    resolver = default_resolver_2d()
     resolver.ball_ball.dim = Dim.BOTH
     SimulationEngine(resolver=resolver, is_3d=False)
 
@@ -60,11 +68,10 @@ def test_dim_both_strategy_accepted_in_3d(engine: SimulationEngine):
 def test_airborne_only_strategies_exempt_from_dim_validation(field: str):
     """Strategies for events that only airborne balls produce don't carry a `dim`
     attribute. The validator skips these fields in either mode via SKIP_DIMENSION."""
-    resolver = SimulationEngine().resolver
+    assert not hasattr(getattr(default_resolver(), field), "dim")
 
-    assert not hasattr(getattr(resolver, field), "dim")
-
-    SimulationEngine(resolver=resolver, is_3d=False)
+    SimulationEngine(resolver=default_resolver())
+    SimulationEngine(resolver=default_resolver_2d(), is_3d=False)
 
 
 def test_detector_is_not_constructor_passable():

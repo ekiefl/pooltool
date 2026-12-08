@@ -135,7 +135,7 @@ class EventDetector:
             construction.
     """
 
-    is_3d: bool = False
+    is_3d: bool = True
 
     @classmethod
     def default(cls) -> EventDetector:
