@@ -5,7 +5,7 @@ build-backend = "uv_build"
 # The package name is "pooltool". The PyPI project name is "pooltool-billiards"
 [project]
 name = "pooltool-billiards"
-version = "0.6.0"
+version = "1.0.0"
 description = "A sandbox billiards game that emphasizes realistic physics."
 authors = [{name = "Evan Kiefl", email = "kiefl.evan@gmail.com"}]
 maintainers = [{name = "Evan Kiefl", email = "kiefl.evan@gmail.com"}]
@@ -92,6 +92,7 @@ source-exclude = [
     "pooltool/models/table/**/*.png",
     "pooltool/models/checkerboard.png",
     "pooltool/logo/0.png",
+    "pooltool/logo/1.png",
     "pooltool/logo/v.png",
     "pooltool/logo/logo_small.png",
     "pooltool/logo/logo_pt_square.png",

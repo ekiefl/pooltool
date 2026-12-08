@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-07
+
 ### Added
 
 - The frictional inelastic and frictionless elastic ball-ball models resolve collisions between balls of different mass and radius. Collision detection in 2D and the Mathavan model still assume equal balls ([#290]).
@@ -351,6 +353,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Major rewrite: 670 commits, 169 changed files, 14,444 additions, and 5,929 deletions since v0.1.
 
+[1.0.0]: https://github.com/ekiefl/pooltool/compare/v0.6.0...v1.0.0
 [0.6.0]: https://github.com/ekiefl/pooltool/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ekiefl/pooltool/compare/v0.4.4...v0.5.0
 [0.4.4]: https://github.com/ekiefl/pooltool/compare/v0.4.3...v0.4.4
