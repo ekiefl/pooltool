@@ -50,6 +50,13 @@
       "enabled": false
     },
     {
+      "description": "Let panda3d 1.11 dev builds update, but skip feature-branch builds, whose versions carry a +label (e.g. 1.11.0.dev4085+shaderpipeline.388). The shaderpipeline build is an unmerged rewrite of the Shader class that crashes simplepbr's verify_shaders() at startup.",
+      "matchPackageNames": [
+        "panda3d"
+      ],
+      "allowedVersions": "!/\\+/"
+    },
+    {
       "matchUpdateTypes": [
         "patch",
         "minor"

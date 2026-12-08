@@ -2872,7 +2872,7 @@ wheels = [
 
 [[package]]
 name = "panda3d"
-version = "1.11.0.dev4085+shaderpipeline.388"
+version = "1.11.0.dev4050"
 source = { registry = "https://archive.panda3d.org/simple/" }
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -2890,20 +2890,27 @@ resolution-markers = [
     "python_full_version < '3.11' and sys_platform != 'darwin'",
 ]
 wheels = [
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp310-cp310-manylinux2014_x86_64.whl", hash = "md5:41df875fc6021005ac0e188551f1f317" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp310-cp310-win_amd64.whl", hash = "md5:310b3730098933b4e72fc21abc09a679" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp311-cp311-manylinux2014_x86_64.whl", hash = "md5:8bd0b9ee3ca3d01580d785c606170758" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp311-cp311-win_amd64.whl", hash = "md5:02436939839907072027f37633f5e2f4" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp312-cp312-manylinux2014_x86_64.whl", hash = "md5:5c2ae9c1ca81dc3b99b91caa83a2d041" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp312-cp312-win_amd64.whl", hash = "md5:cb21b0cc1d6502a7c8741db64a865c8b" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp313-cp313-manylinux2014_x86_64.whl", hash = "md5:a9d38b21fc25e4c2fad23e339b5e094c" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp313-cp313-win_amd64.whl", hash = "md5:57d232f771192b7db2a2429150ec3a90" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp313-cp313t-manylinux2014_x86_64.whl", hash = "md5:2d81466e1fb30a425c9c8c1db04e0650" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp313-cp313t-win_amd64.whl", hash = "md5:97267bdf15387ae3f283390b8c45028d" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp314-cp314-manylinux2014_x86_64.whl", hash = "md5:49ba30aebeedcce8fea0f9cb894e19af" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp314-cp314-win_amd64.whl", hash = "md5:cdd9694a52b842b34831161c1ee5f994" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp314-cp314t-manylinux2014_x86_64.whl", hash = "md5:2bdbcb038215486636f009f22559de07" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp314-cp314t-win_amd64.whl", hash = "md5:2c26412330327896177ca1191803a5cc" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp310-cp310-manylinux2014_aarch64.whl", hash = "md5:544e0ce1ec86239b3d825bfa7818fc9b" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp310-cp310-manylinux2014_x86_64.whl", hash = "md5:45827c183330a02f76bd189156f80127" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp310-cp310-win_amd64.whl", hash = "md5:587f0b1d5dd8510faf381887424245a4" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp311-cp311-manylinux2014_aarch64.whl", hash = "md5:7afcd6f385fe00dbfac18037828342a8" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp311-cp311-manylinux2014_x86_64.whl", hash = "md5:fdfa732b8b17e221215acfe093f5ea23" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp311-cp311-win_amd64.whl", hash = "md5:64ad8298b094374dbfaa0130256ef21a" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp312-cp312-manylinux2014_aarch64.whl", hash = "md5:3613631c6762755b0848073a8c8cd5d4" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp312-cp312-manylinux2014_x86_64.whl", hash = "md5:0d081e3e8d3b37e69c23af593bc26b40" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp312-cp312-win_amd64.whl", hash = "md5:19e105a4302a3d2e6cfac744a3c36a9c" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp313-cp313-manylinux2014_aarch64.whl", hash = "md5:9f7ef4c13cb88ab371c898ac2c9feecb" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp313-cp313-manylinux2014_x86_64.whl", hash = "md5:244751b1b1bcd09d3ed8f6af18e3fe02" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp313-cp313-win_amd64.whl", hash = "md5:0a258951d5b9167dc6c58b9ac02b91d3" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp313-cp313t-manylinux2014_aarch64.whl", hash = "md5:e29a8041ea29cb1b33a62f701d69ede4" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp313-cp313t-manylinux2014_x86_64.whl", hash = "md5:6b79f9b2bd97e4676c29f2ad5bcf7514" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp313-cp313t-win_amd64.whl", hash = "md5:4319585d4a0b512aea5d9d4c54264bb4" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp314-cp314-manylinux2014_aarch64.whl", hash = "md5:b1028079de7adc0eb521c2ff92207bd8" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp314-cp314-manylinux2014_x86_64.whl", hash = "md5:b33cb8bdcd7a9b6732fdc66a9554f80e" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp314-cp314-win_amd64.whl", hash = "md5:3d7eb566a9b658960a4f77b62157a115" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp314-cp314t-manylinux2014_aarch64.whl", hash = "md5:703bc2b1a156d5e79b6386fc5a5a7720" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp314-cp314t-manylinux2014_x86_64.whl", hash = "md5:3425ce11487dfeee61cfd1dabb762a2e" },
+    { url = "https://buildbot.panda3d.org/downloads/fb20b1b214ebaf167ff777ddd22ab00811fcb3c5/panda3d-1.11.0.dev4050-cp314-cp314t-win_amd64.whl", hash = "md5:5d5bceb272cd249afce81f08d0db4f06" },
 ]
 
 [[package]]
@@ -2912,7 +2919,7 @@ version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "panda3d", version = "1.10.16", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
-    { name = "panda3d", version = "1.11.0.dev4085+shaderpipeline.388", source = { registry = "https://archive.panda3d.org/simple/" }, marker = "sys_platform != 'darwin'" },
+    { name = "panda3d", version = "1.11.0.dev4050", source = { registry = "https://archive.panda3d.org/simple/" }, marker = "sys_platform != 'darwin'" },
     { name = "panda3d-simplepbr" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/6b/e9/36ea1b84bfbe4fafc60216fb8eb3f71ef3aa7156569f475621f8bb5eeb5e/panda3d_gltf-1.3.0.tar.gz", hash = "sha256:40ed155ca060f662e53c9bd5526fa91024dd308bc61ebe27218b20a5afb1d9ff", size = 29038, upload-time = "2025-03-16T05:57:25.315Z" }
@@ -2926,7 +2933,7 @@ version = "0.13.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "panda3d", version = "1.10.16", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
-    { name = "panda3d", version = "1.11.0.dev4085+shaderpipeline.388", source = { registry = "https://archive.panda3d.org/simple/" }, marker = "sys_platform != 'darwin'" },
+    { name = "panda3d", version = "1.11.0.dev4050", source = { registry = "https://archive.panda3d.org/simple/" }, marker = "sys_platform != 'darwin'" },
     { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/0d/be/c4d1ded04c22b357277cf6e6a44c1ab4abb285a700bd1991460460e05b99/panda3d_simplepbr-0.13.1.tar.gz", hash = "sha256:c83766d7c8f47499f365a07fe1dff078fc8b3054c2689bdc8dceabddfe7f1a35", size = 6216055, upload-time = "2025-03-30T16:57:41.087Z" }
@@ -3361,7 +3368,7 @@ dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "panda3d", version = "1.10.16", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
-    { name = "panda3d", version = "1.11.0.dev4085+shaderpipeline.388", source = { registry = "https://archive.panda3d.org/simple/" }, marker = "sys_platform != 'darwin'" },
+    { name = "panda3d", version = "1.11.0.dev4050", source = { registry = "https://archive.panda3d.org/simple/" }, marker = "sys_platform != 'darwin'" },
     { name = "panda3d-gltf" },
     { name = "panda3d-simplepbr" },
     { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -3420,7 +3427,7 @@ requires-dist = [
     { name = "numba", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'", specifier = ">=0.63" },
     { name = "numba", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = ">=0.59.0,<0.63" },
     { name = "numpy", specifier = ">=1.26.0" },
-    { name = "panda3d", marker = "sys_platform != 'darwin'", specifier = "==1.11.0.dev4085+shaderpipeline.388", index = "https://archive.panda3d.org/simple/" },
+    { name = "panda3d", marker = "sys_platform != 'darwin'", specifier = "==1.11.0.dev4050", index = "https://archive.panda3d.org/simple/" },
     { name = "panda3d", marker = "sys_platform == 'darwin'", specifier = ">=1.10.13,<1.11" },
     { name = "panda3d-gltf", specifier = ">=1.2.0" },
     { name = "panda3d-simplepbr", specifier = ">=0.12.0" },
