@@ -318,6 +318,8 @@ def rotate_vectors(
 def coordinate_rotation(v: NDArray[np.float64], phi: float) -> NDArray[np.float64]:
     """Rotate a vector (or matrix of column vectors) about the z-axis by phi radians
 
+    FIXME: Generalize to 3D. This only rotates about the z-axis.
+
     (just-in-time compiled)
     """
     cos_phi = np.cos(phi)

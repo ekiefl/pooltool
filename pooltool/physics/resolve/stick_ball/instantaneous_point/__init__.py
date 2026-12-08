@@ -41,8 +41,17 @@ def cue_strike(m, M, R, V0, phi, theta, Q):
           to the bottom- most contact and +1 to the topmost).
 
     However, when the cue tip is modeled with a nonzero radius, the cue’s tip center
-    does not coincide with the actual contact point on the ball’s surface. The
-    effective contact point Q is the (a, b) contact offset completed to a point on the
+    does not coincide with the actual contact point on the ball’s surface. To account
+    for the finite cue tip radius, the contact point is derived from the tip center
+    offset by scaling:
+
+        (a, b) = (a, b)_tip_center / (1 + tip_radius/R)
+
+    This conversion is not made here. :attr:`pooltool.objects.Cue.a` and
+    :attr:`pooltool.objects.Cue.b` already describe the contact point, and callers that
+    position the cue by its tip center, such as the interface, convert with
+    :func:`pooltool.physics.utils.tip_contact_offset`. The effective contact point Q
+    passed to this function is that (a, b) contact offset completed to a point on the
     ball's surface and rotated by the cue elevation into the ball frame.
 
     Args:

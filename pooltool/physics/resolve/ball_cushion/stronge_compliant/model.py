@@ -106,8 +106,8 @@ class StrongeCompliantLinear3D(CoreBallLCushionCollision):
         ratio) and should ideally be a cushion attribute rather than a model parameter.
         However, it is exposed here as a model parameter because
 
-            (1) It's intuitive to adjust, ranging between (1, 2), and representing the
-            ratio of tangential to normal oscillation frequencies.
+            (1) It's intuitive to adjust, ranging between [1, 2], and representing the
+            ratio of spring coefficients between tangential and normal components.
 
             (2) This is the first model requiring cushion material properties, so we
             defer adding cushion attributes until needed by multiple models.
