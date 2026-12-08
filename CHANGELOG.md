@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The 30 Degree Rule example reports carom angles in degrees. It printed and plotted radians labelled as degrees, so the comparison with theory was off by a factor of about 57.
 - Documentation review for 1.0.0: stale docstring examples and outputs, wrong parameter names and defaults, broken cross-references, and the outdated Modular Physics walkthrough are corrected.
 - The CI test matrix now runs each job on its declared Python version. Previously every job ran on the pinned development version ([#425]).
+- A ball pocketed as the last event of a shot now drops into the pocket in playback instead of stopping on the lip. Ball animations ran one render sample behind the simulation, so a ball's final state was never shown.
+- Switching to a shot played on a different table, such as a snooker shot after a pool shot, shows it on its own table with the room rebuilt around it. Before, the shot was given the previous shot's table.
+- `generate_layout` given a `seed` now lays out the same balls in every Python process. Ball IDs were drawn in set order, which follows string hashing and changes from one run to the next, so a seeded rack put different balls on each spot.
 - Overlapping balls that are moving apart are no longer scheduled as an immediate collision. The resolver reversed them and a second, spurious collision followed to undo it.
 - Undoing a shot in which a ball left the table no longer leaves that ball invisible in aim mode.
 - The last sound of a shot, such as a ball pocketed as the shot ends, is no longer sometimes skipped.

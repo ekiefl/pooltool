@@ -1,17 +1,21 @@
 from __future__ import annotations
 
+import attrs
 from direct.interval.IntervalGlobal import Parallel, Sequence, Wait
 from panda3d.direct import HideInterval, ShowInterval
 
 import pooltool.ani.sound as sound
 import pooltool.ani.tasks as tasks
+from pooltool.ani.camera import cam
 from pooltool.ani.environment import Environment, make_environment
+from pooltool.ani.globals import Global
 from pooltool.ani.hud import hud
 from pooltool.ani.playback import PlaybackState, ShotPlayback
 from pooltool.config import settings
 from pooltool.events.datatypes import Event
 from pooltool.objects.ball.render import BallRender
 from pooltool.objects.cue.render import CueRender, StrokeRecording
+from pooltool.objects.table.datatypes import Table
 from pooltool.objects.table.render import TableRender
 from pooltool.system.datatypes import MultiSystem, multisystem
 from pooltool.system.render import SystemRender
@@ -36,6 +40,19 @@ RESUME_TASK = "shot_playback_resume"
 
 RENDER_DT = 0.01
 """Simulation seconds between render samples at unit playback speed."""
+
+
+def _drawn_alike(table: Table, other: Table) -> bool:
+    """Whether two tables look the same, whatever balls their pockets hold"""
+
+    def emptied(table: Table) -> Table:
+        pockets = {
+            pocket_id: attrs.evolve(pocket, contains=set())
+            for pocket_id, pocket in table.pockets.items()
+        }
+        return attrs.evolve(table, pockets=pockets)
+
+    return emptied(table) == emptied(other)
 
 
 class SceneController:
@@ -173,12 +190,31 @@ class SceneController:
             self.environment = None
 
     def switch_rendered_system(self, multisystem_idx: int) -> None:
-        """Convenience method for switching which system in ``multisystem`` is rendered."""
+        """Convenience method for switching which system in ``multisystem`` is rendered.
+
+        A system on a table drawn the same keeps the rendered table. One on a different
+        table, such as a snooker table after a pool table, gets its own table, with the
+        camera moved onto it and the environment rebuilt around it.
+        """
+        table = self.table
+        new_table = not _drawn_alike(
+            self.multisystem[multisystem_idx].table, table._table
+        )
         components_to_refresh = [SceneComponents.CUE, SceneComponents.BALLS]
+        if new_table:
+            components_to_refresh += [
+                SceneComponents.TABLE,
+                SceneComponents.ENVIRONMENT,
+            ]
+            cam.fixation.wrtReparentTo(Global.render)
         self.teardown(components_to_refresh)
         self.multisystem.set_active(multisystem_idx)
         self.attach_system(self.multisystem.active_index)
+        if not new_table:
+            self.system.table = table
         self.buildup(components_to_refresh)
+        if new_table:
+            cam.fixation.wrtReparentTo(self.table.get_node("table"))
 
     def change_speed(self, factor: float) -> None:
         """Rebuild the animation at a new speed, keeping its time and entering loop mode"""

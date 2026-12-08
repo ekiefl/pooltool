@@ -685,13 +685,6 @@ class MultiSystem:
         self.multisystem.extend(systems)
 
     def set_active(self, i) -> None:
-        if self.active_index is not None:
-            table = self.active.table
-            self.active_index = i
-            self.active.table = table
-        else:
-            self.active_index = i
-
         if i < 0:
             i = len(self) - 1
 
