@@ -23,6 +23,11 @@ def test_3d_engine_with_all_2d_strategies_raises():
         SimulationEngine(resolver=default_resolver_2d())
 
 
+def test_2d_engine_with_all_3d_strategies_raises():
+    with pytest.raises(ValueError, match="incompatible with is_3d=False"):
+        SimulationEngine(is_3d=False, resolver=default_resolver())
+
+
 def test_validation_error_identifies_offending_strategy():
     with pytest.raises(ValueError, match=r"Resolver\."):
         SimulationEngine(resolver=default_resolver_2d())

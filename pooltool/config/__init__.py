@@ -273,9 +273,7 @@ class GameplayConfig:
             display_name="3D Physics",
             description=(
                 "Simulate balls in three dimensions: elevated strikes launch the ball, "
-                "airborne balls bounce off the table, and cushion contacts respect the "
-                "nose height. Uses the resolver.yaml physics file, or resolver_2d.yaml "
-                "when off."
+                "airborne balls bounce off the table, etc."
             ),
             category=SettingsCategory.GAMEPLAY,
             display_type=DisplayType.CHECKBOX,

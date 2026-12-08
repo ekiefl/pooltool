@@ -5,7 +5,6 @@ import pooltool.constants as const
 import pooltool.physics.resolve.resolver as resolver_module
 from pooltool.error import SimulateError
 from pooltool.events import ball_linear_cushion_collision
-from pooltool.evolution.engine import SimulationEngine
 from pooltool.objects import Ball, LinearCushionSegment
 from pooltool.physics.resolve.resolver import (
     Resolver,
@@ -89,11 +88,6 @@ def test_resolve_allows_pocketed_ball_below_table(shot: System) -> None:
     resolve_rigged(shot, -0.1, const.pocketed)
 
     assert shot.balls["cue"].state.rvw[0, 2] == -0.1
-
-
-def test_default_resolvers_match_their_engine_dimensionality() -> None:
-    SimulationEngine(is_3d=True, resolver=default_resolver())
-    SimulationEngine(is_3d=False, resolver=default_resolver_2d())
 
 
 def test_default_resolver_is_written_and_reloaded(tmp_path, monkeypatch) -> None:
