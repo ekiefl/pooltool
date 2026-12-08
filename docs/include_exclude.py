@@ -10,6 +10,8 @@ ignore_regex = [
     "*/test_*.py",
     # None of the render modules
     "*/render.py",
+    # None of the model build scripts
+    "*/models/*",
 ]
 
 skip_dict: dict[str, list[str]] = {

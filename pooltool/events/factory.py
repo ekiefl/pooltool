@@ -4,7 +4,7 @@ This submodule provides a collection of factory functions for creating Event obj
 
 Each function is designed to encapsulate the creation of specific types of events, such
 as collisions between balls, collisions between balls and cushions, and various
-transitions in the ball's state (e.g., from rolling to stationary, spinning to rolling).
+transitions in the ball's state (e.g., from rolling to stationary, rolling to spinning).
 """
 
 from __future__ import annotations

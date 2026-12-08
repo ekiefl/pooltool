@@ -60,7 +60,7 @@ class CoreBallBallCollision(ABC):
         just-launched ball backward along its upward velocity or advancing a landing
         ball forward along its downward one. Such balls are lifted by sliding them
         along the sphere of radius ``R1 + R2 + spacer`` centered on the other ball, so
-        the separation is preserved exactly. See :func:`_constrain_to_table`.
+        the separation is preserved exactly. See ``_constrain_to_table``.
 
         Returns:
             tuple[Ball, Ball]:
@@ -121,7 +121,9 @@ class CoreBallBallCollision(ABC):
 
         Algorithm:
             1. Projects velocities onto line of centers to get radial components
-            2. If radial relative velocity is below threshold (< 1mm/s):
+            2. If both balls are moving, their radial relative velocity is below
+               threshold (< 1 cm/s), and their velocities are aligned (cosine
+               similarity > 0.9):
                - Identifies which ball is "chasing" (higher radial velocity)
                - Chased ball steals 10% of chaser's radial momentum
                - Chaser loses this momentum, chased gains it

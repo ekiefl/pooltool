@@ -131,7 +131,7 @@ class BilliardTableSpecs:
     See Also:
         - See the :doc:`Table Specification </resources/table_specs>` resource for
           visualizations and descriptions of each attribute.
-        - See :class:`pooltool.objects.PocketTableSpecs` for billiard table specs.
+        - See :class:`pooltool.objects.PocketTableSpecs` for pocket table specs.
         - See :class:`pooltool.objects.SnookerTableSpecs` for snooker table specs.
     """
 

@@ -290,7 +290,7 @@ class BallHistory:
 
                 for ball in system.balls.values():
                     rvw, ss, ts = ball.history_cts.vectorize()
-                    plt.plot(rvw[:, 0, 0], rvw[:, 0, 1], color=ss)
+                    plt.scatter(rvw[:, 0, 0], rvw[:, 0, 1], c=ss)
 
                 plt.show()
 
@@ -414,7 +414,7 @@ class Ball:
 
             See Also:
                 - See the *Important* section below for a description of the
-                  role of ``states`` during simulation.
+                  role of ``state`` during simulation.
         params:
             The ball's physical parameters.
 
@@ -513,10 +513,6 @@ class Ball:
     def set_ballset(self, ballset: BallSet) -> None:
         """Update the ballset
 
-        Raises:
-            ValueError:
-                If the ball ID doesn't match to a model name of the ballset.
-
         See Also:
             - See :class:`pooltool.objects.BallSet` for details about ball sets.
             - See :meth:`pooltool.system.System.set_ballset` for setting the
@@ -566,6 +562,8 @@ class Ball:
         :class:`pooltool.objects.BallParams` and :class:`pooltool.objects.BallState`.
 
         Args:
+            id:
+                An ID for the ball.
             xy:
                 The x and y coordinates of the ball position.
             ballset:

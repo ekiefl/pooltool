@@ -26,7 +26,7 @@ class BallPocketStrategy(Protocol):
     def resolve(
         self, ball: Ball, pocket: Pocket, inplace: bool = False
     ) -> tuple[Ball, Pocket]:
-        """This method resolves a ball-circular cushion collision"""
+        """This method resolves a ball-pocket collision"""
         ...
 
 

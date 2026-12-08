@@ -1,8 +1,8 @@
-## Developer Guide
+# Developer Guide
 
 The document provides resources for current/prospective pooltool developers.
 
-### Development environment setup
+## Development environment setup
 
 For complete installation instructions, please refer to the [Installation Guide](../getting_started/install.md). Follow the "From source" section.
 
@@ -14,16 +14,16 @@ pre-commit install
 
 This will automatically check and format your code when you make commits.
 
-### Development workflow
+## Development workflow
 
-#### Common Make commands
+### Common Make commands
 
 The project includes a Makefile with common commands to streamline development:
 
 **Documentation:**
 ```bash
 make docs                 # Build and view documentation
-make live                 # Live preview of docs with auto-refresh
+make docs-live            # Live preview of docs with auto-refresh
 make notebooks            # Execute and update notebooks in docs
 make docs-with-notebooks  # Build docs including notebook execution
 ```
@@ -47,7 +47,7 @@ make clean                # Clean build artifacts
 make build                # Build package distribution
 ```
 
-#### Pre-commit hooks
+### Pre-commit hooks
 
 Pre-commit hooks ensure that code formatting and linting are checked before each commit. These hooks run automatically when you commit code if you've installed them with `pre-commit install`.
 
@@ -59,14 +59,14 @@ The pre-commit configuration in pooltool includes:
 
 If a hook fails, the commit will be aborted. You can fix the issues and try committing again. Sometimes the hooks will automatically fix issues (like formatting), in which case you'll need to stage those changes before committing again.
 
-### Code style and formatting
+## Code style and formatting
 
-#### Python code style
+### Python code style
 
 * Linting and formatting is handled by [Ruff](https://github.com/astral-sh/ruff).
 * Type hints are highly appreciated for all functions and methods
 
-#### Docstring conventions
+### Docstring conventions
 
 Pooltool uses Google-style docstrings. Here's an example of the expected format:
 
@@ -99,22 +99,22 @@ def function_name(arg1: str, arg2: int) -> list[str]:
     """
 ```
 
-#### Type checking
+### Type checking
 
 The project uses [pyright](https://github.com/microsoft/pyright) for static type checking. Type annotations should be used for all function parameters, return values, and class attributes. The type checking configuration is in `pyrightconfig.ci.json`.
 
-### Testing
+## Testing
 
 Pooltool uses [pytest](https://docs.pytest.org/en/stable/) for testing. Tests should be written for all new features and bug fixes.
 
-#### Writing tests
+### Writing tests
 
 - Tests are located in the `tests/` directory
 - Test files should be named `test_*.py`
 - Test functions should be named `test_*`
 - Simulations in tests run on the `engine` fixture from `tests/conftest.py`, a 3D engine with the default 3D resolver. Request it as a test argument and pass it as `simulate(shot, engine=engine)` rather than relying on the default engine
 
-#### Running tests
+### Running tests
 
 ```bash
 # Run all tests
@@ -127,7 +127,7 @@ pytest tests/path/to/test_file.py
 pytest -k test_function_name
 ```
 
-### Documentation
+## Documentation
 
 * Documentation is written in Markdown and built using Sphinx with MyST parser. The documentation is hosted on Read the Docs.
 * The API reference is automatically generated from docstrings.
@@ -146,11 +146,11 @@ make docs-live
 make docs-with-notebooks
 ```
 
-#### Cross-referencing examples
+### Cross-referencing examples
 
 The following shows examples and information for cross-referencing from source → target.
 
-##### Markdown → Python
+#### Markdown → Python
 
 * {py:meth}`pooltool.objects.Cue.set_state` (text = hyperlink)
 * {py:mod}`top-level API <pooltool>`
@@ -169,11 +169,11 @@ Add optional text here
 ```
 :::
 
-##### Markdown → Markdown/Jupyter
+#### Markdown → Markdown/Jupyter
 
 To cross-reference other pages use **relative paths**. [This takes you to the 30 Degree Rule example](../examples/30_degree_rule.ipynb). Technically, the extension can be ommitted, but since cross-referencing in Jupyter notebooks requires the extension (see below), for consistency please keep the extension.
 
-##### Docstrings → Python
+#### Docstrings → Python
 
 When referencing objects in the same module, simply provide their name:
 
@@ -193,7 +193,7 @@ pooltool.objects.ball.datatypes.Ball
 
 `Ball` is defined as `pooltool.objects.ball.datatypes.Ball`, but `pooltool.objects.ball.datatypes` isn't part of the API. `pooltool.Ball` is in the API but it's also referenced as `pooltool.objects.Ball`. Since that has a lower reference, it is the preferred reference. To see which subpackages are part of the API, see what's imported in `pooltool/__init__.py`.
 
-##### Docstrings → Markdown/Jupyter
+#### Docstrings → Markdown/Jupyter
 
 You can cross-reference document pages with the `:doc:` directive. For example,
 
@@ -201,7 +201,7 @@ You can cross-reference document pages with the `:doc:` directive. For example,
 :doc:`Table Specification </resources/table_specs>`
 ```
 
-##### Jupyter → Python
+#### Jupyter → Python
 
 It's a bit tricky. The working formula is:
 
@@ -215,7 +215,7 @@ For example, to link to the Table object,
 [Table](../autoapi/pooltool/objects/index.rst#pooltool.objects.table)
 ```
 
-##### Jupyter → Markdown/Jupyter
+#### Jupyter → Markdown/Jupyter
 
 To cross-reference other pages use relative paths:
 
@@ -225,7 +225,7 @@ To cross-reference other pages use relative paths:
 
 Providing the file extension is required.
 
-### Examples gallery
+## Examples gallery
 
 The Examples gallery is a key part of the documentation, consisting of Jupyter notebooks that demonstrate various aspects of pooltool. These notebooks are located in the `docs/examples/` directory.
 

@@ -121,7 +121,7 @@ class LinearCushionSegment:
 
     @cached_property
     def ly(self) -> float:
-        """The x-coefficient (:math:`l_y`) of the cushion's 2D general form line equation.
+        """The y-coefficient (:math:`l_y`) of the cushion's 2D general form line equation.
 
         See :meth:`lx` for definition.
         """
@@ -155,7 +155,7 @@ class LinearCushionSegment:
             xyz:
                 The position of the ball.
 
-                See ``xyz`` property of :class:`pooltool.objects.BallState`.
+                See the ``xyz`` property of :class:`pooltool.objects.Ball`.
 
         Returns:
             NDArray[np.float64]:
@@ -271,8 +271,8 @@ class CircularCushionSegment:
 
         Args:
             xyz:
-                The position of the ball. (See ``xyz`` property of class
-                `pooltool.objects.BallState`).
+                The position of the ball. (See the ``xyz`` property of
+                :class:`pooltool.objects.Ball`).
 
         Returns:
             NDArray[np.float64]:

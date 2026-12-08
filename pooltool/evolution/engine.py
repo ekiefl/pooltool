@@ -18,8 +18,8 @@ class SimulationEngine:
 
     Attributes:
         is_3d:
-            Whether the simulation supports the airborne motion state and
-            ball-table events. Validated at construction against the
+            Whether the simulation supports the airborne and off-table motion states
+            and the ball-table and ball-off-table events. Validated at construction against the
             dimensionality capability (``dim``) of every bundled strategy in
             ``resolver``.
         resolver:

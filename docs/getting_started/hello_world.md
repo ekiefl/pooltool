@@ -126,6 +126,36 @@ pt.show(shot)
 ```
 :::
 
+## Going airborne
+
+Pooltool simulates in 3D by default, so nothing special is needed to get balls off the table. Elevate the cue with `theta` (in degrees), strike firmly, and the cue ball jumps:
+
+```python
+import pooltool as pt
+
+shot = pt.System.example()
+shot.cue.set_state(V0=3, theta=40)
+pt.simulate(shot, inplace=True)
+
+# Ball-table events mark each time a ball lands on or is pressed into the cloth
+bounces = pt.events.filter_type(shot.events, pt.EventType.BALL_TABLE)
+print(len(bounces))
+
+pt.show(shot)
+```
+
+If you want every ball to stay on the playing surface, simulate with a 2D engine instead:
+
+```python
+shot = pt.System.example()
+shot.cue.set_state(V0=3, theta=40)
+
+engine = pt.evolution.SimulationEngine(is_3d=False)
+pt.simulate(shot, engine=engine, inplace=True)
+```
+
+The [Jump Shots](../examples/jump_shot.ipynb) example explores this further.
+
 ## Next
 
 Obviously, this script is just the beginning. Pooltool offers much more than this, which means you have much more to learn. From here, you should check out the [Examples](../examples/index.md) page and dive into whatever topic interests you.

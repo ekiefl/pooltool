@@ -13,8 +13,12 @@ def get_squirt_angle(m_b: float, m_e: float, a: float, throttle: float) -> float
     notation is used.
 
     Args:
-        *args:
-            See https://billiards.colostate.edu/technical_proofs/new/TP_A-31.pdf.
+        m_b:
+            Mass of the ball.
+        m_e:
+            End mass of the cue.
+        a:
+            Sidespin offset of the contact point, normalized by the ball radius.
         throttle:
             Scale the calculated squirt by this factor. Set to 0.0 to turn off squirt.
 

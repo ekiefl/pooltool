@@ -26,4 +26,4 @@ Pooltool has adopted a [Code of Conduct](./code_of_conduct.md) that we expect pr
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under [this license](license/index.md).
+By contributing, you agree that your contributions will be licensed under [this license](./license.md).

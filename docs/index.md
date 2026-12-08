@@ -1,8 +1,10 @@
 # Overview
 
-Pooltool is a general **purpose billiards simulator** crafted specifically for science and engineering.
+Pooltool is a **general purpose billiards simulator** crafted specifically for science and engineering.
 
 Its core design principles focus on speed, flexibility, and the ease of visualization and analysis. With an interactive 3D interface, a robust API, and extensive documentation, pooltool aims to be a **systemic tool in billiards-related research**. Continuously evolving through active maintenance and bolstered by a growing community, this vision for pooltool emphasizes not just its current capabilities, but also its potential for growth and adaptation within billiards simulation.
+
+Shots are simulated in three dimensions by default: an elevated cue launches the cue ball into the air, airborne balls bounce on the cloth and can clear other balls, cushion contact happens at the height of the cushion nose, and balls can fly off the table. A 2D mode that keeps every ball on the playing surface remains available.
 
 Pooltool is peer-reviewed and published in the **Journal of Open Source Software** (JOSS) and **pyOpenSci**.
 

@@ -42,10 +42,17 @@ def cue_strike(m, M, R, V0, phi, theta, Q):
 
     However, when the cue tip is modeled with a nonzero radius, the cue’s tip center
     does not coincide with the actual contact point on the ball’s surface. To account
-    for the finite cue tip radius, the effective contact point Q is derived from (a, b)
-    by scaling:
+    for the finite cue tip radius, the contact point is derived from the tip center
+    offset by scaling:
 
-        Q = (a, b) / (1 + tip_radius/R)
+        (a, b) = (a, b)_tip_center / (1 + tip_radius/R)
+
+    This conversion is not made here. :attr:`pooltool.objects.Cue.a` and
+    :attr:`pooltool.objects.Cue.b` already describe the contact point, and callers that
+    position the cue by its tip center, such as the interface, convert with
+    :func:`pooltool.physics.utils.tip_contact_offset`. The effective contact point Q
+    passed to this function is that (a, b) contact offset completed to a point on the
+    ball's surface and rotated by the cue elevation into the ball frame.
 
     Args:
         m:
@@ -61,10 +68,10 @@ def cue_strike(m, M, R, V0, phi, theta, Q):
         theta:
             How elevated is the cue from the playing surface, in degrees?
         Q:
-            A 2-element vector representing the contact point on the ball's surface
-            where the cue makes contact. This point is computed from the legacy (a, b)
-            values via the tip offset conversion, ensuring that the finite radius of the
-            cue tip is properly accounted for.
+            A 3-element vector ``[a, c, b]`` giving the contact point on the ball's
+            surface relative to the ball's center, in units of length, where ``a`` is
+            the sideways offset, ``b`` the vertical offset, and ``c`` the offset along
+            the shot direction.
     """
 
     phi *= np.pi / 180
@@ -113,13 +120,16 @@ class InstantaneousPoint3D(CoreStickBallCollision):
           A-30 (https://billiards.colostate.edu/technical_proofs/new/TP_A-30.pdf)
 
     Additionally, a deflection (squirt) angle is calculated via
-    :mod:`pooltool.physics.resolve.stick_ball.squirt`).
+    :mod:`pooltool.physics.resolve.stick_ball.squirt`.
 
     Attributes:
         english_throttle:
             This modulates the amount of spin that is generated from a cue strike, where
             english_throttle < 1 produces less spin than the model's default, and
             english_throttle > 1 produces more.
+        squirt_throttle:
+            Scales the calculated squirt (deflection) angle. Set to 0.0 to turn off
+            squirt.
     """
 
     english_throttle: float = 1.0

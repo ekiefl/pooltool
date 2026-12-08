@@ -18,7 +18,7 @@ class StickBallCollisionStrategy(_BaseStrategy, Protocol):
     dim: Dim
 
     def solve(self, cue: Cue, ball: Ball) -> tuple[Cue, Ball]:
-        """This method resolves a ball-circular cushion collision"""
+        """This method resolves a stick-ball collision"""
         ...
 
 

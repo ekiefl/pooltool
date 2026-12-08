@@ -385,7 +385,8 @@ class ShotViewer(Interface):
                     Note that parallel visualization is only available in ``pt.show()``
                     and not when playing the game through ``run-pooltool``.
             title:
-                The title to display in the visualization. Defaults to an empty string.
+                The title to display in the visualization. Defaults to "Press <esc> to
+                continue program execution".
             camera_state:
                 The initial camera state that the visualization is rendered with.
 
@@ -401,13 +402,9 @@ class ShotViewer(Interface):
 
             >>> pt.simulate(system, inplace=True)
 
-            Create a :class:`ShotViewer` object:
-
-            >>> gui = pt.ShotViewer()
-
             Now visualize the shot:
 
-            >>> gui.show(system)
+            >>> pt.show(system)
 
             (Press *escape* to exit the interface and continue script execution)
         """

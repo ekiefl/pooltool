@@ -204,6 +204,9 @@ def generate_layout(
         table:
             A Table. This must exist so the rack can be created with respect to
             the table's dimensions.
+        ballset:
+            The ballset the balls are created with, which determines how they are
+            rendered.
         ball_params:
             A BallParams object, which all balls will be created with. This
             contains info like ball radius.
@@ -523,6 +526,9 @@ def get_rack(
             the table's dimensions.
         ball_params:
             Ball parameters that all balls will be created with.
+        ballset:
+            The ballset the balls are created with. If None, the default ballset for
+            the game type is used.
         spacing_factor:
             This factor adjusts the spacing between balls to ensure they do not touch
             each other directly. Instead of being in direct contact, each ball is

@@ -94,8 +94,8 @@ class ShotConstraints:
             A list of identifiers for balls that the player is allowed to move
             before the shot. If None, all balls are considered movable.
         cueable:
-            A list of identifiers for balls that can be struck by the cue ball
-            during the shot. If None, all balls are considered cueable.
+            A list of identifiers for balls that can be struck by the cue stick.
+            If None, all balls are considered cueable.
         hittable:
             A tuple of identifiers for balls that must be hit for the shot to be
             considered legal.

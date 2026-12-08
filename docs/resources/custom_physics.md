@@ -9,7 +9,7 @@ Loosely speaking, the physics in pooltool can be simplified into two categories:
 
 ## Evolution
 
-Unfortunately, **evolution** physics are not yet modular. That means the ball trajectories are governed by the equations presented in [this blog](https://ekiefl.github.io/2020/04/24/pooltool-theory/#3-ball-with-arbitrary-spin) and no other equations can be easily substituted in without overwriting these equations in the source code.
+Unfortunately, **evolution** physics are not yet modular. That means the trajectories of balls on the cloth are governed by the equations presented in [this blog](https://ekiefl.github.io/2020/04/24/pooltool-theory/#3-ball-with-arbitrary-spin), airborne balls follow ballistic motion, and no other equations can be easily substituted in without overwriting these equations in the source code.
 
 **The equations can still be modified by changing parameters governing the trajectories**, like ball mass, radius, and coefficients of friction, but no matter how you change these parameters, it's still the same underlying model.
 
@@ -62,7 +62,7 @@ version: 15
 ```
 
 :::{note}
-The resolver configuration file is automatically generated during the initial execution. If you don't have one yet, execute pooltool with the command `run-pooltool`, start a new game, and take a shot--one will be generated.
+The resolver configuration files are generated automatically. `resolver.yaml` is written the first time pooltool is imported, and `resolver_2d.yaml` the first time a 2D engine is built, for example with `pt.SimulationEngine(is_3d=False)`.
 :::
 
 You can modify this file to change the physics. You can view available model names and their associated parameter values by executing the following command:
@@ -71,50 +71,107 @@ You can modify this file to change the physics. You can view available model nam
 python -c 'from pooltool.physics.resolve import display_models; display_models()'
 ```
 
-Here is the output (January 5th, 2025):
+Here is the output (paths are relative to the repository root):
 
 ```
+
 ball_ball models:
-  frictionless_elastic (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/ball_ball/frictionless_elastic/__init__.py)
-  frictional_inelastic (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/ball_ball/frictional_inelastic/__init__.py)
-      - friction: type=<class 'pooltool.physics.resolve.ball_ball.friction.BallBallFrictionStrategy'>, default=AlciatoreBallBallFriction(a=0.009951, b=0.108, c=1.088)
-  frictional_mathavan (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/ball_ball/frictional_mathavan/__init__.py)
-      - friction: type=<class 'pooltool.physics.resolve.ball_ball.friction.BallBallFrictionStrategy'>, default=AlciatoreBallBallFriction(a=0.009951, b=0.108, c=1.088)
+  frictionless_elastic (pooltool/physics/resolve/ball_ball/frictionless_elastic/__init__.py)
+      - dim: type=<enum 'Dim'>, default=two
+  frictional_inelastic_2d (pooltool/physics/resolve/ball_ball/frictional_inelastic/__init__.py)
+      - friction: type=<class 'pooltool.physics.resolve.ball_ball.friction.BallBallFrictionStrategy'>, default=Factory(factory=<class 'pooltool.physics.resolve.ball_ball.friction.AlciatoreBallBallFriction'>, takes_self=False)
+      - dim: type=<enum 'Dim'>, default=two
+  frictional_inelastic_3d (pooltool/physics/resolve/ball_ball/frictional_inelastic/__init__.py)
+      - friction: type=<class 'pooltool.physics.resolve.ball_ball.friction.BallBallFrictionStrategy'>, default=Factory(factory=<class 'pooltool.physics.resolve.ball_ball.friction.AlciatoreBallBallFriction'>, takes_self=False)
+      - dim: type=<enum 'Dim'>, default=three
+  frictional_mathavan (pooltool/physics/resolve/ball_ball/frictional_mathavan/__init__.py)
+      - friction: type=<class 'pooltool.physics.resolve.ball_ball.friction.BallBallFrictionStrategy'>, default=Factory(factory=<class 'pooltool.physics.resolve.ball_ball.friction.AlciatoreBallBallFriction'>, takes_self=False)
       - num_iterations: type=<class 'int'>, default=1000
+      - dim: type=<enum 'Dim'>, default=two
 
 ball_linear_cushion models:
-  han_2005 (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/ball_cushion/han_2005/model.py)
-  unrealistic (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/ball_cushion/unrealistic/__init__.py)
-      - restitution: type=<class 'bool'>, default=True
+  mathavan_2010 (pooltool/physics/resolve/ball_cushion/mathavan_2010/model.py)
+      - max_steps: type=<class 'int'>, default=1000
+      - delta_p: type=<class 'float'>, default=0.001
+      - dim: type=<enum 'Dim'>, default=two
+  han_2005 (pooltool/physics/resolve/ball_cushion/han_2005/model.py)
+      - dim: type=<enum 'Dim'>, default=two
+  impulse_frictional_inelastic_2d (pooltool/physics/resolve/ball_cushion/impulse_frictional_inelastic/model.py)
+      - dim: type=<enum 'Dim'>, default=two
+  impulse_frictional_inelastic_3d (pooltool/physics/resolve/ball_cushion/impulse_frictional_inelastic/model.py)
+      - dim: type=<enum 'Dim'>, default=three
+  stronge_compliant_2d (pooltool/physics/resolve/ball_cushion/stronge_compliant/model.py)
+      - omega_ratio: type=<class 'float'>, default=1.7
+      - dim: type=<enum 'Dim'>, default=two
+  stronge_compliant_3d (pooltool/physics/resolve/ball_cushion/stronge_compliant/model.py)
+      - omega_ratio: type=<class 'float'>, default=1.7
+      - dim: type=<enum 'Dim'>, default=three
+  unrealistic (pooltool/physics/resolve/ball_cushion/unrealistic/__init__.py)
+      - restitution: type=<class 'bool'>, default=False
+      - dim: type=<enum 'Dim'>, default=two
 
 ball_circular_cushion models:
-  han_2005 (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/ball_cushion/han_2005/model.py)
-  unrealistic (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/ball_cushion/unrealistic/__init__.py)
-      - restitution: type=<class 'bool'>, default=True
+  mathavan_2010 (pooltool/physics/resolve/ball_cushion/mathavan_2010/model.py)
+      - max_steps: type=<class 'int'>, default=1000
+      - delta_p: type=<class 'float'>, default=0.001
+      - dim: type=<enum 'Dim'>, default=two
+  han_2005 (pooltool/physics/resolve/ball_cushion/han_2005/model.py)
+      - dim: type=<enum 'Dim'>, default=two
+  impulse_frictional_inelastic_2d (pooltool/physics/resolve/ball_cushion/impulse_frictional_inelastic/model.py)
+      - dim: type=<enum 'Dim'>, default=two
+  impulse_frictional_inelastic_3d (pooltool/physics/resolve/ball_cushion/impulse_frictional_inelastic/model.py)
+      - dim: type=<enum 'Dim'>, default=three
+  stronge_compliant_2d (pooltool/physics/resolve/ball_cushion/stronge_compliant/model.py)
+      - omega_ratio: type=<class 'float'>, default=1.7
+      - dim: type=<enum 'Dim'>, default=two
+  stronge_compliant_3d (pooltool/physics/resolve/ball_cushion/stronge_compliant/model.py)
+      - omega_ratio: type=<class 'float'>, default=1.7
+      - dim: type=<enum 'Dim'>, default=three
+  unrealistic (pooltool/physics/resolve/ball_cushion/unrealistic/__init__.py)
+      - restitution: type=<class 'bool'>, default=False
+      - dim: type=<enum 'Dim'>, default=two
 
 stick_ball models:
-  instantaneous_point (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/stick_ball/instantaneous_point/__init__.py)
+  instantaneous_point_2d (pooltool/physics/resolve/stick_ball/instantaneous_point/__init__.py)
       - english_throttle: type=<class 'float'>, default=1.0
       - squirt_throttle: type=<class 'float'>, default=1.0
+      - dim: type=<enum 'Dim'>, default=both
+  instantaneous_point_3d (pooltool/physics/resolve/stick_ball/instantaneous_point/__init__.py)
+      - english_throttle: type=<class 'float'>, default=1.0
+      - squirt_throttle: type=<class 'float'>, default=1.0
+      - dim: type=<enum 'Dim'>, default=three
 
 ball_pocket models:
-  canonical (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/ball_pocket/__init__.py)
+  canonical (pooltool/physics/resolve/ball_pocket/__init__.py)
+      - dim: type=<enum 'Dim'>, default=both
+
+ball_table models:
+  frictionless_inelastic (pooltool/physics/resolve/ball_table/frictionless_inelastic/__init__.py)
+      - min_bounce_height: type=<class 'float'>, default=0.005
+  frictional_inelastic (pooltool/physics/resolve/ball_table/frictional_inelastic/__init__.py)
+      - min_bounce_height: type=<class 'float'>, default=0.005
+
+ball_off_table models:
+  freeze (pooltool/physics/resolve/ball_off_table/freeze/__init__.py)
 
 ball_transition models:
-  canonical (/Users/evan/Software/pooltool_ml/pooltool/pooltool/physics/resolve/transition/__init__.py)
+  canonical (pooltool/physics/resolve/transition/__init__.py)
+      - dim: type=<enum 'Dim'>, default=both
 ```
 
-Next to each model name is the filepath where the model is defined. For example, the **stick-ball** collision model `instantaneous_point` is defined at `pooltool/physics/resolve/stick_ball/instantaneous_point/__init__.py`. As you can see in the output above, it has two parameters, `english_throttle` and `squirt_throttle`. If you look at the corresponding class `InstantaneousPoint` housed in that file, you can see that these are initialization parameters of the model:
+Next to each model name is the filepath where the model is defined. For example, the **stick-ball** collision model `instantaneous_point_3d` is defined at `pooltool/physics/resolve/stick_ball/instantaneous_point/__init__.py`. As you can see in the output above, it has two parameters, `english_throttle` and `squirt_throttle`. If you look at the corresponding class `InstantaneousPoint3D` housed in that file, you can see that these are initialization parameters of the model:
 
 ```python
 @attrs.define
-class InstantaneousPoint(CoreStickBallCollision):
-    english_throttle: bool
-    squirt_throttle: bool
+class InstantaneousPoint3D(CoreStickBallCollision):
+    english_throttle: float = 1.0
+    squirt_throttle: float = 1.0
 
-    def solve(self, cue: Cue, ball: Ball) -> Tuple[Cue, Ball]:
+    def solve(self, cue: Cue, ball: Ball) -> tuple[Cue, Ball]:
         (...)
 ```
+
+Every model except the `ball_table` and `ball_off_table` ones also lists a `dim` value of `two`, `three`, or `both`, which states the dimensionality it supports. Models that come in pairs, like `stronge_compliant_2d` and `stronge_compliant_3d`, share their math: the 2D variant zeros the ball's vertical velocity afterwards so it never leaves the table. A resolver file may only name models that match its dimensionality, so `resolver.yaml` takes `three` and `both` models and `resolver_2d.yaml` takes `two` and `both` models. Otherwise pooltool raises an error when the engine is built, which for `resolver.yaml` is as soon as pooltool is imported.
 
 ### What happens at runtime?
 
@@ -122,7 +179,7 @@ This may be a useful section for you if you want to learn more about how this al
 
 #### `Resolver`
 
-The cornerstone of event resolution is [](#pooltool.physics.resolve.resolver.Resolver). An instance of `Resolver` is either passed to or generated by the shot evolution algorithm, and it is this instance that exclusively determines how events are resolved.
+The cornerstone of event resolution is {py:class}`Resolver <pooltool.physics.Resolver>`. An instance of `Resolver` is either passed to or generated by the shot evolution algorithm, and it is this instance that exclusively determines how events are resolved.
 
 This is the structure of `Resolver`:
 
@@ -133,12 +190,14 @@ class Resolver:
     ball_circular_cushion: BallCCushionCollisionStrategy
     ball_pocket: BallPocketStrategy
     stick_ball: StickBallCollisionStrategy
+    ball_table: BallTableCollisionStrategy
+    ball_off_table: BallOffTableCollisionStrategy
     transition: BallTransitionStrategy
 ```
 
-Each attribute is a _physics strategy_ (or model) for each event class: [ball-ball collisions](https://ekiefl.github.io/2020/12/20/pooltool-alg/#ball-ball-collision), [ball-linear cushion collisions](https://ekiefl.github.io/2020/12/20/pooltool-alg/#ball-cushion-collision), [ball-circular cushion collisions](https://ekiefl.github.io/2020/12/20/pooltool-alg/#ball-cushion-collision), [ball-pocket "collisions"](https://ekiefl.github.io/2020/12/20/pooltool-alg/#ball-pocket-collision), and [ball motion transitions](https://ekiefl.github.io/2020/12/20/pooltool-alg/#transition-events).
+Each attribute is a _physics strategy_ (or model) for each event class: [ball-ball collisions](https://ekiefl.github.io/2020/12/20/pooltool-alg/#ball-ball-collision), [ball-linear cushion collisions](https://ekiefl.github.io/2020/12/20/pooltool-alg/#ball-cushion-collision), [ball-circular cushion collisions](https://ekiefl.github.io/2020/12/20/pooltool-alg/#ball-cushion-collision), [ball-pocket "collisions"](https://ekiefl.github.io/2020/12/20/pooltool-alg/#ball-pocket-collision), stick-ball collisions, ball-table collisions (an airborne ball landing on the cloth), ball-off-table events (an airborne ball leaving the table), and [ball motion transitions](https://ekiefl.github.io/2020/12/20/pooltool-alg/#transition-events). The last two collision types only occur in 3D simulations.
 
-You might observe that this closely resembles the YAML configuration file. That's because the `resolver.yaml` file is simply a serialization of this class. During runtime, a `Resolver` class is created from the `resolver.yaml`.
+You might observe that this closely resembles the YAML configuration file. That's because the `resolver.yaml` file is simply a serialization of this class. During runtime, a `Resolver` instance is created from `resolver.yaml` (or from `resolver_2d.yaml` for a 2D simulation), and {py:class}`SimulationEngine <pooltool.evolution.SimulationEngine>` checks that every model in it supports the engine's dimensionality.
 
 ### Creating new physics models
 
@@ -177,7 +236,7 @@ Since I'm developing a ball-cushion model, I'll refer to `pooltool/physics/resol
 class BallLCushionCollisionStrategy(_BaseLinearStrategy, Protocol):
     def solve(
         self, ball: Ball, cushion: LinearCushionSegment
-    ) -> Tuple[Ball, LinearCushionSegment]:
+    ) -> tuple[Ball, LinearCushionSegment]:
         ...
 ```
 
@@ -211,15 +270,15 @@ dim: Dim = attrs.field(default=Dim.TWO, init=False, repr=False)
 
 `Dim` is a capability declaration consumed at engine construction:
 
-- `Dim.TWO` — your model is safe only when [](#pooltool.evolution.engine.SimulationEngine)'s `is_3d` is `False`. Use this if your model assumes balls are on the table surface (z=R, vz=0).
+- `Dim.TWO` — your model is safe only when {py:class}`SimulationEngine <pooltool.evolution.SimulationEngine>`'s `is_3d` is `False`. Use this if your model assumes balls are on the table surface (z=R, vz=0).
 - `Dim.THREE` — your model is safe only when `is_3d` is `True`. Use this if your model assumes 3D ball state (e.g. it produces or handles airborne balls).
 - `Dim.BOTH` — your model is safe in either mode. It may still take different code paths depending on the input it receives (e.g. a branch on `state == const.airborne` is dead in 2D and live in 3D), as long as neither path is incorrect for the mode it runs under.
 
 :::{note}
-**Ball-table resolvers are an exception:** they do not declare a `dim` attribute. Ball-table events do not exist as a concept in 2D, so a 2D-vs-3D capability declaration is not meaningful for them.
+**Ball-table and ball-off-table resolvers are an exception:** they do not declare a `dim` attribute. These events do not exist as a concept in 2D, so a 2D-vs-3D capability declaration is not meaningful for them.
 :::
 
-Great, now we are done with the boilerplate code. But `resolve` currently does *nothing*, it just returns what is handed to it. Let's change that.
+Great, now we are done with the boilerplate code. But `solve` currently does *nothing*, it just returns what is handed to it. Let's change that.
 
 #### Implement the logic
 
@@ -244,7 +303,7 @@ Attributes are defined differently for attrs classes than they are for standard 
 
 ```python
 class UnrealisticLinear(CoreBallLCushionCollision):
-    def __init__(self, restitution: bool = True):
+    def __init__(self, restitution: bool = False):
         self.restitution = restitution
 ```
 
@@ -253,7 +312,7 @@ But since pooltool uses attrs classes for model definitions, you must define the
 ```python
 @attrs.define
 class UnrealisticLinear(CoreBallLCushionCollision):
-    restitution: bool = True
+    restitution: bool = False
 ```
 
 Keep this in mind if you are adding parameters to your model.
@@ -268,15 +327,17 @@ Open the `__init__.py` file corresponding to your event class:
 ```
 pooltool/physics/resolve/ball_ball/__init__.py
 pooltool/physics/resolve/ball_cushion/__init__.py
+pooltool/physics/resolve/ball_off_table/__init__.py
 pooltool/physics/resolve/ball_pocket/__init__.py
+pooltool/physics/resolve/ball_table/__init__.py
 pooltool/physics/resolve/stick_ball/__init__.py
 pooltool/physics/resolve/transition/__init__.py
 ```
 
-In it you'll find a variable that defines the model registry for your event class. Since I'm adding a ball linear cushion model, I opened up `pooltool/physics/resolve/ball_cushion/__init__.py` where I found the model registry `_ball_lcushion_model_registry` that looked like this:
+In it you'll find a variable that defines the model registry for your event class. Since I'm adding a ball linear cushion model, I opened up `pooltool/physics/resolve/ball_cushion/__init__.py` where I found the model registry `_ball_lcushion_model_registry` that looked like this at the time (it has since grown):
 
 ```python
-_ball_lcushion_model_registry: Tuple[Type[BallLCushionCollisionStrategy], ...] = (
+_ball_lcushion_model_registry: tuple[type[BallLCushionCollisionStrategy], ...] = (
     Han2005Linear,
 )
 ```
@@ -284,7 +345,7 @@ _ball_lcushion_model_registry: Tuple[Type[BallLCushionCollisionStrategy], ...] =
 Now add your model. My model is called `UnrealisticLinear`, so I added it to the registry:
 
 ```python
-_ball_lcushion_model_registry: Tuple[Type[BallLCushionCollisionStrategy], ...] = (
+_ball_lcushion_model_registry: tuple[type[BallLCushionCollisionStrategy], ...] = (
     Han2005Linear,
     UnrealisticLinear,
 )
@@ -300,13 +361,17 @@ Here are the full changes: [bb787a43d276d1b4f887c52e7bc5b5b1d079efd7](https://gi
 
 #### Activate the model
 
-In order to apply your new model using pooltool, you'll need to modify the default resolver file (`~/.config/pooltool/physics/resolver.yaml`). This file is automatically generated **upon the first run-time**. Therefore, if it's missing, simply execute the command `python sandbox/break.py` from the pooltool root directory to generate it.
+In order to apply your new model using pooltool, you'll need to modify the resolver file matching your model's `dim`: `~/.config/pooltool/physics/resolver.yaml` for a `Dim.THREE` model, `~/.config/pooltool/physics/resolver_2d.yaml` for a `Dim.TWO` model, and either one for `Dim.BOTH`. These files are automatically generated **upon the first run-time**. Therefore, if one is missing, simply execute `python sandbox/break.py` (3D) or `python sandbox/break.py --2d` (2D) from the pooltool root directory to generate it.
 
-Next, you need to replace the existing model name with the name of your new model. My default entry for the linear cushion model looked like this:
+My `unrealistic` model is declared `Dim.TWO`, so I edit `resolver_2d.yaml`, and to see it in the interface I turn off the **3D Physics** gameplay setting. From the API, the 2D file is used by `SimulationEngine(is_3d=False)`.
+
+Next, you need to replace the existing model name with the name of your new model. The default entry for the linear cushion model looks like this:
 
 ```
 ball_linear_cushion:
-  model: han_2005
+  omega_ratio: 1.8
+  model: stronge_compliant_2d
+  dim: two
 ```
 
 So I replaced it with my model:
@@ -315,13 +380,14 @@ So I replaced it with my model:
 ball_linear_cushion:
   restitution: true
   model: unrealistic
+  dim: two
 ```
 
 It's important to note that the model value should be the **lower case version of the Enum attribute**. For instance, my Enum attribute is `UNREALISTIC`, so I put `unrealistic`. Since my model accepts the parameter `restitution`, I also supply a value for that parameter.
 
 That's it. If everything runs without error, your model is active.
 
-Note, there is no git commit to show you here, because `~/.config/pooltool/physics/resolver.yaml` isn't part of the project--it's part of your personal workspace.
+Note, there is no git commit to show you here, because the resolver file isn't part of the project--it's part of your personal workspace.
 
 #### Addendum: ball-cushion models
 
@@ -331,4 +397,4 @@ The ball-cushion collision has two event classes: collision of the ball with (1)
 
 You could have separate models for circular and linear cushion segment collisions, or if you're lazy they could mimic each other. In this git commit, I illustrate how you can use the same model for both collision types, assuming you've already implemented the linear cushion segment: [e99b77d73ddbd6979bfa24797f8dfca25dd1cbe8](https://github.com/ekiefl/pooltool/commit/e99b77d73ddbd6979bfa24797f8dfca25dd1cbe8)
 
-If you want to activate the model, don't forget to activate it in `~/.config/pooltool/physics/resolver.yaml`.
+If you want to activate the model, don't forget to activate it in the resolver file.

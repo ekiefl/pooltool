@@ -87,7 +87,7 @@ def is_turn_over(shot: System, constraints: ShotConstraints, legal: bool) -> boo
     """Is the player's turn over?
 
     Not implemented:
-        (1) Hit and a miss. Currently, this always leads to end-of-turn
+        (1) Foul and a miss. Currently, this always leads to end-of-turn
     """
     if not legal:
         return True

@@ -170,6 +170,9 @@ class Cue:
               table (no massé)
             - :math:`\\theta = 90` corresponds to striking the cue ball downwards into the
               table (max massé)
+
+            In 3D simulations, an elevated cue drives the cue ball into the table, which
+            launches it into the air (jump shots).
         a:
             The amount and direction of side spin.
 

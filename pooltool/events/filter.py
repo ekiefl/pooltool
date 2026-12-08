@@ -124,7 +124,7 @@ def filter_events(events: list[Event], *funcs: FilterFunc) -> list[Event]:
             A list of chronological events.
         *funcs:
             An arbitrary number of functions that take a list of events as input, and
-            gives a subset of that list as input. It sounds laborious--it's not. See
+            gives a subset of that list as output. It sounds laborious--it's not. See
             *Examples*.
 
     Returns:
@@ -137,7 +137,6 @@ def filter_events(events: list[Event], *funcs: FilterFunc) -> list[Event]:
 
         >>> import pooltool as pt
         >>> system = pt.System.example()
-        >>> system.cue.set_state(a=0.68)
         >>> pt.simulate(system, inplace=True)
         >>> events = system.events
 
@@ -152,8 +151,8 @@ def filter_events(events: list[Event], *funcs: FilterFunc) -> list[Event]:
         >>> event_of_interest
         <Event object at 0x7fa855e7e6c0>
          ├── type   : ball_pocket
-         ├── time   : 3.231130101576186
-         └── agents : ('cue', 'rt')
+         ├── time   : 1.5871473503961
+         └── agents : ('cue', 'lt')
 
         Option 2, the better option, is to use :func:`pooltool.events.filter_events`:
 
@@ -166,8 +165,8 @@ def filter_events(events: list[Event], *funcs: FilterFunc) -> list[Event]:
         >>> event_of_interest
         <Event object at 0x7fa855e7e6c0>
          ├── type   : ball_pocket
-         ├── time   : 3.231130101576186
-         └── agents : ('cue', 'rt')
+         ├── time   : 1.5871473503961
+         └── agents : ('cue', 'lt')
 
     See Also:
         - If you're filtering based on a single criterion, you can consider using

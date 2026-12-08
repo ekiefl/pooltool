@@ -88,7 +88,9 @@ The game window should appear (escape key to exit).
 Test your installation by printing the version:
 
 ```bash
-uv run python -c "import pooltool; print(pooltool.__version__)"
+python -c "import pooltool; print(pooltool.__version__)"
 ```
+
+If you installed from source, prefix the command with `uv run`.
 
 Next, check out [The Interface](./interface.md).

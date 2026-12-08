@@ -96,7 +96,7 @@ def is_point(shot: System) -> bool:
 
 
 def is_legal(shot: System, opening: bool) -> tuple[bool, str]:
-    """Returns whether the stroke was a foul, and why
+    """Returns whether the stroke was legal, and the reason if not
 
     A ball leaving the table is a foul (Article 41.1). The opening stroke must be
     played directly on the red (Article 23.3).
