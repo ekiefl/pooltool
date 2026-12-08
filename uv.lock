@@ -2843,67 +2843,49 @@ wheels = [
 name = "panda3d"
 version = "1.10.16"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.14' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version >= '3.12' and python_full_version < '3.14' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version >= '3.11' and python_full_version < '3.11.5' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version < '3.11' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version >= '3.14' and platform_machine != 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version >= '3.12' and python_full_version < '3.14' and platform_machine != 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and platform_machine != 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version >= '3.11' and python_full_version < '3.11.5' and platform_machine != 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version < '3.11' and platform_machine != 'x86_64' and sys_platform == 'darwin'",
-]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ab/49/457070afd5311d0b2a90bbf39ccbc628cbf69a18ae1c8083dead96709eb5/panda3d-1.10.16-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:71e711d3ffd7ccf13926cfd8461d1439034565bef75a77827e3fd29f8dea42ec", size = 67369994, upload-time = "2025-12-25T19:26:32.916Z" },
     { url = "https://files.pythonhosted.org/packages/c4/9d/96616550d118f4cd3f3ee169f03d9b3964c539ead4e30ffd9d43c5d80bcd/panda3d-1.10.16-cp310-cp310-macosx_11_0_universal2.whl", hash = "sha256:1beb74ea2b7825ffe52723a6419c00b72729784bd1365a7333a7b90d891aeac7", size = 118348335, upload-time = "2025-12-25T19:26:40.619Z" },
+    { url = "https://files.pythonhosted.org/packages/16/8c/21fbe5e450dd00157854931f40daf1de640b90dc9a04bed899eae961cb7d/panda3d-1.10.16-cp310-cp310-manylinux2010_i686.whl", hash = "sha256:be4268c920c3e855c6839e37eaf44381fd6f801c97c482ecd3a3fc2ad7232bac", size = 56695264, upload-time = "2025-12-25T19:26:46.329Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/ce/04285ce405d9e7fbc81c08e44f2229310ec46c86ff78f5818dc3c9709801/panda3d-1.10.16-cp310-cp310-manylinux2010_x86_64.whl", hash = "sha256:d6e74b29508f06bfb7f4adbf442b763c32e5db8a7006dab969dc89b6393a83e0", size = 56015797, upload-time = "2025-12-25T19:26:51.369Z" },
+    { url = "https://files.pythonhosted.org/packages/81/68/be7d1afdff31f099b6817edca86be89205ac680ca6417f1a839af0ceb7f4/panda3d-1.10.16-cp310-cp310-manylinux2014_aarch64.whl", hash = "sha256:d32ad24db765ae29aa134009552e45cefa594b9c237132a86ae9e9f361482bec", size = 47424762, upload-time = "2025-12-25T19:26:55.741Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/28/b31178db0faad22e0c6530a975298ce2f900c28a6a9b3937b1597bff6540/panda3d-1.10.16-cp310-cp310-manylinux2014_x86_64.whl", hash = "sha256:1a549925e806702bfd43b32a3f06d0c98fcbb7841a1d870eda656ae3ccb8f10f", size = 52671341, upload-time = "2025-12-25T19:27:00.225Z" },
+    { url = "https://files.pythonhosted.org/packages/06/ea/2ef4330e098acde9848727796e596f522085f6b8105f69e28eae2ba68995/panda3d-1.10.16-cp310-cp310-win32.whl", hash = "sha256:b2f9f88ec94f7d67e60b3c4c7d0d8fb18f8cbc207fa9475c721dfeec0863db5b", size = 52365407, upload-time = "2025-12-25T19:27:05.251Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/91/2eee9b9e5e63e82194b8f21cb85684f1f34f842144faa79cb49f933bd141/panda3d-1.10.16-cp310-cp310-win_amd64.whl", hash = "sha256:3f5e084314a842875f9fbb2d6276c4bf80faa277592d90620a3b90717c4847e5", size = 64135388, upload-time = "2025-12-25T19:27:10.18Z" },
     { url = "https://files.pythonhosted.org/packages/a3/30/9556bfcb06c5ed830356a85d98320b87bb9391600488d40e578f21500c24/panda3d-1.10.16-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:93439705d710226c57d6322f67fd5d8ad54bed1b30de52e32592963c02fe109b", size = 68448702, upload-time = "2025-12-25T19:27:16.54Z" },
     { url = "https://files.pythonhosted.org/packages/dc/c6/76d713b895c8f71ce053edc54b8ed6e1a759a76a41cfe9a3b305327f1f40/panda3d-1.10.16-cp311-cp311-macosx_11_0_universal2.whl", hash = "sha256:985cda212f7c69890267bd72b2175f4935a36b3785b18d904407678676221896", size = 120419402, upload-time = "2025-12-25T19:27:24.608Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/eb/2a21ca22e90722dbc5275eaa4b75feb11ef28e3c768cc860343d9f1d6d85/panda3d-1.10.16-cp311-cp311-manylinux2014_aarch64.whl", hash = "sha256:71f9e0f7e5c82c350d7f389a284a6aab97a1cac647aa358dd0ff5e99c83b83fa", size = 47947950, upload-time = "2025-12-25T19:27:30.118Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/9b/97f807af8f432ce2c4b71d9ab50e29eff7a5fef78e63f6367b10b4cccfd8/panda3d-1.10.16-cp311-cp311-manylinux2014_x86_64.whl", hash = "sha256:8aa53ad6d83eaa750d84e8c1d84919c0f1167212208c836c15b998409cdb6a83", size = 53220174, upload-time = "2025-12-25T19:27:34.622Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/b1/9dfc0f098908d6d21a6dd79580efaf399d119f934917b5749fa85f6441ca/panda3d-1.10.16-cp311-cp311-win32.whl", hash = "sha256:63a93dd393de1d8a3ab3520b02acc55803ee53efbf63b952bd45951f534b3f68", size = 53171896, upload-time = "2025-12-25T19:27:39.604Z" },
+    { url = "https://files.pythonhosted.org/packages/08/8f/34c0b2ab4abc999a8c62c3337441673b12aed46d04d631c54299caf1947c/panda3d-1.10.16-cp311-cp311-win_amd64.whl", hash = "sha256:37acfb92655c4226879f95c988e2ef1449a53c54486d6c1ebc00e2772429af82", size = 65087323, upload-time = "2025-12-25T19:27:45.513Z" },
     { url = "https://files.pythonhosted.org/packages/e6/b2/c53321e4fcbc645affd86a4b695da7f5e94f672a6f7eaa71a3b8740b3ff2/panda3d-1.10.16-cp312-cp312-macosx_10_9_x86_64.whl", hash = "sha256:b2a4b72c8d64505c3db1d25a37b9da7b267616fa3bf4bdcd8b3bf15040e961c7", size = 68568321, upload-time = "2025-12-25T19:27:51.415Z" },
     { url = "https://files.pythonhosted.org/packages/4e/3f/7e9a43f71982712fb097bf0ff6f165e944b232f84f7215d4cedebb3e0991/panda3d-1.10.16-cp312-cp312-macosx_11_0_universal2.whl", hash = "sha256:69ebff55f625161bd5d8589539345d1732095ec735af05c50583a49e0619f870", size = 120977545, upload-time = "2025-12-25T19:27:59.847Z" },
+    { url = "https://files.pythonhosted.org/packages/31/87/169de5d9f2d798a087ce0dc4282337acf2fb76f3276b1ca2473d6fd389b1/panda3d-1.10.16-cp312-cp312-manylinux2014_aarch64.whl", hash = "sha256:383ad14bfe451505959a86bc18958853e21b6a6a25c896e04a44a14c1a412944", size = 48641430, upload-time = "2025-12-25T19:28:05.406Z" },
+    { url = "https://files.pythonhosted.org/packages/26/90/402848a9929a9e734f9c4da98f61c5501bfed084b5d0fb92e3fbb8d0d49b/panda3d-1.10.16-cp312-cp312-manylinux2014_x86_64.whl", hash = "sha256:7ab1a4d93897c03014d7749d173f5fcb2ac3a3cd747e2468247acd2022efd23c", size = 53927261, upload-time = "2025-12-25T19:28:10.513Z" },
+    { url = "https://files.pythonhosted.org/packages/32/f4/e50ccf2dec001f1b10463efdd0131896d905cd9db63cb16bb8ecd23113cb/panda3d-1.10.16-cp312-cp312-win32.whl", hash = "sha256:540b4d9d7719dc10c60e0910e63af762e348ab128eca91eee8e8c291348c88ab", size = 53593365, upload-time = "2025-12-25T19:28:15.193Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/06/8f32a501a98d82a10060c1f75ed5c06672d652022763079c49ed67b970ef/panda3d-1.10.16-cp312-cp312-win_amd64.whl", hash = "sha256:f6493e2ecc0d1b7c1556a999556e5278cbc9484fe5fe1e159a1ccc02b870b18f", size = 65586786, upload-time = "2025-12-25T19:28:21.313Z" },
     { url = "https://files.pythonhosted.org/packages/db/75/b0252b2e5b6b4aedca5f0cd1e8d847740a6e31ced96cd3936db3c12522dc/panda3d-1.10.16-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:b85b0b2e0da93d622d40df83eb98d7859913f2c261842a760d988cac13a055c1", size = 68602396, upload-time = "2025-12-25T19:28:27.576Z" },
     { url = "https://files.pythonhosted.org/packages/f1/c1/719228e4348e7173d72af363bccb8b1e1a6d226a953e755fe81d847c8b9f/panda3d-1.10.16-cp313-cp313-macosx_11_0_universal2.whl", hash = "sha256:69c934485f60b4f1340cd64de0b85aa9b98a7491a1d5cadae99555f8e194a414", size = 120719404, upload-time = "2025-12-25T19:28:34.845Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/cb/e0d2f433c6ae3f52d27b9cdb6ca9c3f7bbfd558d8876de1a3021c7207778/panda3d-1.10.16-cp313-cp313-manylinux2014_aarch64.whl", hash = "sha256:fb7ab84b72e977aa0846a103e0ee5138f5c9f2de48615291420bb47576e2b2b7", size = 48291027, upload-time = "2025-12-25T19:28:43.639Z" },
+    { url = "https://files.pythonhosted.org/packages/77/d3/5e6c3feff433efbfc49e2723ff83b53bf06c10e1169e564b1c017e226013/panda3d-1.10.16-cp313-cp313-manylinux2014_x86_64.whl", hash = "sha256:2053a596014f21d5cce0fa93eaeb723a685f3c0231a63312c453aff1733ed061", size = 53534250, upload-time = "2025-12-25T19:28:48.279Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/bd/8b55aa9e7b94a73bfaeb60f375db229274897f8f6db7fa43d03ca0c0e89a/panda3d-1.10.16-cp313-cp313-win32.whl", hash = "sha256:d4456b2064f1f6b1b3579106608ec35234278da553b2df78eacec7431dccf045", size = 54839852, upload-time = "2025-12-25T19:29:27.977Z" },
+    { url = "https://files.pythonhosted.org/packages/df/4c/dde9aed142cbb3f704664fd7d9031ac2e286cd35142150fe627f0f8e1058/panda3d-1.10.16-cp313-cp313-win_amd64.whl", hash = "sha256:0e505261bb58d8402d0099c291f1a3459acfdd38f3e7d666e72aa2e1ea5dc46f", size = 67022293, upload-time = "2025-12-25T19:29:33.419Z" },
     { url = "https://files.pythonhosted.org/packages/9d/4a/c2e803fbb11690ce220bef96c65be765664f53fe757f27ec2b824fd4e901/panda3d-1.10.16-cp313-cp313t-macosx_10_13_x86_64.whl", hash = "sha256:33daac5ac15772c6633eacb62bb89ecb1926a5919689ee429b69b72f859e8a30", size = 70974654, upload-time = "2025-12-25T19:28:54.302Z" },
     { url = "https://files.pythonhosted.org/packages/57/9d/a2facf6a112af4543d2dc201ca9ad6e5532a477d90e8980fa4288f7649e0/panda3d-1.10.16-cp313-cp313t-macosx_11_0_universal2.whl", hash = "sha256:1ca68faf35cf7d5dca91053a4dbfd55ab3e75670c74ea2423d39fb684cdb6bee", size = 125299765, upload-time = "2025-12-25T19:29:03.429Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/82/308640c678c4dcbf40120d152e75891f9d9d13a7ad69db00ea45557712a6/panda3d-1.10.16-cp313-cp313t-manylinux2014_aarch64.whl", hash = "sha256:9d16943a8e30d57587bd603f7549ff5619c85d41d4020ff0db44ccf00083be29", size = 48716832, upload-time = "2025-12-25T19:29:09.097Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/da/2507dde643b2572c35134bf6106677fe4e7301d2a13b731fbbd1a4b270fc/panda3d-1.10.16-cp313-cp313t-manylinux2014_x86_64.whl", hash = "sha256:f39d6ec367ae1802b7f0576e1fd37e98887d7549c76f91872e01365ae23daa3c", size = 53899791, upload-time = "2025-12-25T19:29:13.489Z" },
+    { url = "https://files.pythonhosted.org/packages/76/17/4cf227498916b1f42c8bd0fc7b734c09c3fd0bf50ec3f3e541d65af82ccd/panda3d-1.10.16-cp313-cp313t-win32.whl", hash = "sha256:91325aea5dee239684cb1b0e87dfcfe50b55246aa3238239e6cfcab7abc2b374", size = 54998053, upload-time = "2025-12-25T19:29:18.325Z" },
+    { url = "https://files.pythonhosted.org/packages/48/59/d88d8f19bcbe3ff3f031dae1adbae377d9e6f02d7f3d2db6a577ceb5f029/panda3d-1.10.16-cp313-cp313t-win_amd64.whl", hash = "sha256:0c74016a5128e64257e6b5c3e3d5620ea0b0a6193a2cc453feaac2b9ecdc00f7", size = 67074572, upload-time = "2025-12-25T19:29:23.427Z" },
     { url = "https://files.pythonhosted.org/packages/46/03/e8cfa0945819013265f307d22556706580b5708886a3c3eefd4646564876/panda3d-1.10.16-cp314-cp314-macosx_11_0_universal2.whl", hash = "sha256:7c7405363cee90c669ca05f1ac78740f8b34d8cffaf5a6ab98205994a4f6f470", size = 122415485, upload-time = "2025-12-25T19:29:40.528Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/96/355ef9b2fe94b53ad40a9b77fe2c7dc695b2d2bebb7b347e4262770a973a/panda3d-1.10.16-cp314-cp314-manylinux2014_aarch64.whl", hash = "sha256:35bacb8f879abe056ba300650d134326a5a3472c97b99d17b5b775bef4161f3d", size = 48733801, upload-time = "2025-12-25T19:29:45.647Z" },
+    { url = "https://files.pythonhosted.org/packages/20/78/7b267a61ba97cd80acf52d16e67e6d1a1060775544404aec8d7939fd7d6c/panda3d-1.10.16-cp314-cp314-manylinux2014_x86_64.whl", hash = "sha256:16cb0feb8b4d97d2e1a7620650b8c1f9b1e561eb738cb4b69646e773ea942693", size = 53987429, upload-time = "2025-12-25T19:29:50.777Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/93/2e856d9b336b1dd8aa4b7088514781d3afd4b2d37f4a4acc5c287bf2d74f/panda3d-1.10.16-cp314-cp314-win32.whl", hash = "sha256:e4f7e161a8fa3e0f52bb1822dc21053e3d3503ec9550a3a07bb2acda8491c97c", size = 57078983, upload-time = "2025-12-25T19:30:25.686Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/72/09a544c447c357e4babc0f81021a058a02680d5bca6b732757c9952f9b3b/panda3d-1.10.16-cp314-cp314-win_amd64.whl", hash = "sha256:0978ca7d2953d37ed3ed8d99abd1ee77bbfc75fe6ea47019d0f5f5dad830d853", size = 69839160, upload-time = "2025-12-25T19:30:31.708Z" },
     { url = "https://files.pythonhosted.org/packages/31/a3/898911bbcc515eab32df169e289f10056fe74d594907dd593eded5fc1b71/panda3d-1.10.16-cp314-cp314t-macosx_11_0_universal2.whl", hash = "sha256:b45c89a24b96302a1dd13bbf33b943ee4781711d6c7e75c920941c05f1c9d176", size = 128065871, upload-time = "2025-12-25T19:29:58.72Z" },
-]
-
-[[package]]
-name = "panda3d"
-version = "1.11.0.dev4085+shaderpipeline.388"
-source = { registry = "https://archive.panda3d.org/simple/" }
-resolution-markers = [
-    "python_full_version >= '3.14' and sys_platform == 'win32'",
-    "python_full_version >= '3.14' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.14' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'win32'",
-    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version >= '3.11' and python_full_version < '3.11.5' and sys_platform == 'win32'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.11' and python_full_version < '3.11.5' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version >= '3.11' and python_full_version < '3.11.5' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.11' and sys_platform != 'darwin'",
-]
-wheels = [
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp310-cp310-manylinux2014_x86_64.whl", hash = "md5:41df875fc6021005ac0e188551f1f317" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp310-cp310-win_amd64.whl", hash = "md5:310b3730098933b4e72fc21abc09a679" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp311-cp311-manylinux2014_x86_64.whl", hash = "md5:8bd0b9ee3ca3d01580d785c606170758" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp311-cp311-win_amd64.whl", hash = "md5:02436939839907072027f37633f5e2f4" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp312-cp312-manylinux2014_x86_64.whl", hash = "md5:5c2ae9c1ca81dc3b99b91caa83a2d041" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp312-cp312-win_amd64.whl", hash = "md5:cb21b0cc1d6502a7c8741db64a865c8b" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp313-cp313-manylinux2014_x86_64.whl", hash = "md5:a9d38b21fc25e4c2fad23e339b5e094c" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp313-cp313-win_amd64.whl", hash = "md5:57d232f771192b7db2a2429150ec3a90" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp313-cp313t-manylinux2014_x86_64.whl", hash = "md5:2d81466e1fb30a425c9c8c1db04e0650" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp313-cp313t-win_amd64.whl", hash = "md5:97267bdf15387ae3f283390b8c45028d" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp314-cp314-manylinux2014_x86_64.whl", hash = "md5:49ba30aebeedcce8fea0f9cb894e19af" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp314-cp314-win_amd64.whl", hash = "md5:cdd9694a52b842b34831161c1ee5f994" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp314-cp314t-manylinux2014_x86_64.whl", hash = "md5:2bdbcb038215486636f009f22559de07" },
-    { url = "https://buildbot.panda3d.org/downloads/bbcb283660e46c46c4f69af6919832c93d1b7e4b/panda3d-1.11.0.dev4085+shaderpipeline.388-cp314-cp314t-win_amd64.whl", hash = "md5:2c26412330327896177ca1191803a5cc" },
+    { url = "https://files.pythonhosted.org/packages/18/f6/b2f6fa8e7390b985c26a32a32839ec8b42c8f57ddd03770ea1fbe5cb5852/panda3d-1.10.16-cp314-cp314t-manylinux2014_aarch64.whl", hash = "sha256:8476826dd35c633870fb30754bddbfd83572903181628a3bbe2cdbece602ec0e", size = 49225206, upload-time = "2025-12-25T19:30:04.054Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/07/391b4dd6142539ab360b587bd7b17f25ab52d3e6acf2f22a7a8929544a87/panda3d-1.10.16-cp314-cp314t-manylinux2014_x86_64.whl", hash = "sha256:90712b13bdcbec4222af8573d8f20f4ded3928368b8fe2110dc9bd42c3d59067", size = 54433358, upload-time = "2025-12-25T19:30:08.525Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/22/58cbe1d4a2c7075b924527bd4edf22f0209a3357337098e7e2a222acb02e/panda3d-1.10.16-cp314-cp314t-win32.whl", hash = "sha256:89b38011329c6324a726752e0a4f9b85936afb1f0d777297eb526549600338f4", size = 57197476, upload-time = "2025-12-25T19:30:13.307Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/0a/ab1e63ebd5dd31e05a57efa9aaa6a9ed16c2712dc08b74523148c137fd7b/panda3d-1.10.16-cp314-cp314t-win_amd64.whl", hash = "sha256:66485e7518a58a078167f3f1c1b87d969089259df0409ec8d7d6cb2a9e800e41", size = 69891809, upload-time = "2025-12-25T19:30:19.733Z" },
 ]
 
 [[package]]
@@ -2911,8 +2893,7 @@ name = "panda3d-gltf"
 version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "panda3d", version = "1.10.16", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
-    { name = "panda3d", version = "1.11.0.dev4085+shaderpipeline.388", source = { registry = "https://archive.panda3d.org/simple/" }, marker = "sys_platform != 'darwin'" },
+    { name = "panda3d" },
     { name = "panda3d-simplepbr" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/6b/e9/36ea1b84bfbe4fafc60216fb8eb3f71ef3aa7156569f475621f8bb5eeb5e/panda3d_gltf-1.3.0.tar.gz", hash = "sha256:40ed155ca060f662e53c9bd5526fa91024dd308bc61ebe27218b20a5afb1d9ff", size = 29038, upload-time = "2025-03-16T05:57:25.315Z" }
@@ -2925,8 +2906,7 @@ name = "panda3d-simplepbr"
 version = "0.13.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "panda3d", version = "1.10.16", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
-    { name = "panda3d", version = "1.11.0.dev4085+shaderpipeline.388", source = { registry = "https://archive.panda3d.org/simple/" }, marker = "sys_platform != 'darwin'" },
+    { name = "panda3d" },
     { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/0d/be/c4d1ded04c22b357277cf6e6a44c1ab4abb285a700bd1991460460e05b99/panda3d_simplepbr-0.13.1.tar.gz", hash = "sha256:c83766d7c8f47499f365a07fe1dff078fc8b3054c2689bdc8dceabddfe7f1a35", size = 6216055, upload-time = "2025-03-30T16:57:41.087Z" }
@@ -3360,8 +3340,7 @@ dependencies = [
     { name = "numba", version = "0.68.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "panda3d", version = "1.10.16", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
-    { name = "panda3d", version = "1.11.0.dev4085+shaderpipeline.388", source = { registry = "https://archive.panda3d.org/simple/" }, marker = "sys_platform != 'darwin'" },
+    { name = "panda3d" },
     { name = "panda3d-gltf" },
     { name = "panda3d-simplepbr" },
     { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -3420,8 +3399,7 @@ requires-dist = [
     { name = "numba", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'", specifier = ">=0.63" },
     { name = "numba", marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'", specifier = ">=0.59.0,<0.63" },
     { name = "numpy", specifier = ">=1.26.0" },
-    { name = "panda3d", marker = "sys_platform != 'darwin'", specifier = "==1.11.0.dev4085+shaderpipeline.388", index = "https://archive.panda3d.org/simple/" },
-    { name = "panda3d", marker = "sys_platform == 'darwin'", specifier = ">=1.10.13,<1.11" },
+    { name = "panda3d", specifier = ">=1.10.15,<1.11" },
     { name = "panda3d-gltf", specifier = ">=1.2.0" },
     { name = "panda3d-simplepbr", specifier = ">=0.12.0" },
     { name = "pillow", specifier = ">=6.2.0" },

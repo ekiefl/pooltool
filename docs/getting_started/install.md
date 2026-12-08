@@ -10,30 +10,8 @@ On Intel (x86_64) Macs, Python 3.13 is the newest supported version: the numba a
 
 Pooltool is hosted on the [Python Package Index (PyPI)](https://pypi.org/project/pooltool-billiards/) and can be installed with pip.
 
-```{eval-rst}
-.. tabs::
-
-   .. tab:: **Linux**
-
-      .. code-block:: bash
-
-         pip install pooltool-billiards --extra-index-url https://archive.panda3d.org/
-
-      (*Providing the Panda3D archive is required until Panda3D v1.11 is released*)
-
-   .. tab:: **MacOS**
-
-      .. code-block:: bash
-
-         pip install pooltool-billiards
-
-   .. tab:: **Windows**
-
-      .. code-block:: bash
-
-         pip install pooltool-billiards --extra-index-url https://archive.panda3d.org/
-
-      (*Providing the Panda3D archive is required until Panda3D v1.11 is released*)
+```bash
+pip install pooltool-billiards
 ```
 
 ## From source

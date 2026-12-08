@@ -20,8 +20,7 @@ classifiers = [
     "Topic :: Games/Entertainment :: Simulation",
 ]
 dependencies = [
-    "panda3d>=1.10.13,<1.11 ; sys_platform == 'darwin'",
-    "panda3d==1.11.0.dev4085+shaderpipeline.388; sys_platform != 'darwin'",
+    "panda3d>=1.10.15,<1.11",  # 1.10.15 is the first release with cp313 and cp314 wheels
     "panda3d-gltf>=1.2.0",
     "panda3d-simplepbr>=0.12.0",
     "numpy>=1.26.0",  # Lower bound for 3.12 (https://github.com/numpy/numpy/releases/tag/v1.26.0)
@@ -49,16 +48,6 @@ run-pooltool = "pooltool.main:run"
 Homepage = "https://pooltool.readthedocs.io/en/latest/"
 Documentation = "https://pooltool.readthedocs.io/en/latest/"
 Repository = "https://github.com/ekiefl/pooltool"
-
-[[tool.uv.index]]
-name = "panda3d-archive"
-url = "https://archive.panda3d.org/simple/"
-explicit = true
-
-[tool.uv.sources]
-panda3d = [
-    { index = "panda3d-archive", marker = "sys_platform != 'darwin'" },
-]
 
 [tool.uv.build-backend]
 module-name = "pooltool"

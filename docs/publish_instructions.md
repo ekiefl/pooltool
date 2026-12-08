@@ -74,13 +74,13 @@ source /tmp/pooltool-release-test/bin/activate
 - Install:
 
 ```bash
-pip install --index-url https://pypi.org/simple --extra-index-url https://test.pypi.org/simple/ --extra-index-url https://archive.panda3d.org/ pooltool-billiards==${RELEASE_VERSION} --force-reinstall
+pip install --index-url https://pypi.org/simple --extra-index-url https://test.pypi.org/simple/ pooltool-billiards==${RELEASE_VERSION} --force-reinstall
 ```
 
 If test PyPi is timing out, you can instead consider testing the installation with
 
 ```bash
-pip install dist/pooltool_billiards-${RELEASE_VERSION}.tar.gz --force-reinstall --extra-index-url https://archive.panda3d.org/
+pip install dist/pooltool_billiards-${RELEASE_VERSION}.tar.gz --force-reinstall
 ```
 
 - Test it out. Make sure `which run-pooltool` leads to the test environment. Then see if the interactive interface can be loaded: `run-pooltool`. Additionally, check the path of `cd ~; python -c "import pooltool; print(pooltool.__file__)"; cd -`. It should be in site-packages of the test environment.
