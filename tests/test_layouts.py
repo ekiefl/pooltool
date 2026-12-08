@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from itertools import combinations
 
 import attrs
@@ -236,3 +239,30 @@ def test_rack_no_overlapping_balls(game_type: GameType):
                 ), (
                     f"Balls {ball1.id} and {ball2.id} are overlapping in {game_type} rack"
                 )
+
+
+def test_seeded_layout_is_the_same_in_every_interpreter():
+    """String hashing differs between interpreters, so ball IDs must not be drawn in
+    set order"""
+    code = (
+        "from pooltool.layouts import BallPos, generate_layout\n"
+        "from pooltool.objects import Table\n"
+        "ids = {str(i) for i in range(1, 16)}\n"
+        "blueprint = [\n"
+        "    BallPos([], (0.1 + 0.06 * (i % 5), 0.3 + 0.05 * (i // 5)), ids)\n"
+        "    for i in range(15)\n"
+        "]\n"
+        "layout = generate_layout(blueprint, Table.default(), seed=3)\n"
+        "print(sorted((i, b.state.rvw[0].tolist()) for i, b in layout.items()))\n"
+    )
+    layouts = {
+        subprocess.run(
+            [sys.executable, "-c", code],
+            env={**os.environ, "PYTHONHASHSEED": hash_seed},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for hash_seed in ("1", "2")
+    }
+    assert len(layouts) == 1

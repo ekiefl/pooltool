@@ -269,7 +269,7 @@ def generate_layout(
         remaining = ball_ids.intersection(ball.ids)
 
         assert len(remaining), "Ball requirements of blueprint unsatisfiable"
-        ball_id = random.choice(list(remaining))
+        ball_id = random.choice(sorted(remaining))
         ball_ids.remove(ball_id)
 
         # Create ball

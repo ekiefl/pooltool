@@ -3,7 +3,9 @@ import pytest
 from pooltool.evolution import continuize, simulate
 from pooltool.evolution.engine import SimulationEngine
 from pooltool.objects.ball.datatypes import Ball
-from pooltool.system.datatypes import System
+from pooltool.objects.table.datatypes import Table
+from pooltool.objects.table.specs import TableType
+from pooltool.system.datatypes import MultiSystem, System
 
 
 def test_cue_ball_id_mismatch():
@@ -43,3 +45,17 @@ def test_histories_survive_a_save_and_load_round_trip(
     for ball_id, ball in system.balls.items():
         assert loaded.balls[ball_id].history == ball.history
         assert loaded.balls[ball_id].history_cts == ball.history_cts
+
+
+def test_making_a_system_active_leaves_every_table_as_it_was():
+    pool = System.example()
+    snooker = System.example()
+    snooker.table = Table.default(TableType.SNOOKER)
+    multisystem = MultiSystem()
+    multisystem.append(pool)
+    multisystem.append(snooker)
+
+    multisystem.set_active(1)
+
+    assert multisystem.active.table == Table.default(TableType.SNOOKER)
+    assert multisystem[0].table == Table.default()

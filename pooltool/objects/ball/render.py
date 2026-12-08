@@ -308,8 +308,8 @@ class BallRender(Render):
         j = 0
         energetic = False
         for i in range(len(playback_dts)):
-            x, y, z = xyzs[i]
-            Qm, Qx, Qy, Qz = quats[i]
+            x, y, z = xyzs[i + 1]
+            Qm, Qx, Qy, Qz = quats[i + 1]
 
             stationary_to_stationary = (
                 not energetic
@@ -361,7 +361,7 @@ class BallRender(Render):
                     LerpPosInterval(
                         nodePath=self.nodes["shadow"],
                         duration=playback_dts[i],
-                        pos=(x, y, shadow_zs[i]),
+                        pos=(x, y, shadow_zs[i + 1]),
                     )
                 )
 
