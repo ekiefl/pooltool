@@ -50,11 +50,13 @@
       "enabled": false
     },
     {
-      "description": "Let panda3d 1.11 dev builds update, but skip feature-branch builds, whose versions carry a +label (e.g. 1.11.0.dev4085+shaderpipeline.388). The shaderpipeline build is an unmerged rewrite of the Shader class that crashes simplepbr's verify_shaders() at startup.",
+      "description": "Do not bump panda3d, panda3d-simplepbr or panda3d-gltf. Windows and Linux are pinned to a specific panda3d 1.11 dev build from archive.panda3d.org, since the 1.10 series cannot lock the mouse to the window on Windows. A bump to the feature-branch build 1.11.0.dev4085+shaderpipeline.388 crashed at startup in simplepbr's verify_shaders(). These three packages must be tested together in the interface on every platform, so they are managed by hand.",
       "matchPackageNames": [
-        "panda3d"
+        "panda3d",
+        "panda3d-simplepbr",
+        "panda3d-gltf"
       ],
-      "allowedVersions": "!/\\+/"
+      "enabled": false
     },
     {
       "matchUpdateTypes": [
