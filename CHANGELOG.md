@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-08
+
+### Fixed
+
+- The interface starts again on Windows and Linux. 1.0.0 pinned those platforms to a Panda3D feature-branch build (`1.11.0.dev4085+shaderpipeline.388`) on which the advanced shader check raised `TypeError: Arguments must match: Shader(int lang)` at startup. They are now pinned to the mainline build `1.11.0.dev4050` ([#447]).
+
 ## [1.0.0] - 2026-12-07
 
 ### Added
@@ -42,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The frictional inelastic ball-ball model now scales sliding friction by the normal impulse rather than by the balls' separation speed. Friction was too weak by a factor of `2e / (1 + e)`, where `e` is the coefficient of restitution, so throw and transferred spin for sliding contacts rise by about 2.6% at the default `e_b = 0.95`. Results are unchanged for `e_b = 1` and for contacts that end without slip ([#441]).
 - Holding `q` to cue a different ball works again instead of crashing the program. When the rules allow only one cue ball the key says so; when they allow several, such as with rule enforcement off, the picked ball stays the cue ball for the following shots ([#291]).
 
+[#447]: https://github.com/ekiefl/pooltool/pull/447
 [#431]: https://github.com/ekiefl/pooltool/issues/431
 [#439]: https://github.com/ekiefl/pooltool/issues/439
 [#290]: https://github.com/ekiefl/pooltool/pull/290
@@ -353,6 +360,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Major rewrite: 670 commits, 169 changed files, 14,444 additions, and 5,929 deletions since v0.1.
 
+[1.0.1]: https://github.com/ekiefl/pooltool/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ekiefl/pooltool/compare/v0.6.0...v1.0.0
 [0.6.0]: https://github.com/ekiefl/pooltool/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ekiefl/pooltool/compare/v0.4.4...v0.5.0
